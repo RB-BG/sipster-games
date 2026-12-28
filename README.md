@@ -13,6 +13,7 @@ eigen Vercel-site en een eigen Capacitor-app; gedeelde, spel-agnostische code ko
 - `apps/vijveren` — Vijveren (dobbelspel met waterstelsels), appId `games.sipster.vijveren`, domein `vijver.sipster.games`.
 - `apps/paardenrace` — Paardenrace (kaartspel, wedden op de azen), appId `games.sipster.paardenrace`, domein `race.sipster.games`.
 - `apps/dealer` — Fuck the Dealer (kaartspel, raad de bovenste kaart), appId `games.sipster.dealer`, domein `dealer.sipster.games`.
+- `apps/kroegentocht` — Kroegentocht (mash-up van de andere spellen, in aanbouw), domein `kroeg.sipster.games`.
 
 - `apps/hub` — de landingspagina op `sipster.games`, met een kaart per spel.
 
