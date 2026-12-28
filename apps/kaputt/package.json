@@ -4,6 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "license": "PolyForm-Noncommercial-1.0.0",
+  "exports": {
+    "./engine/*": "./src/engine/*.ts"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
