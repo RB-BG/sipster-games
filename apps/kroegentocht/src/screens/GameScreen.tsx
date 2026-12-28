@@ -4,13 +4,15 @@ import { useEffect, useState } from 'react'
 import { Pause, Volume2, VolumeX, X } from 'lucide-react'
 import { StaticCard } from '@/cards/Card'
 import Coaster from '@/components/Coaster'
+import NewsList from '@/components/NewsList'
 import PlayerChip from '@/components/PlayerChip'
 import QrShare from '@/components/QrShare'
 import SipLine, { CauseLine } from '@/components/SipLine'
 import TableRules from '@/components/TableRules'
+import { CHARMS } from '@/engine/charms'
 import { roundSips, sipsByCause, statusesOf } from '@/engine/effects'
 import { currentActor, stageOf } from '@/engine/reducer'
-import { ROUNDS_PER_STAGE, type Card, type Move, type PlayerState, type RunState } from '@/engine/types'
+import { ROUNDS_PER_STAGE, type Card, type Move, type PlayerState, type RunState, type ShopAction } from '@/engine/types'
 import { useGameAdapter } from '@/hooks/useGameAdapter'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { hapticDeal, hapticDrink, hapticFanfare } from '@/lib/haptics'
@@ -22,11 +24,12 @@ import KaputtPub from '@/pubs/KaputtPub'
 import KingsenPub from '@/pubs/KingsenPub'
 import MexxenPub from '@/pubs/MexxenPub'
 import PaardenracePub from '@/pubs/PaardenracePub'
-import { PRIMARY } from '@/pubs/types'
+import { PRIMARY, SECONDARY } from '@/pubs/types'
 import VijverenPub from '@/pubs/VijverenPub'
 import { useStrings } from '@/store/localeStore'
 import { SUITS } from '@sipster/core/cards/deck'
 import type { AnimRequest } from '@/store/gameStore'
+import Shop from './Shop'
 
 export default function GameScreen() {
   const strings = useStrings()
@@ -113,7 +116,10 @@ export default function GameScreen() {
       {state.phase === 'intro' && <Intro state={state} isHost={isHost} onGo={skip} />}
       {state.phase === 'settle' && (
         <Settle
+          key={state.round}
           state={state}
+          myPlayerId={myPlayerId}
+          onShop={(playerId, action) => dispatch({ t: 'SHOP', playerId, step: state.step, action })}
           lastCard={anim?.anim.kind === 'card' ? anim.anim.card : null}
           onNext={isHost ? skip : undefined}
           onFine={isHost ? (playerId) => dispatch({ t: 'FINE', playerId, step: state.step }) : undefined}
@@ -122,6 +128,11 @@ export default function GameScreen() {
       {state.phase === 'playing' && (
         <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto px-4 pt-3 pb-4">
           <Chips state={state} actorId={actorId} />
+          {state.hint && canAct && (
+            <p className="rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-glow-soft">
+              🔍 {state.hint === 'low' ? strings.hintLow : strings.hintHigh}
+            </p>
+          )}
           <Pub
             key={state.round}
             state={state}
@@ -262,6 +273,7 @@ function Intro({ state, isHost, onGo }: { state: RunState; isHost: boolean; onGo
         <Memory state={state} />
       </Coaster>
       <Chips state={state} actorId={null} />
+      <NewsList news={state.news} players={state.players} />
       {isHost ? (
         <button type="button" onClick={onGo} className={PRIMARY}>
           {strings.go}
@@ -312,11 +324,15 @@ function Memory({ state }: { state: RunState }) {
 /** Afrekening: wie drinkt hoeveel, en waarom. */
 function Settle({
   state,
+  myPlayerId,
+  onShop,
   lastCard,
   onNext,
   onFine,
 }: {
   state: RunState
+  myPlayerId: string | null
+  onShop: (playerId: string, action: ShopAction) => void
   /** De laatst gedraaide kaart, want die verdwijnt anders meteen. */
   lastCard: Card | null
   /** Alleen de host. */
@@ -326,6 +342,15 @@ function Settle({
   const strings = useStrings()
   const kingsen = state.games!.kingsen.game
   const hasRules = kingsen.activeRules.length > 0
+  const [shopping, setShopping] = useState(false)
+  const me = state.players.find((p) => p.id === myPlayerId)
+  const present = state.players.filter((p) => p.connected)
+  const finish = () => {
+    setShopping(false)
+    if (me && !me.ready) onShop(me.id, { t: 'READY' })
+  }
+  if (shopping) return <Shop state={state} myPlayerId={myPlayerId} onAction={onShop} onClose={finish} />
+
   const drinkers = state.players
     .map((player) => ({ player, total: roundSips(state.sips, player.id) }))
     .sort((a, b) => b.total - a.total)
@@ -363,6 +388,10 @@ function Settle({
                 {total > 0 ? strings.sips(total) : strings.dry}
               </span>
             </div>
+            <p className="text-xs text-glow-soft">
+              {player.earned > 0 && `+${player.earned} `}🪙 {strings.shop.purse(player.coins)}
+              {player.charms.length > 0 && ` · ${player.charms.map((id) => CHARMS[id].icon).join(' ')}`}
+            </p>
             <ul className="text-xs">
               {sipsByCause(state.sips, player.id).map((line, i) => (
                 <li key={i}>
@@ -373,12 +402,31 @@ function Settle({
           </li>
         ))}
       </ul>
-      {onNext ? (
-        <button type="button" onClick={onNext} className={PRIMARY}>
-          {strings.nextPub}
+      <NewsList news={state.news} players={state.players} />
+      <div className="flex gap-2">
+        <button type="button" onClick={() => setShopping(true)} className={cn(onNext || !me?.ready ? SECONDARY : PRIMARY, 'flex-1 px-2')}>
+          🏪 {strings.shop.title}
         </button>
-      ) : (
-        <p className="text-center text-sm text-muted-foreground">{strings.waitForHost}</p>
+        {onNext ? (
+          <button type="button" onClick={onNext} className={cn(PRIMARY, 'flex-1 px-2')}>
+            {strings.nextPub}
+          </button>
+        ) : (
+          !me?.ready && (
+            <button type="button" onClick={finish} className={cn(PRIMARY, 'flex-1 px-2')}>
+              {strings.shop.ready}
+            </button>
+          )
+        )}
+      </div>
+      {me && (
+        <p className="text-center text-xs text-muted-foreground">
+          {onNext
+            ? strings.shop.readyCount(present.filter((p) => p.ready || p.id === me.id).length, present.length)
+            : me.ready
+              ? strings.waitForHost
+              : ' '}
+        </p>
       )}
     </section>
   )
@@ -395,6 +443,7 @@ function Overlay({ children }: { children: React.ReactNode }) {
 function FinalScore({ players, rounds, onLeave }: { players: PlayerState[]; rounds: number; onLeave: () => void }) {
   const strings = useStrings()
   const ranked = [...players].sort((a, b) => b.sipsTotal - a.sipsTotal)
+  const richest = players.reduce((a, b) => (b.coins > a.coins ? b : a))
   const meanest = players.reduce((a, b) => (b.sipsDealt > a.sipsDealt ? b : a))
   return (
     <section className="flex flex-1 items-center justify-center p-4">
@@ -413,6 +462,7 @@ function FinalScore({ players, rounds, onLeave }: { players: PlayerState[]; roun
             😈 {strings.meanest(meanest.name, strings.sips(meanest.sipsDealt))}
           </p>
         )}
+        {richest.coins > 0 && <p className="text-sm text-ivory">🪙 {strings.shop.richest(richest.name, richest.coins)}</p>}
         <button type="button" onClick={onLeave} className={PRIMARY}>
           {strings.backHome}
         </button>

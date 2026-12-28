@@ -1,5 +1,6 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
+import { earn, has, oncePerPub } from './charms'
 import type { Cause, Fact, GameId, PlayerState, RunState, SipEntry, SubStates } from './types'
 
 /** Wat een speler overal met zich meedraagt. */
@@ -52,8 +53,9 @@ export function effectsFor(run: RunState, game: GameId, facts: Fact[]): EffectSi
       const add = (amount: number, cause: Cause) =>
         hits.push({ playerId: player.id, amount, cause, byId: fact.byId })
 
+      const ownLucky = fact.byId === player.id && has(player, 'vijf')
       const value = fact.t === 'card' ? fact.card.rank : fact.value
-      if (game !== 'vijveren' && status.water > 0 && fact.t !== 'double' && value === 5) {
+      if (game !== 'vijveren' && status.water > 0 && fact.t !== 'double' && value === 5 && !ownLucky) {
         add(status.water, { kind: 'water', level: status.water })
       }
       if (game !== 'mexxen' && status.ridder && fact.t === 'double') {
@@ -66,7 +68,13 @@ export function effectsFor(run: RunState, game: GameId, facts: Fact[]): EffectSi
   )
 }
 
-/** Boekt slokken tot het plafond. De enige plek waar een speler slokken krijgt. */
+/** Doorsijpelen, inclusief het maatje. */
+const SEEPED: Cause['kind'][] = ['water', 'ridder', 'deler', 'maatje']
+
+/**
+ * Boekt slokken: rondje, charms, plafond, munten. De enige plek waar een speler
+ * slokken krijgt.
+ */
 export function bookSips(
   draft: RunState,
   entry: { playerId: string; amount: number; cause: Cause; byId: string | null },
@@ -74,20 +82,58 @@ export function bookSips(
   const player = draft.players.find((p) => p.id === entry.playerId) as PlayerState
   // Wie weg is, drinkt niet mee.
   if (!player.connected) return
+  const { cause } = entry
+
+  if (cause.kind === 'game') {
+    const hex = draft.hexes.find((h) => h.kind === 'rondje' && h.fromId === player.id)
+    if (hex && draft.players.find((p) => p.id === hex.targetId)!.connected) {
+      bookSips(draft, { playerId: hex.targetId, amount: entry.amount, cause: { kind: 'rondje' }, byId: player.id })
+      return
+    }
+  }
+
+  const wanted = afterCharms(draft, player, entry.amount, cause)
   const room = Math.max(0, draft.rules.plafond - roundSips(draft.sips, player.id))
-  const amount = Math.min(entry.amount, room)
+  const amount = Math.min(wanted, room)
   const byId = entry.byId === player.id ? null : entry.byId
-  draft.sips.push({ playerId: player.id, amount, lost: entry.amount - amount, cause: entry.cause, byId })
+  draft.sips.push({ playerId: player.id, amount, lost: wanted - amount, saved: entry.amount - wanted, cause, byId })
   player.sipsTotal += amount
+  earn(player, amount)
+  if (amount > 0 && SEEPED.includes(cause.kind) && has(player, 'ketting')) earn(player, 1)
   const dealer = draft.players.find((p) => p.id === byId)
   if (dealer) dealer.sipsDealt += amount
 }
 
-/** Het maatje drinkt 1 slok mee met wie in deze zet dronk (`from` = eerste slok van de zet). */
-export function bookMate(draft: RunState, from: number): void {
+function afterCharms(draft: RunState, player: PlayerState, amount: number, cause: Cause): number {
+  if (cause.kind === 'regel') return amount
+  if (cause.kind === 'water' && has(player, 'zwemband')) amount = Math.floor(amount / 2)
+  if (cause.kind === 'ridder' && has(player, 'harnas')) amount = Math.min(2, amount)
+  if (amount > 0 && oncePerPub(draft.used, player, 'bitterbal')) amount--
+  return amount
+}
+
+/**
+ * Meedrinkers na een zet (`from` = eerste slok van die zet): het maatje 1 slok, de zwaan
+ * evenveel. Alleen de slokken van de zet zelf tellen, dus meedrinken stapelt nooit door.
+ */
+export function bookFollowers(draft: RunState, from: number): void {
+  const drunk = roundSipsPerPlayer(draft.sips.slice(from))
   const mate = draft.games!.kingsen.mate
-  if (!mate || !draft.sips.slice(from).some((s) => s.playerId === mate.withId && s.amount > 0)) return
-  bookSips(draft, { playerId: mate.mateId, amount: 1, cause: { kind: 'maatje' }, byId: mate.withId })
+  if (mate && drunk.has(mate.withId)) {
+    bookSips(draft, { playerId: mate.mateId, amount: 1, cause: { kind: 'maatje' }, byId: mate.withId })
+  }
+  for (const { kind, fromId, targetId } of draft.hexes) {
+    const amount = drunk.get(fromId)
+    if (kind === 'zwaan' && amount) bookSips(draft, { playerId: targetId, amount, cause: { kind: 'zwaan' }, byId: fromId })
+  }
+}
+
+function roundSipsPerPlayer(sips: SipEntry[]): Map<string, number> {
+  const totals = new Map<string, number>()
+  for (const { playerId, amount } of sips) {
+    if (amount > 0) totals.set(playerId, (totals.get(playerId) ?? 0) + amount)
+  }
+  return totals
 }
 
 /** Boete voor een gebroken Kingsen-regel; nogmaals tikken haalt hem weer weg. */
@@ -98,21 +144,26 @@ export function toggleFine(draft: RunState, playerId: string): void {
     return
   }
   const [removed] = draft.sips.splice(i, 1)
-  draft.players.find((p) => p.id === playerId)!.sipsTotal -= removed.amount
+  const player = draft.players.find((p) => p.id === playerId)!
+  player.sipsTotal -= removed.amount
+  player.earned -= removed.amount
+  player.coins = Math.max(0, player.coins - removed.amount)
 }
 
 export function roundSips(sips: SipEntry[], playerId: string): number {
   return sips.reduce((sum, s) => (s.playerId === playerId ? sum + s.amount : sum), 0)
 }
 
+export type SipTotal = Pick<SipEntry, 'cause' | 'amount' | 'lost' | 'saved'>
+
 /** Afrekening per speler: slokken met dezelfde oorzaak samengeteld, grootste eerst. */
-export function sipsByCause(sips: SipEntry[], playerId: string): Pick<SipEntry, 'cause' | 'amount' | 'lost'>[] {
-  const lines = new Map<string, Pick<SipEntry, 'cause' | 'amount' | 'lost'>>()
-  for (const { playerId: id, cause, amount, lost } of sips) {
+export function sipsByCause(sips: SipEntry[], playerId: string): SipTotal[] {
+  const lines = new Map<string, SipTotal>()
+  for (const { playerId: id, cause, amount, lost, saved } of sips) {
     if (id !== playerId) continue
     const key = JSON.stringify(cause)
-    const line = lines.get(key) ?? { cause, amount: 0, lost: 0 }
-    lines.set(key, { cause, amount: line.amount + amount, lost: line.lost + lost })
+    const line = lines.get(key) ?? { cause, amount: 0, lost: 0, saved: 0 }
+    lines.set(key, { cause, amount: line.amount + amount, lost: line.lost + lost, saved: line.saved + saved })
   }
   return [...lines.values()].sort((a, b) => b.amount - a.amount)
 }

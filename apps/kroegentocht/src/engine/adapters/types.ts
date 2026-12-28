@@ -1,7 +1,7 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
 import type { RunSource } from '../rng'
-import type { Anim, ErrorCode, Fact, Move, PlayerProfile } from '../types'
+import type { Anim, Card, ErrorCode, Fact, Move, PlayerProfile } from '../types'
 
 /** Slokken die het spel zelf uitdeelt, nog zonder plafond. */
 export interface BaseSips {
@@ -33,6 +33,10 @@ export interface Adapter<S> {
   play(state: S, remaining: string[], playerId: string, move: Move, rng: RunSource): PlayResult<S> | ErrorCode
   /** Geldige zet voor wie de klok liet aflopen. */
   autoMove(state: S, playerId: string, rng: RunSource): Move
+  /** Hoe goed een worp uitpakt voor de gooier, om twee worpen te vergelijken (geladen steen). */
+  luck?(before: S, result: PlayResult<S>): number
+  /** De kaart waar deze speler nu op gokt (spiekbriefje). */
+  nextCard?(state: S): Card | null
   /** Wat de tafel nu in het echt doet, krijgt geen klok. */
   untimed?(state: S): boolean
   setConnected(state: S, playerId: string, connected: boolean, rng: RunSource): S

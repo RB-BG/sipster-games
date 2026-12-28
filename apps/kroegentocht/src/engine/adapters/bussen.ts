@@ -109,6 +109,12 @@ export const bussen: Adapter<GameState> = {
     }
   },
 
+  nextCard(state) {
+    // Alleen bij hoger/lager en binnen/buiten zegt hoog of laag iets.
+    const question = state.pendingGive ? null : state.turn?.questionIndex
+    return question === 1 || question === 2 ? (state.deck[state.drawIndex] ?? null) : null
+  },
+
   autoMove(state, playerId, rng) {
     if (state.pendingGive || claimant(state)) {
       return { t: 'GIVE', targetId: randomTarget(state.players, playerId, rng) }

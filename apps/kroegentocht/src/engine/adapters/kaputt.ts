@@ -48,6 +48,8 @@ export const kaputt: Adapter<GameState> = {
     return { state: next, remaining: left, anim, facts, sips }
   },
 
+  luck: (_, { state }) => (state.pending?.kind === 'fill' ? 1 : 0),
+
   autoMove(state) {
     if (state.pending?.kind === 'fill') return { t: 'FILL', amount: AUTO_FILL }
     return state.pending ? { t: 'DRINK' } : { t: 'ROLL' }

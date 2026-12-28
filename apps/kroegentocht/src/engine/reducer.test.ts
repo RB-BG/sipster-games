@@ -5,8 +5,9 @@ import { adapters } from './adapters'
 import { bookSips, effectsFor, sipsByCause } from './effects'
 import { createRun, currentActor, reduce, stageOf, thinkMs, viewFor } from './reducer'
 import type { RunSource } from './rng'
+import { targetsFor } from './shop'
 import { testSource } from './testRng'
-import { DEFAULT_RULES, GAME_IDS, type Command, type Die, type GameId, type Move, type Rank, type RunState } from './types'
+import { DEFAULT_RULES, GAME_IDS, type Command, type Die, type GameId, type Move, type Rank, type RunState, type ShopAction } from './types'
 
 const P = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((id) => ({ id, name: id.toUpperCase(), emoji: '🍺' }))
 
@@ -404,7 +405,7 @@ describe('doorsijpelen', () => {
     state.games!.vijveren.players[1].level = 2
     state = act(enter({ ...state, round: 1 }, 'kaputt', rng), { t: 'ROLL' }, rng)
     expect(state.sips).toEqual([
-      { playerId: 'b', amount: 2, lost: 0, cause: { kind: 'water', level: 2 }, byId: 'a' },
+      { playerId: 'b', amount: 2, lost: 0, saved: 0, cause: { kind: 'water', level: 2 }, byId: 'a' },
     ])
     expect(state.players.map((p) => [p.sipsTotal, p.sipsDealt])).toEqual([[0, 2], [2, 0], [0, 0]])
   })
@@ -416,7 +417,7 @@ describe('doorsijpelen', () => {
     bookSips(state, { playerId: 'a', amount: 5, cause, byId: 'b' })
     expect(state.players[0].sipsTotal).toBe(8)
     expect(state.sips[1]).toMatchObject({ amount: 2, lost: 3 })
-    expect(sipsByCause(state.sips, 'a')).toEqual([{ cause, amount: 8, lost: 3 }])
+    expect(sipsByCause(state.sips, 'a')).toEqual([{ cause, amount: 8, lost: 3, saved: 0 }])
   })
 })
 
@@ -466,6 +467,22 @@ describe('simulatie', () => {
     return adapters[id].autoMove(state.games![id] as never, currentActor(state)!, rng)
   }
 
+  /** Koopt wat kan, verkoopt soms iets en haalt met elke streek meteen iets uit. */
+  function goShopping(state: RunState, playerId: string, rng: RunSource): RunState {
+    const attempt = (action: ShopAction) => {
+      state = reduce(state, { t: 'SHOP', playerId, step: state.step, action }, rng).state
+    }
+    const me = () => state.players.find((p) => p.id === playerId)!
+    if (me().charms.length === 4) attempt({ t: 'SELL', charm: me().charms[rng.pick(4)] })
+    for (const charm of me().offer) attempt({ t: 'BUY', charm })
+    for (const charm of me().charms) {
+      const targets = targetsFor(state, playerId, charm)
+      attempt({ t: 'USE', charm, targetId: targets[rng.pick(targets.length)] ?? null })
+    }
+    expect(me().coins).toBeGreaterThanOrEqual(0)
+    return state
+  }
+
   it('tochten met 2 tot 8 spelers lopen nooit vast en blijven drinkbaar', () => {
     for (let n = 2; n <= 8; n++) {
       let sips = 0
@@ -488,6 +505,7 @@ describe('simulatie', () => {
             sips += s.amount
             if (s.cause.kind !== 'game') seeped += s.amount
           }
+          for (const p of state.players) state = goShopping(state, p.id, rng)
           state = timeout(state, rng)
         }
       }

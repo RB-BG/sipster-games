@@ -2,7 +2,7 @@
 
 import { cryptoRunSource, type RunSource } from '@/engine/rng'
 import { createRun, reduce, viewFor } from '@/engine/reducer'
-import type { Command, Move, PlayerProfile, RuleConfig, RunState } from '@/engine/types'
+import type { Command, Move, PlayerProfile, RuleConfig, RunState, ShopAction } from '@/engine/types'
 import type { GameEvent, Intent } from '@/protocol/messages'
 import { createClock } from './clock'
 import type { HostTransport } from './transport'
@@ -36,6 +36,8 @@ function wellFormed(intent: Intent): boolean {
       )
     case 'PLAY':
       return Number.isInteger(intent.step) && wellFormedMove(intent.move)
+    case 'SHOP':
+      return Number.isInteger(intent.step) && wellFormedAction(intent.action)
     case 'LEAVE':
     case 'START_GAME':
     case 'PAUSE':
@@ -80,6 +82,23 @@ function wellFormedMove(move: Move): boolean {
       return typeof move.double === 'boolean'
     case 'ANSWER':
       return typeof move.choice === 'string'
+    default:
+      return false
+  }
+}
+
+function wellFormedAction(action: ShopAction): boolean {
+  if (typeof action !== 'object' || action === null) return false
+  switch (action.t) {
+    case 'BUY':
+    case 'SELL':
+      return typeof action.charm === 'string'
+    case 'USE':
+      return typeof action.charm === 'string' && (action.targetId === null || typeof action.targetId === 'string')
+    case 'REROLL':
+      return Number.isInteger(action.price)
+    case 'READY':
+      return true
     default:
       return false
   }
@@ -306,6 +325,8 @@ function intentToCommand(intent: Intent, playerId: string): Command | null {
       return { t: 'TIMEOUT', step: intent.step }
     case 'FINE':
       return { t: 'FINE', playerId: intent.targetId, step: intent.step }
+    case 'SHOP':
+      return { t: 'SHOP', playerId, step: intent.step, action: intent.action }
     case 'PAUSE':
       return { t: 'PAUSE' }
     case 'RESUME':

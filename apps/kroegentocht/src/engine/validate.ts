@@ -54,6 +54,11 @@ export function validateCommand(state: RunState, cmd: Command): ErrorCode | null
       if (cmd.step !== state.step) return 'STALE_STEP'
       return state.players.some((p) => p.id === cmd.playerId) ? null : 'UNKNOWN_PLAYER'
 
+    case 'SHOP':
+      if (state.phase !== 'settle' || state.paused) return 'WRONG_PHASE'
+      if (cmd.step !== state.step) return 'STALE_STEP'
+      return state.players.some((p) => p.id === cmd.playerId) ? null : 'UNKNOWN_PLAYER'
+
     case 'PAUSE':
       return isRunning(state) && !state.paused ? null : 'WRONG_PHASE'
 

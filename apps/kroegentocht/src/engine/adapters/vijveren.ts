@@ -48,6 +48,9 @@ export const vijveren: Adapter<GameState> = {
     }
   },
 
+  // Punten duwen je dieper het water in, en daar drink je ook in andere kroegen om.
+  luck: (_, { state }) => -(state.lastOutcome?.points ?? 0),
+
   autoMove: () => ({ t: 'ROLL' }),
 
   setConnected: (state, playerId, connected, rng) =>

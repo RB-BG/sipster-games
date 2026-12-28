@@ -230,6 +230,8 @@ function commandToIntent(cmd: Command): Intent | null {
       return { t: 'SKIP', step: cmd.step }
     case 'FINE':
       return { t: 'FINE', targetId: cmd.playerId, step: cmd.step }
+    case 'SHOP':
+      return { t: 'SHOP', step: cmd.step, action: cmd.action }
     case 'PAUSE':
       return { t: 'PAUSE' }
     case 'RESUME':

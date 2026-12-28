@@ -1,6 +1,6 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
-import type { AnswerChoice, Cause, GameId, Rank, Suit } from '@/engine/types'
+import type { AnswerChoice, Cause, CharmId, GameId, Rank, Suit } from '@/engine/types'
 
 /** Kaartnamen zoals je ze hardop zegt; cijfers blijven cijfers. */
 const RANK_NL: Partial<Record<Rank, string>> = { 11: 'boer', 12: 'vrouw', 13: 'heer', 14: 'aas' }
@@ -141,9 +141,16 @@ export const nl = {
         return 'maatje drinkt mee'
       case 'regel':
         return 'regel gebroken'
+      case 'rondje':
+        return 'krijgt het rondje'
+      case 'zwaan':
+        return 'zwaan-kleef-aan'
     }
   },
   by: (name: string) => `door ${name}`,
+  saved: (n: number) => `${n} minder door een charm`,
+  hintLow: 'De volgende kaart is laag: 2 tot en met 8',
+  hintHigh: 'De volgende kaart is hoog: 9 tot en met aas',
   capped: (n: number) => `${n} boven het plafond vervalt`,
 
   mexxen: {
@@ -235,6 +242,48 @@ export const nl = {
     } as Record<AnswerChoice, string>,
   },
 
+  shop: {
+    title: 'Nachtwinkel',
+    coins: (n: number) => (n === 1 ? '1 munt' : `${n} munten`),
+    purse: (n: number) => `${n} in de knip`,
+    buy: (name: string, price: number) => `Koop ${name} voor ${price}`,
+    sell: (name: string, price: number) => `Verkoop ${name} voor ${price}`,
+    reroll: 'Ander aanbod',
+    yours: (n: number, max: number) => `Jouw charms (${n} van ${max})`,
+    full: 'verkoop er eerst een',
+    use: 'Gebruik',
+    close: 'Klaar met winkelen',
+    ready: 'Klaar',
+    readyCount: (n: number, total: number) => `${n} van ${total} klaar`,
+    news: (charm: CharmId, by: string, target: string | null): string =>
+      ({
+        rondje: `${target} drinkt straks de slokken van ${by}`,
+        zwaan: `${target} drinkt straks met ${by} mee`,
+        duw: `${by} duwt ${target} dieper het water in`,
+        barman: `${by} schenkt alle glazen van Kaputt Machen bij`,
+      })[charm as string] ?? '',
+    blocked: 'Tegengehouden door een paraplu!',
+    richest: (name: string, coins: number) => `Dikste knip: ${name} (${coins})`,
+  },
+  charms: {
+    steen: ['Geladen steen', 'Je eerste worp per kroeg gaat twee keer, de beste telt.'],
+    spiek: ['Spiekbriefje', 'Zie of de volgende kaart hoog of laag is, bij Fuck the Dealer en Bussen.'],
+    vijf: ['Geluksvijf', 'Elke 5 van jou: 1 munt, en hij kost je geen water.'],
+    tijd: ['Extra tijd', '5 seconden extra per keuze.'],
+    bitterbal: ['Bitterbal', 'Je eerste slok in elke kroeg vervalt.'],
+    zwemband: ['Zwembandje', 'Water kost je de helft.'],
+    harnas: ['Harnas', 'Als ridder drink je hooguit 2 per dubbel.'],
+    paraplu: ['Paraplu', 'Houdt één streek van een ander tegen.'],
+    rondje: ['Rondje!', 'Eenmalig: iemand drinkt de volgende kroeg jouw slokken van het spel.'],
+    zwaan: ['Zwaan-kleef-aan', 'Eenmalig: iemand drinkt de volgende kroeg alles met je mee.'],
+    duw: ['Duw', 'Eenmalig: duw iemand één stelsel dieper het water in.'],
+    barman: ['Gulle barman', 'Eenmalig: 1 slok erbij in alle glazen van Kaputt Machen.'],
+    statiegeld: ['Statiegeld', '2 munten als iemand bij Kaputt Machen een glas leegdrinkt.'],
+    fooi: ['Fooienpot', '1 munt extra na elke kroeg.'],
+    bob: ['De Bob', '2 munten als je een kroeg droog blijft.'],
+    ketting: ['Kettingreactie', '1 munt extra als je drinkt door doorsijpelen.'],
+  } as Record<CharmId, [string, string]>,
+
   // Afrekening en einde
   settleTitle: 'Proost!',
   dry: 'droog',
@@ -290,6 +339,10 @@ export const nl = {
       'Regels, de duimmeester en de vraagmeester gelden in elke kroeg. Bij de afrekening geeft de host wie de fout in ging een slok. Een maatje drinkt overal 1 slok mee.',
     ],
     [
+      'Nachtwinkel',
+      'Elke slok levert 1 munt op. Bij de afrekening koop je charms: voor betere kansen, minder slokken, meer munten, of om een ander een streek te leveren. Je kunt er 4 dragen.',
+    ],
+    [
       'De klok',
       'Kies je niet op tijd, dan kiest de app. Na elke vijf kroegen gaat het sneller. De host kan altijd pauzeren.',
     ],
@@ -317,6 +370,8 @@ export const nl = {
     INVALID_RULES: 'Ongeldige instellingen',
     HOST_ONLY: 'Dat mag alleen de host',
     GAME_FULL: 'De tafel zit vol',
+    NO_COINS: 'Niet genoeg munten',
+    NO_SLOT: 'Je hebt al vier charms',
     MALFORMED: 'Onbegrijpelijk bericht ontvangen',
   } as Record<string, string>,
 }
@@ -449,9 +504,16 @@ const en: Strings = {
         return 'mate drinks along'
       case 'regel':
         return 'broke a rule'
+      case 'rondje':
+        return 'gets the round'
+      case 'zwaan':
+        return 'stuck to the swan'
     }
   },
   by: (name) => `by ${name}`,
+  saved: (n) => `${n} less thanks to a charm`,
+  hintLow: 'The next card is low: 2 to 8',
+  hintHigh: 'The next card is high: 9 to ace',
   capped: (n) => `${n} over the cap dropped`,
 
   mexxen: {
@@ -542,6 +604,48 @@ const en: Strings = {
     },
   },
 
+  shop: {
+    title: 'Night shop',
+    coins: (n) => (n === 1 ? '1 coin' : `${n} coins`),
+    purse: (n) => `${n} in the purse`,
+    buy: (name, price) => `Buy ${name} for ${price}`,
+    sell: (name, price) => `Sell ${name} for ${price}`,
+    reroll: 'New offer',
+    yours: (n, max) => `Your charms (${n} of ${max})`,
+    full: 'sell one first',
+    use: 'Use',
+    close: 'Done shopping',
+    ready: 'Ready',
+    readyCount: (n, total) => `${n} of ${total} ready`,
+    news: (charm, by, target) =>
+      ({
+        rondje: `${target} will drink ${by}'s sips next`,
+        zwaan: `${target} will drink along with ${by} next`,
+        duw: `${by} pushes ${target} deeper into the water`,
+        barman: `${by} tops up every glass at Kaputt Machen`,
+      })[charm as string] ?? '',
+    blocked: 'Blocked by an umbrella!',
+    richest: (name, coins) => `Fattest purse: ${name} (${coins})`,
+  },
+  charms: {
+    steen: ['Loaded die', 'Your first roll in each pub is rolled twice, the best one counts.'],
+    spiek: ['Cheat sheet', 'See if the next card is high or low, at Fuck the Dealer and Ride the Bus.'],
+    vijf: ['Lucky five', 'Every 5 of yours: 1 coin, and it costs you no water.'],
+    tijd: ['Extra time', '5 extra seconds per choice.'],
+    bitterbal: ['Bar snack', 'Your first sip in each pub is dropped.'],
+    zwemband: ['Swim ring', 'Water costs you half.'],
+    harnas: ['Armour', 'As knight you drink at most 2 per double.'],
+    paraplu: ['Umbrella', 'Blocks one prank by someone else.'],
+    rondje: ['This round is yours', 'One use: someone drinks your game sips in the next pub.'],
+    zwaan: ['Golden swan', 'One use: someone drinks along with everything you drink in the next pub.'],
+    duw: ['Shove', 'One use: push someone one level deeper into the water.'],
+    barman: ['Generous barman', 'One use: 1 extra sip in every glass at Kaputt Machen.'],
+    statiegeld: ['Bottle deposit', '2 coins when anyone empties a glass at Kaputt Machen.'],
+    fooi: ['Tip jar', '1 extra coin after each pub.'],
+    bob: ['Designated driver', '2 coins if you stay dry in a pub.'],
+    ketting: ['Chain reaction', '1 extra coin when you drink from leaking through.'],
+  },
+
   settleTitle: 'Cheers!',
   dry: 'dry',
   fine: (name) => `${name} broke a rule`,
@@ -594,6 +698,10 @@ const en: Strings = {
       'Rules, the thumb master and the question master apply in every pub. When settling up, the host gives a sip to whoever slipped up. A mate drinks 1 sip along everywhere.',
     ],
     [
+      'Night shop',
+      'Every sip earns 1 coin. When settling up you can buy charms: for better odds, fewer sips, more coins, or to prank someone. You can carry 4.',
+    ],
+    [
       'The clock',
       'If you do not choose in time, the app does. It gets faster after every five pubs. The host can always pause.',
     ],
@@ -620,6 +728,8 @@ const en: Strings = {
     INVALID_RULES: 'Invalid settings',
     HOST_ONLY: 'Only the host can do that',
     GAME_FULL: 'The table is full',
+    NO_COINS: 'Not enough coins',
+    NO_SLOT: 'You already have four charms',
     MALFORMED: 'Received an unreadable message',
   },
 }

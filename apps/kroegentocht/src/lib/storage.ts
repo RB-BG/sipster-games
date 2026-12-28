@@ -13,7 +13,7 @@ export const { loadProfile, saveProfile, newPlayerId, loadRules, saveRules } =
 
 const RUN_KEY = 'kroegentocht.run'
 /** Hoog dit op zodra RunState of een onderliggend spel van vorm verandert. */
-const SCHEMA_VERSION = 2
+const SCHEMA_VERSION = 3
 
 /** Bewaart de lopende tocht op dit toestel; een afgeronde tocht wordt opgeruimd. */
 export function saveRun(state: RunState): void {

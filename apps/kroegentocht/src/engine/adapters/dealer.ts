@@ -61,6 +61,8 @@ export const dealer: Adapter<GameState> = {
     }
   },
 
+  nextCard: (state) => state.deck[0] ?? null,
+
   autoMove(state) {
     // Het midden van wat nog kan.
     const options = RANKS.filter((rank) => fitsHint(state.hint, rank))

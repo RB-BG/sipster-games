@@ -1,9 +1,9 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
-import type { Anim, ErrorCode, Move, PlayerProfile, RuleConfig, RunState } from '@/engine/types'
+import type { Anim, ErrorCode, Move, PlayerProfile, RuleConfig, RunState, ShopAction } from '@/engine/types'
 
 /** Hoog dit op bij incompatibele wijzigingen; clients met een andere versie weigeren. */
-export const PROTOCOL_VERSION = 2
+export const PROTOCOL_VERSION = 3
 
 /** Guest -> host (de host stuurt zijn eigen intents door dezelfde loop, loopback). */
 export type Intent =
@@ -16,6 +16,7 @@ export type Intent =
   | { t: 'SKIP'; step: number }
   /** Host-only: boete voor een gebroken Kingsen-regel. */
   | { t: 'FINE'; targetId: string; step: number }
+  | { t: 'SHOP'; step: number; action: ShopAction }
   | { t: 'PAUSE' }
   | { t: 'RESUME' }
   | { t: 'END_GAME' }

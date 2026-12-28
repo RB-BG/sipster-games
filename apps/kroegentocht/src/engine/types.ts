@@ -51,6 +51,49 @@ export const DEFAULT_RULES: RuleConfig = { plafond: 8, klok: true }
 /** Na zoveel rondes gaat de klok een tandje sneller. */
 export const ROUNDS_PER_STAGE = 5
 
+export type CharmId =
+  | 'steen'
+  | 'spiek'
+  | 'vijf'
+  | 'tijd'
+  | 'bitterbal'
+  | 'zwemband'
+  | 'harnas'
+  | 'paraplu'
+  | 'rondje'
+  | 'zwaan'
+  | 'duw'
+  | 'barman'
+  | 'statiegeld'
+  | 'fooi'
+  | 'bob'
+  | 'ketting'
+
+/** Een streek die de hele volgende kroeg geldt. */
+export interface Hex {
+  /** rondje = target drinkt in plaats van from; zwaan = target drinkt met from mee. */
+  kind: 'rondje' | 'zwaan'
+  fromId: string
+  targetId: string
+}
+
+/** Een gebruikte charm, zodat iedereen weet wie de schuldige is. */
+export interface News {
+  charm: CharmId
+  byId: string
+  targetId: string | null
+  /** Tegengehouden door een paraplu. */
+  blocked: boolean
+}
+
+export type ShopAction =
+  | { t: 'BUY'; charm: CharmId }
+  | { t: 'SELL'; charm: CharmId }
+  | { t: 'REROLL'; price: number }
+  | { t: 'USE'; charm: CharmId; targetId: string | null }
+  /** Klaar met winkelen; alleen een seintje aan de host. */
+  | { t: 'READY' }
+
 export interface PlayerProfile {
   id: string
   name: string
@@ -63,6 +106,14 @@ export interface PlayerState extends PlayerProfile {
   sipsTotal: number
   /** Slokken die anderen door deze speler dronken. */
   sipsDealt: number
+  coins: number
+  /** Munten verdiend sinds deze kroeg begon. */
+  earned: number
+  charms: CharmId[]
+  /** Aanbod in de nachtwinkel; anderen krijgen het niet te zien. */
+  offer: CharmId[]
+  rerolls: number
+  ready: boolean
 }
 
 /** Waarom iemand drinkt. Zonder uitleg voelt doorsijpelen als willekeur. */
@@ -78,6 +129,9 @@ export type Cause =
   | { kind: 'maatje' }
   /** Uit Kingsen: een regel gebroken, of te laat bij de duim- of vraagmeester. */
   | { kind: 'regel' }
+  /** Streken uit de nachtwinkel. */
+  | { kind: 'rondje' }
+  | { kind: 'zwaan' }
 
 export interface SipEntry {
   playerId: string
@@ -85,6 +139,8 @@ export interface SipEntry {
   amount: number
   /** Wat boven het plafond uitkwam en dus vervalt. */
   lost: number
+  /** Wat een charm tegenhield. */
+  saved: number
   cause: Cause
   /** Wie het veroorzaakte, als dat een ander is. */
   byId: string | null
@@ -135,6 +191,13 @@ export interface RunState {
   paused: boolean
   /** Alle slokken van deze ronde, met oorzaak. */
   sips: SipEntry[]
+  /** Streken die deze kroeg gelden (of de volgende, tijdens de afrekening). */
+  hexes: Hex[]
+  news: News[]
+  /** Charms die één keer per kroeg werken en al gebruikt zijn. */
+  used: string[]
+  /** Spiekbriefje: alleen zichtbaar voor wie aan zet is. */
+  hint: 'low' | 'high' | null
 }
 
 /** Een zet binnen een kroeg; de adapter vertaalt hem naar het echte spel. */
@@ -166,6 +229,8 @@ export type Command =
   | { t: 'TIMEOUT'; step: number }
   /** Afrekening: 1 slok voor wie een Kingsen-regel brak; nogmaals haalt hem weg. */
   | { t: 'FINE'; playerId: string; step: number }
+  /** Nachtwinkel, tijdens de afrekening. */
+  | { t: 'SHOP'; playerId: string; step: number; action: ShopAction }
   | { t: 'PAUSE' }
   | { t: 'RESUME' }
   | { t: 'SET_CONNECTED'; playerId: string; connected: boolean }
@@ -185,6 +250,9 @@ export type ErrorCode =
   | 'INVALID_MOVE'
   | 'INVALID_RULES'
   | 'GAME_FULL'
+  | 'NO_COINS'
+  /** Al vier charms. */
+  | 'NO_SLOT'
   | 'HOST_ONLY'
   /** Bericht van buiten met een onverwachte vorm; komt nooit uit de engine zelf. */
   | 'MALFORMED'

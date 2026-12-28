@@ -1,8 +1,10 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
 import { adapterFor } from './adapters'
-import { bookMate, bookSips, effectsFor, toggleFine } from './effects'
+import { earn, has, oncePerPub } from './charms'
+import { bookFollowers, bookSips, effectsFor, toggleFine } from './effects'
 import type { RunSource } from './rng'
+import { closePub, shop, START_COINS } from './shop'
 import type {
   Command,
   EngineEvent,
@@ -23,6 +25,10 @@ export const ANIM_DELAY_MS = 900
 const AWAY_MS = 1200
 /** Eén telefoon: doorgeven en even kijken waar je bent. */
 const PASS_PHONE_MS = 10_000
+/** Charm: extra tijd. */
+const EXTRA_MS = 5000
+/** Spiekbriefje: tot en met deze kaart heet laag. */
+const LOW_UNTIL = 8
 
 export interface ReduceResult {
   state: RunState
@@ -47,6 +53,10 @@ export function createRun(host: PlayerProfile, rules = DEFAULT_RULES): RunState 
     clock: null,
     paused: false,
     sips: [],
+    hexes: [],
+    news: [],
+    used: [],
+    hint: null,
   }
 }
 
@@ -76,6 +86,8 @@ export function currentActor(state: RunState): string | null {
 export function viewFor(state: RunState, playerId: string): RunState {
   const view = structuredClone(state)
   view.bag = []
+  if (currentActor(state) !== playerId) view.hint = null
+  for (const player of view.players) if (player.id !== playerId) player.offer = []
   if (view.games) {
     for (const id of GAME_IDS) setSub(view.games, id, adapterFor(id).hide(view.games[id], playerId))
   }
@@ -140,6 +152,12 @@ export function reduce(state: RunState, cmd: Command, rng: RunSource): ReduceRes
       toggleFine(draft, cmd.playerId)
       break
 
+    case 'SHOP': {
+      const failed = shop(draft, cmd.playerId, cmd.action, rng)
+      if (failed) return { state, events: [], error: failed }
+      break
+    }
+
     case 'PAUSE':
       draft.paused = true
       nextStep(draft)
@@ -174,7 +192,18 @@ export function reduce(state: RunState, cmd: Command, rng: RunSource): ReduceRes
 }
 
 function newPlayer(profile: PlayerProfile): PlayerState {
-  return { ...profile, connected: true, sipsTotal: 0, sipsDealt: 0 }
+  return {
+    ...profile,
+    connected: true,
+    sipsTotal: 0,
+    sipsDealt: 0,
+    coins: START_COINS,
+    earned: 0,
+    charms: [],
+    offer: [],
+    rerolls: 0,
+    ready: false,
+  }
 }
 
 function setSub(games: SubStates, id: GameId, sub: SubStates[GameId]): void {
@@ -206,6 +235,8 @@ function nextPub(draft: RunState, rng: RunSource): void {
   draft.current = draft.bag.shift()!
   draft.round++
   draft.sips = []
+  draft.used = []
+  for (const player of draft.players) player.earned = 0
   draft.phase = 'intro'
   nextStep(draft)
 }
@@ -219,39 +250,62 @@ function enterPub(draft: RunState, rng: RunSource): void {
   setSub(draft.games!, id, visit.state)
   draft.remaining = visit.remaining
   draft.phase = 'playing'
-  if (currentActor(draft) === null) draft.phase = 'settle'
+  if (currentActor(draft) === null) closePub(draft, rng)
   nextStep(draft)
 }
 
 function play(draft: RunState, playerId: string, move: Move, rng: RunSource): EngineEvent[] | ErrorCode {
   const id = draft.current!
-  const result = adapterFor(id).play(draft.games![id], draft.remaining, playerId, move, rng)
+  const adapter = adapterFor(id)
+  const before = draft.games![id]
+  const attempt = () => adapter.play(before, draft.remaining, playerId, move, rng)
+  let result = attempt()
   if (typeof result === 'string') return result
+
+  const player = draft.players.find((p) => p.id === playerId)!
+  if (move.t === 'ROLL' && adapter.luck && oncePerPub(draft.used, player, 'steen')) {
+    const second = attempt()
+    if (typeof second !== 'string' && adapter.luck(before, second) > adapter.luck(before, result)) result = second
+  }
 
   // Statussen gelden zoals ze waren vóór deze zet, dus eerst berekenen en dan pas opslaan.
   const effects = effectsFor(draft, id, result.facts)
   setSub(draft.games!, id, result.state)
   draft.remaining = result.remaining
 
-  const before = draft.sips.length
+  const firstSip = draft.sips.length
   for (const { playerId: drinker, amount, byId, ridder } of result.sips) {
     const cause = ridder ? { kind: 'ridder' as const, value: ridder } : { kind: 'game' as const, game: id }
     bookSips(draft, { playerId: drinker, amount, byId, cause })
   }
   for (const effect of effects) bookSips(draft, effect)
-  bookMate(draft, before)
+  bookFollowers(draft, firstSip)
+
+  const fives = result.facts.filter((f) => (f.t === 'die' && f.value === 5) || (f.t === 'card' && f.card.rank === 5))
+  if (has(player, 'vijf')) earn(player, fives.length)
+  if (id === 'kaputt' && move.t === 'DRINK') {
+    for (const p of draft.players) if (has(p, 'statiegeld')) earn(p, 2)
+  }
 
   // Een steen vastzetten is nog geen beurt: de klok loopt gewoon door.
   if (move.t === 'HOLD') return []
-  if (currentActor(draft) === null) draft.phase = 'settle'
+  if (currentActor(draft) === null) closePub(draft, rng)
   nextStep(draft, result.anim ? ANIM_DELAY_MS : 0)
   return result.anim ? [{ t: 'ANIM', anim: result.anim }] : []
 }
 
 function nextStep(draft: RunState, delay = 0): void {
   draft.step++
+  draft.hint = peek(draft)
   const ms = draft.paused ? null : clockMs(draft)
   draft.clock = ms === null ? null : { ms, delay }
+}
+
+function peek(state: RunState): RunState['hint'] {
+  const actor = state.players.find((p) => p.id === currentActor(state))
+  if (!has(actor, 'spiek')) return null
+  const card = adapterFor(state.current!).nextCard?.(state.games![state.current!])
+  return card ? (card.rank <= LOW_UNTIL ? 'low' : 'high') : null
 }
 
 function clockMs(state: RunState): number | null {
@@ -261,5 +315,5 @@ function clockMs(state: RunState): number | null {
   if (!actor.connected) return AWAY_MS
   const id = state.current!
   if (adapterFor(id).untimed?.(state.games![id])) return null
-  return state.rules.klok ? thinkMs(state.round, state.hotseat) : null
+  return state.rules.klok ? thinkMs(state.round, state.hotseat) + (has(actor, 'tijd') ? EXTRA_MS : 0) : null
 }

@@ -1,7 +1,7 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
 import { createGame, reduce } from '@sipster/mexxen/engine/reducer'
-import { is31 } from '@sipster/mexxen/engine/score'
+import { is31, scoreRank } from '@sipster/mexxen/engine/score'
 import { DEFAULT_RULES, type Command, type GameState } from '@sipster/mexxen/engine/types'
 import type { Fact, Move } from '../types'
 import type { Adapter, BaseSips } from './types'
@@ -78,6 +78,15 @@ export const mexxen: Adapter<GameState> = {
     // Het logboek groeit anders een hele avond door, en gaat bij elke zet over de lijn.
     if (next.phase === 'roundEnd') next = { ...next, sipsLog: [] }
     return { state: next, remaining, anim, facts, sips }
+  },
+
+  luck(before, { anim }) {
+    if (anim?.kind !== 'dice') return 0
+    const [a, b] = anim.dice.map((d) => d.value)
+    // In de kamp drinkt de hoogste.
+    if (before.phase === 'tiebreak') return -a
+    // 31 is slokken uitdelen en nog eens gooien; alleen mex is beter.
+    return is31(a, b) ? 900 : scoreRank(a, b)
   },
 
   autoMove(state, playerId) {
