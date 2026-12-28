@@ -21,5 +21,10 @@ Vervolgstappen: `docs/plan.md`.
   **of van een onderliggende engine**, hoog dan `SCHEMA_VERSION` in `src/lib/storage.ts` op.
 - Een adapter volgt `remaining`, niet de beurtvolgorde van het spel zelf; anders hangt een bezoek
   zodra iemand halverwege wegvalt.
-- Balans is gemeten met 420 gesimuleerde tochten (2 tot 8 spelers): 2,1 tot 2,5 slokken per
-  speler per ronde, waarvan 33 tot 39% doorgesijpeld. De test bewaakt ruime grenzen.
+- Kingsen telt los geen slokken: de sub-state heet hier `KingsenState` en voegt `task` (de kaart die
+  nog uitgevoerd moet worden) en `mate` toe aan het echte spel.
+- Bij Bussen volgt `remaining` wel de tafel van Bussen zelf: iedereen moet per vraag een kaart
+  krijgen, ook wie weg is (`skipAway`).
+- Balans is gemeten met 160 gesimuleerde tochten van 28 kroegen (2, 4, 6 en 8 spelers): 2,3 tot 2,5
+  slokken per speler per ronde, waarvan 27 tot 31% doorgesijpeld. Bussen is de natste (4),
+  Paardenrace de droogste (1,2 tot 1,5). De test bewaakt ruime grenzen.

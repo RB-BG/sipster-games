@@ -19,6 +19,8 @@ Kroegentocht erbij doet of anders instelt.
 - De titelkaart en de afrekening hebben geen klok: de host tikt door als iedereen klaar is.
 - Te laat: de app kiest een geldige zet (gooien, blijven staan, 3 slokken inschenken, het midden
   van de mogelijke kaarten raden).
+- Kingsen-opdrachten die de tafel in het echt uitvoert (vrouwen, mannen, hemel, rijmen, categorie) en
+  een nieuwe regel bedenken hebben geen klok.
 - Een steen vastzetten in Mexxen start de klok niet opnieuw.
 - Wie geen verbinding heeft, wordt na ongeveer een seconde automatisch gespeeld en krijgt geen
   slokken. Dat gebeurt ook met de klok uit.
@@ -31,6 +33,25 @@ Kroegentocht erbij doet of anders instelt.
 | Kaputt Machen | Iedereen vult 1 glas | Slokken per glas | 1 vulling in plaats van 2 |
 | Vijveren | Iedereen één beurt | Waterstelsels | Je begint elke beurt met 1 punt |
 | Fuck the Dealer | Iedereen behalve de deler raadt 1 kaart (met z'n tweeën 2) | Stapel, open kaarten, deler, missers op rij | Deler drinkt 6 of 3 in plaats van 10 of 5. Lege stapel wordt opnieuw geschud |
+| Kingsen | Iedereen draait 1 kaart en voert hem uit | Stapel, glas, koningen, regels, duim- en vraagmeester, maatje | Zie hieronder |
+| Paardenrace | Eerst inzetten (1 tot 3), daarna 12 kaarten, om de beurt gedraaid | Paarden, inzetten, verdubbeling | Uitdelen gaat in twee porties. Een race duurt ongeveer twee bezoeken |
+| Bussen | Bezoek 1: rood/zwart en hoger/lager. Bezoek 2: binnen/buiten en heb je de kleur. Bezoek 3: onderste twee rijen van de piramide. Bezoek 4: de rest | Handkaarten, piramide | Alleen het voorspel, zonder bluffen. Wie de omgedraaide kaart heeft, legt hem af en deelt uit |
+
+### Kingsen in slokken
+
+Los telt Kingsen geen slokken per speler; hier moet dat wel.
+
+| Kaart | Wat er gebeurt |
+| --- | --- |
+| Aas, waterval | Iedereen 1 slok |
+| 2, jij | Wijs iemand aan: 2 slokken |
+| 3, ik | Zelf 2 slokken |
+| 4, 6, 7, 9, 10 | Speel het in het echt en tik aan wie drinkt: 2 slokken per persoon |
+| 5, nieuwe regel | Typ een regel, of sla over |
+| 8, maatje | Kies een maatje; dat drinkt overal 1 slok mee als jij drinkt, tot de volgende 8 |
+| Boer, vrouw | Je wordt duimmeester of vraagmeester |
+| Heer 1 tot 3 | Schenk 1 tot 5 slokken in het glas |
+| Heer 4 | Drink het glas leeg. Het bezoek stopt en Kingsen begint de volgende keer opnieuw |
 
 De ridder- en vijverregel zijn soepeler omdat die statussen anders bijna nooit ontstaan in zulke
 korte bezoeken, terwijl het doorsijpelen erop draait.
@@ -42,6 +63,8 @@ korte bezoeken, terwijl het doorsijpelen erop draait.
 | In het water | Vijveren | Elke 5 (steen of kaart): slokken gelijk aan je stelselnummer |
 | Ridder | Mexxen | Elke dubbel: slokken gelijk aan het aantal ogen |
 | Deler | Fuck the Dealer | Elke 1 (steen) of aas: 1 slok |
+| Maatje | Kingsen | Drinkt degene die je koos, dan drink jij 1 slok mee (per zet, ook in Kingsen) |
+| Regels, duim- en vraagmeester | Kingsen | Bij elke afrekening kan de host iedereen die een regel brak, te laat was met de duim of antwoord gaf 1 slok geven (hooguit 1 per persoon per kroeg, nogmaals tikken haalt hem weg) |
 
 - In de eigen kroeg regelt het spel zelf het drinken.
 - Slokken door doorsijpelen veroorzaken nooit een nieuw effect.
@@ -53,4 +76,4 @@ Niemand drinkt meer dan 8 slokken per kroeg (instelbaar, 3 tot 20). De rest verv
 
 ## Nog niet gebouwd
 
-Munten, nachtwinkel en charms, baasrondes, telefoon, Kingsen, Paardenrace en Bussen. Zie `plan.md`.
+Munten, nachtwinkel en charms, baasrondes (waaronder de bus zelf) en de telefoon. Zie `plan.md`.

@@ -1,6 +1,6 @@
 # Kroegentocht: plan
 
-Stand: stap 1 tot en met 3 zijn gebouwd. Waar dit plan en `kroegentocht-regels.md` verschillen, geldt het regeldocument.
+Stand: stap 1 tot en met 3 zijn gebouwd, plus Kingsen, Paardenrace en Bussen uit stap 5 (naar voren gehaald). Hierna: de nachtwinkel. Waar dit plan en `kroegentocht-regels.md` verschillen, geldt het regeldocument.
 
 ## Context
 
