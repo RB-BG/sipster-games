@@ -25,13 +25,17 @@ ook** als je aan één app werkt. Dit bestand beschrijft wat voor de hele repo g
   Network-adres dat Vite toont. Dat is http: wake lock en link kopiëren werken daar niet.
 - Draai na codewijzigingen altijd minstens `lint`, `test` en `build` van de geraakte app.
 
-## Gedeelde architectuur (geldt voor alle drie de apps)
+## Gedeelde architectuur (geldt voor alle spellen)
 De apps delen dezelfde gelaagde, host-authoritative opzet (bussen en kingsen zijn uit
 mexxen geforkt):
 - `src/engine/` en `src/protocol/` zijn **puur**: geen React-, DOM- of transport-imports.
   Alle spellogica leeft hier en is vitest-gedekt.
 - `src/net/` importeert engine + protocol. De React-lagen (`store/`, `screens/`, `cards/` of
   `dice/`, `components/`) worden nooit door engine/net geïmporteerd.
+- **Verborgen kaarten**: de host stuurt nooit de stapel mee (`publicState`). Mag één speler iets zien
+  wat de rest niet ziet, stuur dan per speler een eigen weergave (`viewFor` in `apps/dealer`).
+- **Wegvallen**: een hard weggevallen telefoon wordt laat of niet als offline gemeld. Laat de host
+  daarom altijd kunnen overslaan op wie gewacht wordt, niet alleen spelers die offline staan.
 - **Host is authoritative**: intents in, `validate -> reduce -> broadcast` van de volledige
   GameState. Uitkomsten (geschudde deck / dobbelworp) komen van `crypto.getRandomValues` op de
   host; `mulberry32` is alleen voor animatie-seeds.
@@ -49,7 +53,7 @@ In core: `utils` (`cn`), `seededRng` (`mulberry32`), `sound` (WebAudio-synth via
 en de geparameteriseerde componenten `QrShare` (QR-kleuren/kader via props), `LocaleSwitch`
 (actieve-tab-accent via prop) en `RulesExplainer` ([titel, tekst]-paren via props).
 Daarnaast `cards/*` (types, rng, deck, display, dealAnim, `Card`): de spel-agnostische
-kaartlaag die bussen en kingsen delen; beide apps hebben dunne re-export-adapters in
+kaartlaag die alle kaartspellen delen; elke app heeft dunne re-export-adapters in
 `engine/` en `cards/`. In `cards/assets/faces/` staan de 52 kaartillustraties (rang +
 suit). Het zijn **alfamaskers, geen gekleurde plaatjes**: `Card.tsx` zet ze als
 `mask-image` op `.card-art` en de app kleurt ze via `currentColor` op `.card-red` /
@@ -67,7 +71,7 @@ suit). Het zijn **alfamaskers, geen gekleurde plaatjes**: `Card.tsx` zet ze als
 
 Kortom: de veilig deelbare laag zit al in core. Zet er alleen iets bij als het echt
 spel-agnostisch is én zonder per-app koppeling (of na expliciete parameterisatie), en verifieer
-daarna alle drie de apps groen.
+daarna alle apps groen.
 
 ## Een nieuwe app forken: naam-checklist
 Bij het forken van een app (kopie van een bestaande `apps/<naam>`) draagt veel code nog de

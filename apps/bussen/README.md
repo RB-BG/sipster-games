@@ -9,7 +9,7 @@ De spelregels staan in [docs/bussen-regels.md](docs/bussen-regels.md), gebouwd o
 - **2.5D-speelkaarten** (CSS-3D-flip, geen WebGL). De kaart komt van de host-shuffle; de flip-animatie is puur cosmetisch en landt altijd op de juiste kaart, identiek op elk toestel via een gedeelde seed.
 - **P2P multiplayer**: tafel maken, QR-code of link delen, klaar. Host-authoritative: gasten sturen intenties, de host valideert en broadcast de volledige spelstand. Reconnect met resync als een telefoon even wegvalt.
 - **Pass-the-phone-modus** voor als er maar één telefoon is.
-- **De drie fases**: het vragenrondje (rood/zwart, hoger/lager, binnen/buiten, heb je / heb je niet), de piramide met liegen + afslaan (call bluff), en de bus zelf.
+- **De drie fases**: het vragenrondje (rood/zwart, hoger/lager, binnen/buiten, heb je / heb je niet), de piramide met liegen + afslaan (call bluff), en de bus zelf. Zonder bus spelen kan ook: dan stopt het potje na de piramide.
 - **Game-feel**: fullscreen knallen voor goed/fout, een betrapte bluf en bus-af, en bij elke slok vliegt een 🍺 in een boog naar de chip van de drinker (met +N-inslag, chip-pulse en haptics).
 - **Borrel-details**: kaartgeratel en fanfare (gesynthetiseerd, geen assets), trilfeedback, slokken-log, eindstand met "natste keel", wake lock zodat schermen aan blijven, en een PWA-manifest voor "Zet op beginscherm".
 

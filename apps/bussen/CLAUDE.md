@@ -4,7 +4,7 @@ Webbased versie van het kaart-borrelspel bussen ("ride the bus"). P2P multiplaye
 
 ## Plan & voortgang
 
-Het spel kent drie fases: het vragenrondje, de piramide (met liegen + call bluff) en de bus. Werk per feature op een eigen branch en rond volledig af (lint/build/test groen + commit + merge naar main met `--no-ff`) voor je aan het volgende begint.
+Het spel kent drie fases: het vragenrondje, de piramide (met liegen + call bluff) en de bus. Met de huisregel `metBus` uit stopt het potje na de piramide. Werk per feature op een eigen branch en rond volledig af (lint/build/test groen + commit + merge naar main met `--no-ff`) voor je aan het volgende begint.
 
 **De spelregels in `docs/bussen-regels.md` zijn de bron van waarheid voor de engine.** Wijk daar niet stiekem van af omdat een andere bussen-variant het anders doet.
 

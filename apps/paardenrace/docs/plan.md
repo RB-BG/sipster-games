@@ -2,7 +2,7 @@
 
 Schil geforkt van Kingsen (kaarten, P2P, hotseat); eigen engine, baan en panelen.
 
-## Gedaan
+## Eerste versie (op `main` sinds 28 december 2026)
 
 - Engine: inzetten, race, baankaarten, halverwege verdubbelen, uitslag, meerdere races per potje.
 - UI: renbaan met vier paarden, inzet-, verdubbel- en uitdeelpaneel, eindstand. NL + EN.
@@ -17,4 +17,4 @@ Schil geforkt van Kingsen (kaarten, P2P, hotseat); eigen engine, baan en panelen
 ## Open
 
 - Testen op echte telefoons (geluid, trillen, animaties).
-- Vercel-project en domein `race.sipster.games`.
+- Vercel-project (root directory `apps/paardenrace`) en domein `race.sipster.games`. De landingspagina linkt er al naar.
