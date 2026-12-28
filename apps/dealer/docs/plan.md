@@ -2,7 +2,7 @@
 
 Schil geforkt van Paardenrace (kaarten, P2P, hotseat); eigen engine en scherm.
 
-## Gedaan
+## Eerste versie (op `main` sinds 28 december 2026)
 
 - Engine: twee gokken met hint, slokken voor deler of rader, dealerwissel, overslaan.
 - UI: de open kaarten per waarde zijn tegelijk het toetsenbord om te raden. NL + EN.
@@ -17,4 +17,4 @@ Schil geforkt van Paardenrace (kaarten, P2P, hotseat); eigen engine en scherm.
 ## Open
 
 - Testen op echte telefoons (geluid, trillen, animaties).
-- Vercel-project en domein `dealer.sipster.games`.
+- Vercel-project (root directory `apps/dealer`) en domein `dealer.sipster.games`. De landingspagina linkt er al naar.

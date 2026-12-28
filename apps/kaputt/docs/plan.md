@@ -16,7 +16,7 @@ De schil (`net/store/protocol/screens/i18n`) is geforkt van `apps/kingsen`, de d
 
 ## Nog open
 
-- Vercel-project (root directory `apps/kaputt`) en DNS voor `kaputt.sipster.games`. **Doe dit
-  vóór de merge naar main**, anders linkt de landingspagina naar een site die niet bestaat.
+- Vercel-project (root directory `apps/kaputt`) en DNS voor `kaputt.sipster.games`.
+  De landingspagina linkt er al naar.
 - Rooktest op twee echte toestellen (P2P, geluid, haptiek).
 - Ideeën: meer dobbelstenen bij meer dan 6 spelers, `DrinkShots`-effect, Android-build.

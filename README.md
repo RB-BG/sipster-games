@@ -14,6 +14,10 @@ eigen Vercel-site en een eigen Capacitor-app; gedeelde, spel-agnostische code ko
 - `apps/paardenrace` — Paardenrace (kaartspel, wedden op de azen), appId `games.sipster.paardenrace`, domein `race.sipster.games`.
 - `apps/dealer` — Fuck the Dealer (kaartspel, raad de bovenste kaart), appId `games.sipster.dealer`, domein `dealer.sipster.games`.
 
+- `apps/hub` — de landingspagina op `sipster.games`, met een kaart per spel.
+
+De spelregels per spel staan in `apps/<naam>/docs/<naam>-regels.md`.
+
 ## Packages
 - `packages/core` — gedeelde laag (in opbouw, zie `apps/bussen/docs/monorepo-migratie.md`).
 
