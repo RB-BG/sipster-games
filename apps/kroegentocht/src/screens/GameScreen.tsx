@@ -349,7 +349,24 @@ function Settle({
     setShopping(false)
     if (me && !me.ready) onShop(me.id, { t: 'READY' })
   }
-  if (shopping) return <Shop state={state} myPlayerId={myPlayerId} onAction={onShop} onClose={finish} />
+  if (shopping) {
+    return (
+      <Shop
+        state={state}
+        myPlayerId={myPlayerId}
+        onAction={onShop}
+        onBack={() => setShopping(false)}
+        onDone={onNext ?? finish}
+        doneLabel={onNext ? strings.nextPub : strings.shop.close}
+        // De host telt zelf mee: die is klaar zodra hij doorgaat.
+        readyCount={
+          onNext && me
+            ? strings.shop.readyCount(present.filter((p) => p.ready || p.id === me.id).length, present.length)
+            : null
+        }
+      />
+    )
+  }
 
   const drinkers = state.players
     .map((player) => ({ player, total: roundSips(state.sips, player.id) }))
@@ -403,31 +420,10 @@ function Settle({
         ))}
       </ul>
       <NewsList news={state.news} players={state.players} />
-      <div className="flex gap-2">
-        <button type="button" onClick={() => setShopping(true)} className={cn(onNext || !me?.ready ? SECONDARY : PRIMARY, 'flex-1 px-2')}>
-          🏪 {strings.shop.title}
-        </button>
-        {onNext ? (
-          <button type="button" onClick={onNext} className={cn(PRIMARY, 'flex-1 px-2')}>
-            {strings.nextPub}
-          </button>
-        ) : (
-          !me?.ready && (
-            <button type="button" onClick={finish} className={cn(PRIMARY, 'flex-1 px-2')}>
-              {strings.shop.ready}
-            </button>
-          )
-        )}
-      </div>
-      {me && (
-        <p className="text-center text-xs text-muted-foreground">
-          {onNext
-            ? strings.shop.readyCount(present.filter((p) => p.ready || p.id === me.id).length, present.length)
-            : me.ready
-              ? strings.waitForHost
-              : ' '}
-        </p>
-      )}
+      <button type="button" onClick={() => setShopping(true)} className={me?.ready ? SECONDARY : PRIMARY}>
+        🏪 {strings.shop.enter}
+      </button>
+      {me?.ready && !onNext && <p className="text-center text-sm text-muted-foreground">{strings.waitForHost}</p>}
     </section>
   )
 }

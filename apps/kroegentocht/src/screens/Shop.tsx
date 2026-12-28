@@ -6,7 +6,7 @@ import { CHARMS } from '@/engine/charms'
 import { CHARM_SLOTS, rerollPrice, sellPrice, targetsFor } from '@/engine/shop'
 import type { CharmId, RunState, ShopAction } from '@/engine/types'
 import { cn } from '@/lib/utils'
-import { PRIMARY } from '@/pubs/types'
+import { PRIMARY, SECONDARY } from '@/pubs/types'
 import { useStrings } from '@/store/localeStore'
 
 interface ShopProps {
@@ -14,7 +14,12 @@ interface ShopProps {
   /** null = één telefoon: wissel zelf van speler. */
   myPlayerId: string | null
   onAction: (playerId: string, action: ShopAction) => void
-  onClose: () => void
+  /** Terug naar de afrekening. */
+  onBack: () => void
+  /** Host en één telefoon: door naar de volgende kroeg. Gast: klaar. */
+  onDone: () => void
+  doneLabel: string
+  readyCount: string | null
 }
 
 const SMALL = 'rounded-lg px-3 py-2 text-sm font-bold active:scale-95 disabled:opacity-40'
@@ -23,7 +28,7 @@ const SMALL = 'rounded-lg px-3 py-2 text-sm font-bold active:scale-95 disabled:o
 const scrollIntoSight = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest' })
 
 /** De nachtwinkel: onderdeel van de afrekening, zonder klok. */
-export default function Shop({ state, myPlayerId, onAction, onClose }: ShopProps) {
+export default function Shop({ state, myPlayerId, onAction, onBack, onDone, doneLabel, readyCount }: ShopProps) {
   const strings = useStrings()
   const [tab, setTab] = useState(state.players[0].id)
   const [using, setUsing] = useState<CharmId | null>(null)
@@ -151,9 +156,15 @@ export default function Shop({ state, myPlayerId, onAction, onClose }: ShopProps
         <NewsList news={state.news} players={state.players} />
       </div>
 
-      <button type="button" onClick={onClose} className={PRIMARY}>
-        {strings.shop.close}
-      </button>
+      <div className="flex gap-2">
+        <button type="button" onClick={onBack} aria-label={strings.shop.back} className={cn(SECONDARY, 'px-5')}>
+          ←
+        </button>
+        <button type="button" onClick={onDone} className={cn(PRIMARY, 'flex-1 px-2')}>
+          {doneLabel}
+        </button>
+      </div>
+      {readyCount && <p className="text-center text-xs text-muted-foreground">{readyCount}</p>}
     </section>
   )
 }

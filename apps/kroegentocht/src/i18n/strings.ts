@@ -244,6 +244,8 @@ export const nl = {
 
   shop: {
     title: 'Nachtwinkel',
+    enter: 'Naar de nachtwinkel',
+    back: 'Terug naar de afrekening',
     coins: (n: number) => (n === 1 ? '1 munt' : `${n} munten`),
     purse: (n: number) => `${n} in de knip`,
     buy: (name: string, price: number) => `Koop ${name} voor ${price}`,
@@ -253,7 +255,6 @@ export const nl = {
     full: 'verkoop er eerst een',
     use: 'Gebruik',
     close: 'Klaar met winkelen',
-    ready: 'Klaar',
     readyCount: (n: number, total: number) => `${n} van ${total} klaar`,
     news: (charm: CharmId, by: string, target: string | null): string =>
       ({
@@ -606,6 +607,8 @@ const en: Strings = {
 
   shop: {
     title: 'Night shop',
+    enter: 'To the night shop',
+    back: 'Back to the bill',
     coins: (n) => (n === 1 ? '1 coin' : `${n} coins`),
     purse: (n) => `${n} in the purse`,
     buy: (name, price) => `Buy ${name} for ${price}`,
@@ -615,7 +618,6 @@ const en: Strings = {
     full: 'sell one first',
     use: 'Use',
     close: 'Done shopping',
-    ready: 'Ready',
     readyCount: (n, total) => `${n} of ${total} ready`,
     news: (charm, by, target) =>
       ({
