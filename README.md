@@ -9,6 +9,7 @@ eigen Vercel-site en een eigen Capacitor-app; gedeelde, spel-agnostische code ko
 - `apps/bussen` — Bussen (kaartspel), appId `games.sipster.bussen`, domein `bus.sipster.games`.
 - `apps/kingsen` — Kingsen (kaartspel, kings cup), appId `games.sipster.kingsen`, domein `king.sipster.games`.
 - `apps/yaniv` — Yaniv (kaartspel uit de Yaniv/Yousef-familie), appId `games.sipster.yaniv`, domein `yaniv.sipster.games`.
+- `apps/kaputt` — Kaputt Machen (dobbelspel met zes glazen), appId `games.sipster.kaputt`, domein `kaputt.sipster.games`.
 
 ## Packages
 - `packages/core` — gedeelde laag (in opbouw, zie `apps/bussen/docs/monorepo-migratie.md`).
@@ -19,6 +20,9 @@ eigen Vercel-site en een eigen Capacitor-app; gedeelde, spel-agnostische code ko
 
 Per app kun je ook gericht draaien, bijvoorbeeld:
 `npm run build -w @sipster/bussen`.
+
+Testen op een telefoon op hetzelfde wifi-netwerk:
+`npm run dev -w @sipster/kaputt -- --host`, en open het Network-adres dat Vite toont.
 
 ## Historie
 mexxen en bussen zijn met behoud van git-historie geïmporteerd via `git subtree`;

@@ -9,7 +9,7 @@
     <link rel="canonical" href="https://sipster.games/" />
     <meta name="theme-color" content="#0b0b12" />
     <meta property="og:title" content="Sipster Games" />
-    <meta property="og:description" content="Borrelspellen voor je telefoon: Mexxen, Bussen, Kingsen en Yaniv." />
+    <meta property="og:description" content="Borrelspellen voor je telefoon: Mexxen, Bussen, Kingsen, Yaniv en Kaputt Machen." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://sipster.games/" />
     <!-- AdSense-eigendomsmarkering (inert: laadt zelf geen advertenties). -->
@@ -32,12 +32,13 @@
         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         -webkit-font-smoothing: antialiased;
         line-height: 1.5;
-        /* Sfeergloed in de vier spelkleuren. */
+        /* Sfeergloed in de spelkleuren. */
         background-image:
           radial-gradient(60% 50% at 15% 0%, rgba(242, 169, 59, 0.14), transparent 70%),
           radial-gradient(55% 45% at 85% 10%, rgba(91, 140, 255, 0.14), transparent 70%),
           radial-gradient(55% 50% at 20% 100%, rgba(231, 193, 76, 0.12), transparent 70%),
-          radial-gradient(60% 55% at 90% 95%, rgba(45, 212, 191, 0.12), transparent 70%);
+          radial-gradient(60% 55% at 90% 95%, rgba(45, 212, 191, 0.12), transparent 70%),
+          radial-gradient(50% 40% at 50% 55%, rgba(255, 90, 71, 0.08), transparent 70%);
       }
       .wrap {
         max-width: 60rem;
@@ -54,7 +55,7 @@
       .accent-rule {
         width: 4rem; height: 3px; margin: 1rem auto 0;
         border-radius: 999px;
-        background: linear-gradient(90deg, #f2a93b, #e7c14c, #2dd4bf, #5b8cff);
+        background: linear-gradient(90deg, #f2a93b, #e7c14c, #2dd4bf, #5b8cff, #ff5a47);
       }
       .tagline { color: var(--muted); font-size: clamp(1rem, 3.5vw, 1.2rem); margin: 1rem 0 0; }
       .grid {
@@ -91,6 +92,7 @@
       .bussen { --card-bg: #0e1030; --accent: #5b8cff; --accent-glow: rgba(91, 140, 255, 0.28); }
       .kingsen { --card-bg: #1a0b2e; --accent: #e7c14c; --accent-glow: rgba(231, 193, 76, 0.28); }
       .yaniv { --card-bg: #082430; --accent: #2dd4bf; --accent-glow: rgba(45, 212, 191, 0.28); }
+      .kaputt { --card-bg: #260a0b; --accent: #ff5a47; --accent-glow: rgba(255, 90, 71, 0.28); }
 
       .ad-banner {
         margin: 2.5rem auto 0;
@@ -138,6 +140,12 @@
           <span class="emoji" aria-hidden="true">🃏</span>
           <h2>Yaniv</h2>
           <span class="desc">Kaartspel uit de Yaniv-familie.</span>
+          <span class="go">Spelen →</span>
+        </a>
+        <a class="card kaputt" href="https://kaputt.sipster.games/">
+          <span class="emoji" aria-hidden="true">🍺</span>
+          <h2>Kaputt Machen</h2>
+          <span class="desc">Dobbelspel met zes glazen: vullen of leegdrinken.</span>
           <span class="go">Spelen →</span>
         </a>
       </nav>
