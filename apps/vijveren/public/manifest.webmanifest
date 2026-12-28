@@ -1,0 +1,18 @@
+{
+  "name": "Vijveren",
+  "short_name": "Vijveren",
+  "description": "Het dobbel-borrelspel, op je telefoon",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14230f",
+  "theme_color": "#14230f",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

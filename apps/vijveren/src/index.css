@@ -1,0 +1,237 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+/* Gedeelde @sipster/core-componenten scannen op Tailwind-classes (buiten node_modules-default). */
+@source "../../../packages/core/src";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Safe-area-insets voor de native app (Capacitor, edge-to-edge op Android 15+).
+ * viewport-fit=cover in index.html vult env(safe-area-inset-*); op web/desktop
+ * zonder notch zijn die 0, dus deze utilities zijn daar een no-op.
+ */
+@utility p-safe {
+  padding-top: calc(1rem + env(safe-area-inset-top));
+  padding-right: calc(1rem + env(safe-area-inset-right));
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  padding-left: calc(1rem + env(safe-area-inset-left));
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility px-safe {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    margin: 0;
+    color: var(--ivory);
+    min-height: 100dvh;
+  }
+  /*
+   * Mosgroen aan de kant, steeds dieper blauw naarmate je verder het water in gaat:
+   * GameScreen zet data-depth (0 tot 5) op <html>. De gradient staat op html zodat
+   * body::before (de textuurlaag) er met z-index: -1 tussen achtergrond en app past.
+   */
+  html {
+    @apply font-sans;
+    min-height: 100dvh;
+    background: linear-gradient(180deg, var(--water-top) 0%, var(--water-bottom) 100%) fixed;
+    transition:
+      --water-top 1.2s ease,
+      --water-bottom 1.2s ease;
+  }
+  /*
+   * Rimpels en lelieblad als eigen laag. Door de radiale mask vallen ze naar het midden
+   * toe weg, zodat de stenen en de waterlagen nooit tegen textuur vechten. position:
+   * fixed is een eigen composited laag, dus mobiel wordt hij niet bij elke scroll getekend.
+   */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url('/textures/pond.svg'), url('/textures/pond.svg');
+    background-repeat: no-repeat;
+    background-size: 460px 460px, 520px 520px;
+    background-position: right -170px top -120px, left -230px bottom -170px;
+    opacity: 0.45;
+    -webkit-mask-image: radial-gradient(85% 62% at 50% 45%, transparent 0%, transparent 24%, #000 100%);
+    mask-image: radial-gradient(85% 62% at 50% 45%, transparent 0%, transparent 24%, #000 100%);
+  }
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', sans-serif;
+
+  /* Vijver-palet: moss = mosgroen, reed = rietgroen (accent), lily = lelieroze (drinken). */
+  --color-moss-950: var(--moss-950);
+  --color-moss-900: var(--moss-900);
+  --color-moss-800: var(--moss-800);
+  --color-moss-700: var(--moss-700);
+  --color-reed: var(--reed);
+  --color-reed-soft: var(--reed-soft);
+  /* Semantisch brand-token voor gedeelde @sipster/core-componenten. */
+  --color-brand-soft: var(--reed-soft);
+  --color-lily: var(--lily);
+  --color-ivory: var(--ivory);
+
+  /* shadcn token bridge */
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+@property --water-top {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2b4a24;
+}
+@property --water-bottom {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0d1a0c;
+}
+
+:root {
+  /* Vijver: mosgroen met rietgroen en lelieroze als accenten. */
+  --moss-950: #0a140a;
+  --moss-900: #14230f;
+  --moss-800: #1f3a22;
+  --moss-700: #33573a;
+  --reed: #b9e35c;
+  --reed-soft: #dcf4a3;
+  --lily: #ff9ec4;
+  --ivory: #f3f8ea;
+  --water-top: #2b4a24;
+  --water-bottom: #0d1a0c;
+
+  /* shadcn tokens, afgestemd op het vijver-thema */
+  --background: var(--moss-900);
+  --foreground: var(--ivory);
+  --card: var(--moss-800);
+  --card-foreground: var(--ivory);
+  --popover: var(--moss-800);
+  --popover-foreground: var(--ivory);
+  --primary: var(--reed);
+  --primary-foreground: var(--moss-950);
+  --secondary: var(--moss-700);
+  --secondary-foreground: var(--ivory);
+  --muted: var(--moss-800);
+  --muted-foreground: #b4c9b2;
+  --accent: var(--lily);
+  --accent-foreground: #3a0c20;
+  --destructive: #ff7a68;
+  --border: #6f957066;
+  --input: #33573a99;
+  --ring: var(--reed);
+  --radius: 0.625rem;
+}
+
+/* Buiten @layer base: anders wint de niet-gelaagde :root hierboven altijd. */
+html[data-depth='1'] {
+  --water-top: #1f4a36;
+  --water-bottom: #0a2119;
+}
+html[data-depth='2'] {
+  --water-top: #1a4c55;
+  --water-bottom: #07222c;
+}
+html[data-depth='3'] {
+  --water-top: #174669;
+  --water-bottom: #061d33;
+}
+html[data-depth='4'] {
+  --water-top: #13356b;
+  --water-bottom: #051433;
+}
+html[data-depth='5'] {
+  --water-top: #0d1f50;
+  --water-bottom: #02061a;
+}
+
+/* De waterlagen in het speelscherm: van helder ondiep naar donker diep. */
+.shore-band {
+  background: linear-gradient(180deg, #7a6a35 0%, #5d5a2c 100%);
+}
+.water-band {
+  border-top: 1px solid #ffffff26;
+  background: var(--band);
+  transition: background-color 0.4s;
+}
+.water-band[data-level='1'] {
+  --band: #3b7d4f;
+}
+.water-band[data-level='2'] {
+  --band: #24757c;
+}
+.water-band[data-level='3'] {
+  --band: #1f6397;
+}
+.water-band[data-level='4'] {
+  --band: #1b4792;
+}
+.water-band[data-level='5'] {
+  --band: #131f5c;
+}
+
+/* 2.5D dobbelstenen: CSS-3D-kubussen, geen WebGL. */
+.die-wrap {
+  perspective: 620px;
+  perspective-origin: 50% 30%;
+}
+.dice-cube {
+  position: relative;
+  transform-style: preserve-3d;
+}
+.dice-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 18%;
+  background: linear-gradient(150deg, #fffaf0 0%, #f6e6cc 55%, #e6cda6 100%);
+  box-shadow:
+    inset 0 0 0 1px #00000018,
+    inset 0 -6px 12px #00000014;
+  backface-visibility: hidden;
+}
+.dice-pip {
+  position: absolute;
+  width: 15%;
+  height: 15%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, #3c6b35, #16300f 75%);
+  box-shadow: inset 0 -1px 1px #00000066;
+}
