@@ -2,24 +2,30 @@
 
 import { useEffect, useState } from 'react'
 import { Pause, Volume2, VolumeX, X } from 'lucide-react'
+import { StaticCard } from '@/cards/Card'
 import Coaster from '@/components/Coaster'
 import PlayerChip from '@/components/PlayerChip'
 import QrShare from '@/components/QrShare'
 import SipLine, { CauseLine } from '@/components/SipLine'
+import TableRules from '@/components/TableRules'
 import { roundSips, sipsByCause, statusesOf } from '@/engine/effects'
 import { currentActor, stageOf } from '@/engine/reducer'
-import { ROUNDS_PER_STAGE, type Move, type PlayerState, type RunState } from '@/engine/types'
+import { ROUNDS_PER_STAGE, type Card, type Move, type PlayerState, type RunState } from '@/engine/types'
 import { useGameAdapter } from '@/hooks/useGameAdapter'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { hapticDeal, hapticDrink, hapticFanfare } from '@/lib/haptics'
 import { isMuted, playDeal, playDrink, playFanfare, setMuted } from '@/lib/sound'
 import { cn } from '@/lib/utils'
+import BussenPub from '@/pubs/BussenPub'
 import DealerPub from '@/pubs/DealerPub'
 import KaputtPub from '@/pubs/KaputtPub'
+import KingsenPub from '@/pubs/KingsenPub'
 import MexxenPub from '@/pubs/MexxenPub'
+import PaardenracePub from '@/pubs/PaardenracePub'
 import { PRIMARY } from '@/pubs/types'
 import VijverenPub from '@/pubs/VijverenPub'
 import { useStrings } from '@/store/localeStore'
+import { SUITS } from '@sipster/core/cards/deck'
 import type { AnimRequest } from '@/store/gameStore'
 
 export default function GameScreen() {
@@ -105,7 +111,14 @@ export default function GameScreen() {
       </div>
 
       {state.phase === 'intro' && <Intro state={state} isHost={isHost} onGo={skip} />}
-      {state.phase === 'settle' && <Settle state={state} isHost={isHost} onNext={skip} />}
+      {state.phase === 'settle' && (
+        <Settle
+          state={state}
+          lastCard={anim?.anim.kind === 'card' ? anim.anim.card : null}
+          onNext={isHost ? skip : undefined}
+          onFine={isHost ? (playerId) => dispatch({ t: 'FINE', playerId, step: state.step }) : undefined}
+        />
+      )}
       {state.phase === 'playing' && (
         <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto px-4 pt-3 pb-4">
           <Chips state={state} actorId={actorId} />
@@ -206,6 +219,12 @@ function Pub({
       return <VijverenPub sub={games.vijveren} {...props} />
     case 'dealer':
       return <DealerPub sub={games.dealer} {...props} />
+    case 'kingsen':
+      return <KingsenPub sub={games.kingsen} {...props} />
+    case 'paardenrace':
+      return <PaardenracePub sub={games.paardenrace} {...props} />
+    case 'bussen':
+      return <BussenPub sub={games.bussen} {...props} />
   }
 }
 
@@ -219,6 +238,7 @@ function Chips({ state, actorId }: { state: RunState; actorId: string | null }) 
           statuses={statusesOf(state.games, player.id)}
           active={player.id === actorId}
           roundSips={roundSips(state.sips, player.id)}
+          compact={state.players.length > 4}
         />
       ))}
     </div>
@@ -255,7 +275,7 @@ function Intro({ state, isHost, onGo }: { state: RunState; isHost: boolean; onGo
 
 function Memory({ state }: { state: RunState }) {
   const strings = useStrings()
-  const { mexxen, kaputt, vijveren, dealer } = state.games!
+  const { mexxen, kaputt, vijveren, dealer, kingsen, paardenrace, bussen } = state.games!
   const nameOf = (id: string | null) => state.players.find((p) => p.id === id)?.name ?? ''
   switch (state.current!) {
     case 'mexxen':
@@ -271,29 +291,78 @@ function Memory({ state }: { state: RunState }) {
       )
     case 'dealer':
       return strings.memory.dealer(nameOf(dealer.dealerId), 52 - dealer.table.length)
+    case 'kingsen': {
+      const { cup, kingsDrawn, phase } = kingsen.game
+      return strings.memory.kingsen(phase === 'ended' ? 0 : kingsDrawn, strings.sips(cup))
+    }
+    case 'paardenrace': {
+      if (paardenrace.phase === 'betting' || paardenrace.phase === 'payout') return strings.memory.paardenrace(null)
+      const [leader] = SUITS.toSorted((a, b) => paardenrace.horses[b] - paardenrace.horses[a])
+      return strings.memory.paardenrace(strings.suitName(leader))
+    }
+    case 'bussen': {
+      const flipped = bussen.pyramid?.flipIndex ?? 0
+      // Een afgeronde piramide begint straks weer bij de eerste vraag.
+      if (flipped >= 15) return strings.memory.bussen(0, 0)
+      return strings.memory.bussen(bussen.turn?.questionIndex ?? 4, flipped)
+    }
   }
 }
 
 /** Afrekening: wie drinkt hoeveel, en waarom. */
-function Settle({ state, isHost, onNext }: { state: RunState; isHost: boolean; onNext: () => void }) {
+function Settle({
+  state,
+  lastCard,
+  onNext,
+  onFine,
+}: {
+  state: RunState
+  /** De laatst gedraaide kaart, want die verdwijnt anders meteen. */
+  lastCard: Card | null
+  /** Alleen de host. */
+  onNext?: () => void
+  onFine?: (playerId: string) => void
+}) {
   const strings = useStrings()
+  const kingsen = state.games!.kingsen.game
+  const hasRules = kingsen.activeRules.length > 0
   const drinkers = state.players
     .map((player) => ({ player, total: roundSips(state.sips, player.id) }))
     .sort((a, b) => b.total - a.total)
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-3">
-      <h2 className="text-center text-2xl font-black text-glow-soft">{strings.settleTitle}</h2>
+      <div className="flex items-center justify-center gap-3">
+        {lastCard && <StaticCard card={lastCard} size={40} />}
+        <h2 className="text-2xl font-black text-glow-soft">{strings.settleTitle}</h2>
+      </div>
+      {hasRules && (
+        <div className="flex flex-col items-center gap-1.5">
+          <TableRules game={kingsen} />
+          {onFine && <p className="text-center text-xs text-balance text-muted-foreground">{strings.fineHint}</p>}
+        </div>
+      )}
       <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
         {drinkers.map(({ player, total }) => (
           <li key={player.id} className="rounded-xl bg-card/80 px-3 py-2 text-ivory">
-            <p className="flex items-center justify-between font-bold">
-              <span>
+            <div className="flex items-center gap-2 font-bold">
+              <span className="min-w-0 flex-1 truncate">
                 {player.emoji} {player.name}
               </span>
+              {hasRules && onFine && (
+                <button
+                  type="button"
+                  aria-label={strings.fine(player.name)}
+                  aria-pressed={state.sips.some((s) => s.playerId === player.id && s.cause.kind === 'regel')}
+                  onClick={() => onFine(player.id)}
+                  className="rounded-lg bg-secondary px-3 py-1.5 text-sm active:scale-95 aria-pressed:bg-beer aria-pressed:text-night-950"
+                >
+                  📜 +1
+                </button>
+              )}
               <span className={total > 0 ? 'text-xl text-glow' : 'text-muted-foreground'}>
                 {total > 0 ? strings.sips(total) : strings.dry}
               </span>
-            </p>
+            </div>
             <ul className="text-xs">
               {sipsByCause(state.sips, player.id).map((line, i) => (
                 <li key={i}>
@@ -304,7 +373,7 @@ function Settle({ state, isHost, onNext }: { state: RunState; isHost: boolean; o
           </li>
         ))}
       </ul>
-      {isHost ? (
+      {onNext ? (
         <button type="button" onClick={onNext} className={PRIMARY}>
           {strings.nextPub}
         </button>

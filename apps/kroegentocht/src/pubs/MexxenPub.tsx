@@ -1,9 +1,10 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
 import { rankLabel, scoreLabel } from '@sipster/mexxen/engine/score'
+import GiveGrid from '@/components/GiveGrid'
 import Dice from '@/dice/Dice'
 import { useStrings } from '@/store/localeStore'
-import { PRIMARY, SECONDARY, type PubProps } from './types'
+import { ACTIONS, PRIMARY, SECONDARY, type PubProps } from './types'
 
 export default function MexxenPub({ sub, anim, actorName, canAct, onMove }: PubProps<'mexxen'>) {
   const strings = useStrings()
@@ -52,21 +53,13 @@ export default function MexxenPub({ sub, anim, actorName, canAct, onMove }: PubP
         </ul>
       )}
 
-      <div className="mt-auto flex w-full max-w-md flex-col gap-2">
+      <div className={ACTIONS}>
         <p className="text-center font-bold text-glow-soft">
           {canAct && turn?.pending31 ? strings.mexxen.give(actorName) : strings.turnOf(actorName)}
         </p>
         {canAct &&
           (turn?.pending31 ? (
-            <div className="grid grid-cols-2 gap-2">
-              {sub.players
-                .filter((p) => p.id !== turn.playerId)
-                .map((p) => (
-                  <button key={p.id} type="button" className={SECONDARY} onClick={() => onMove({ t: 'GIVE', targetId: p.id })}>
-                    {p.emoji} {p.name}
-                  </button>
-                ))}
-            </div>
+            <GiveGrid players={sub.players} giverId={turn.playerId} onGive={(targetId) => onMove({ t: 'GIVE', targetId })} />
           ) : (
             <div className="flex gap-2">
               <button

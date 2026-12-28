@@ -3,7 +3,7 @@
 import type { Anim, ErrorCode, Move, PlayerProfile, RuleConfig, RunState } from '@/engine/types'
 
 /** Hoog dit op bij incompatibele wijzigingen; clients met een andere versie weigeren. */
-export const PROTOCOL_VERSION = 1
+export const PROTOCOL_VERSION = 2
 
 /** Guest -> host (de host stuurt zijn eigen intents door dezelfde loop, loopback). */
 export type Intent =
@@ -14,6 +14,8 @@ export type Intent =
   | { t: 'PLAY'; step: number; move: Move }
   /** Host-only: niet langer op de klok (of een speler) wachten. */
   | { t: 'SKIP'; step: number }
+  /** Host-only: boete voor een gebroken Kingsen-regel. */
+  | { t: 'FINE'; targetId: string; step: number }
   | { t: 'PAUSE' }
   | { t: 'RESUME' }
   | { t: 'END_GAME' }

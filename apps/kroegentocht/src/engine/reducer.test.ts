@@ -6,7 +6,7 @@ import { bookSips, effectsFor, sipsByCause } from './effects'
 import { createRun, currentActor, reduce, stageOf, thinkMs, viewFor } from './reducer'
 import type { RunSource } from './rng'
 import { testSource } from './testRng'
-import { DEFAULT_RULES, GAME_IDS, type Command, type Die, type GameId, type Move, type RunState } from './types'
+import { DEFAULT_RULES, GAME_IDS, type Command, type Die, type GameId, type Move, type Rank, type RunState } from './types'
 
 const P = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((id) => ({ id, name: id.toUpperCase(), emoji: '🍺' }))
 
@@ -45,12 +45,12 @@ describe('verloop', () => {
     const rng = testSource(3)
     let state = start(3, rng)
     const seen: GameId[] = []
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 42; i++) {
       seen.push(state.current!)
       state = timeout(finish(timeout(state, rng), rng), rng)
     }
-    for (let i = 0; i < 40; i += 4) expect([...seen.slice(i, i + 4)].sort()).toEqual([...GAME_IDS].sort())
-    for (let i = 1; i < 40; i++) expect(seen[i]).not.toBe(seen[i - 1])
+    for (let i = 0; i < 42; i += GAME_IDS.length) expect([...seen.slice(i, i + GAME_IDS.length)].sort()).toEqual([...GAME_IDS].sort())
+    for (let i = 1; i < 42; i++) expect(seen[i]).not.toBe(seen[i - 1])
   })
 
   it('de klok gaat per etappe een seconde sneller, met een ondergrens', () => {
@@ -68,6 +68,7 @@ describe('verloop', () => {
     const levels = state.games!.vijveren.players.map((p) => p.level)
     const { ridderId } = state.games!.mexxen
     const { deck, table, dealerId } = state.games!.dealer
+    const { kingsen, paardenrace, bussen } = structuredClone(state.games!)
 
     for (const other of GAME_IDS.filter((g) => g !== game)) state = finish(enter(state, other, rng), rng)
     state = enter(state, game, rng)
@@ -75,6 +76,12 @@ describe('verloop', () => {
     if (game === 'vijveren') expect(state.games!.vijveren.players.map((p) => p.level)).toEqual(levels)
     if (game === 'mexxen') expect(state.games!.mexxen.ridderId).toBe(ridderId)
     if (game === 'dealer') expect(state.games!.dealer).toMatchObject({ deck, table, dealerId })
+    if (game === 'kingsen') expect(state.games!.kingsen).toEqual(kingsen)
+    if (game === 'paardenrace') expect(state.games!.paardenrace.horses).toEqual(paardenrace.horses)
+    if (game === 'bussen') {
+      const hands = (s: typeof bussen) => Object.fromEntries(s.players.map((p) => [p.id, p.hand]))
+      expect(hands(state.games!.bussen)).toEqual(hands(bussen))
+    }
   })
 
   it('na JSON en terug speelt elk spel exact hetzelfde verder', () => {
@@ -176,6 +183,166 @@ describe('eigen draai per spel', () => {
   })
 })
 
+describe('Kingsen', () => {
+  /** Kingsen met deze kaarten bovenop. */
+  function kingsen(n: number, ...ranks: Rank[]) {
+    const rng = testSource(1)
+    const state = start(n, rng)
+    // Zonder deler, anders drinkt die mee bij elke aas.
+    state.games!.dealer.dealerId = null
+    const { game } = state.games!.kingsen
+    ranks.forEach((rank, i) => (game.deck[i] = { rank, suit: 'hearts' }))
+    return { rng, state: enter({ ...state, round: 1 }, 'kingsen', rng) }
+  }
+  const FLIP: Move = { t: 'FLIP' }
+  const totals = (state: RunState) => state.players.map((p) => p.sipsTotal)
+
+  it('jij, ik en waterval kosten slokken; aanwijzen mag niet bij jezelf', () => {
+    const setup = kingsen(3, 2, 3, 14)
+    const { rng } = setup
+    let state = act(setup.state, FLIP, rng)
+    const self: Command = { t: 'PLAY', playerId: 'a', step: state.step, move: { t: 'GIVE', targetId: 'a' } }
+    expect(reduce(state, self, rng).error).toBe('INVALID_MOVE')
+    state = act(state, { t: 'GIVE', targetId: 'c' }, rng)
+    expect(totals(state)).toEqual([0, 0, 2])
+    state = act(act(state, FLIP, rng), { t: 'DRINK' }, rng)
+    expect(totals(state)).toEqual([0, 2, 2])
+    state = act(act(state, FLIP, rng), { t: 'DRINK' }, rng)
+    expect(totals(state)).toEqual([1, 3, 3])
+    expect(state.phase).toBe('settle')
+  })
+
+  it('een tafelopdracht heeft geen klok, en meerdere mensen kunnen drinken', () => {
+    const { rng, state } = kingsen(3, 7)
+    const task = act(state, FLIP, rng)
+    expect(task.clock).toBeNull()
+    expect(totals(act(task, { t: 'LOSERS', ids: ['a', 'b'] }, rng))).toEqual([2, 2, 0])
+    const unknown: Command = { t: 'PLAY', playerId: 'a', step: task.step, move: { t: 'LOSERS', ids: ['x'] } }
+    expect(reduce(task, unknown, rng).error).toBe('INVALID_MOVE')
+  })
+
+  it('het maatje drinkt ook in een andere kroeg 1 slok mee', () => {
+    const { rng, state } = kingsen(3, 8, 11, 11)
+    let next = act(act(state, FLIP, rng), { t: 'GIVE', targetId: 'b' }, rng)
+    next = finish(next, rng)
+    next = enter({ ...next, round: 1 }, 'kaputt', rng)
+    next.games!.kaputt.glasses = [3, 3, 3, 3, 3, 3]
+    next = act(act(next, { t: 'ROLL' }, rng), { t: 'DRINK' }, rng)
+    expect(next.sips.find((s) => s.cause.kind === 'maatje')).toMatchObject({ playerId: 'b', amount: 1, byId: 'a' })
+  })
+
+  it('een regel blijft gelden; de host deelt bij de afrekening boetes uit en trekt ze in', () => {
+    const { rng, state } = kingsen(2, 5, 11)
+    let next = act(act(state, FLIP, rng), { t: 'RULE', text: ' niet vloeken ' }, rng)
+    next = act(act(next, FLIP, rng), { t: 'DRINK' }, rng)
+    expect(next.games!.kingsen.game.activeRules.map((r) => r.text)).toEqual(['niet vloeken', ''])
+    expect(next.phase).toBe('settle')
+    const fine: Command = { t: 'FINE', playerId: 'b', step: next.step }
+    const fined = ok(next, fine, rng)
+    expect(totals(fined)).toEqual([0, 1])
+    expect(totals(ok(fined, fine, rng))).toEqual([0, 0])
+  })
+
+  it('zonder regels op tafel bestaan er geen boetes', () => {
+    const rng = testSource(1)
+    const state = finish(enter(start(2, rng), 'kaputt', rng), rng)
+    expect(reduce(state, { t: 'FINE', playerId: 'a', step: state.step }, rng).error).toBe('WRONG_PHASE')
+  })
+
+  it('de vierde koning drinkt het glas leeg, daarna begint Kingsen opnieuw', () => {
+    const { rng, state } = kingsen(4, 13, 13, 13, 13)
+    let next = state
+    for (const amount of [3, 2, 1]) next = act(act(next, FLIP, rng), { t: 'FILL', amount }, rng)
+    next = act(act(next, FLIP, rng), { t: 'DRINK' }, rng)
+    expect(totals(next)).toEqual([0, 0, 0, 6])
+    expect(next.phase).toBe('settle')
+    next = enter(next, 'kingsen', rng)
+    expect(next.games!.kingsen.game).toMatchObject({ phase: 'playing', kingsDrawn: 0, cup: 0, activeRules: [] })
+  })
+})
+
+describe('Paardenrace', () => {
+  it('eerst inzetten, dan hooguit twaalf kaarten; de volgende keer gaat de race verder', () => {
+    const rng = testSource(2)
+    let state = enter({ ...start(3, rng), round: 1 }, 'paardenrace', rng)
+    for (let i = 0; i < 3; i++) state = act(state, { t: 'BET', suit: 'hearts', sips: 3 }, rng)
+    expect(state.games!.paardenrace.phase).toBe('racing')
+    state = finish(state, rng)
+    const { drawIndex, side, phase } = state.games!.paardenrace
+    expect(drawIndex - 7 + side.length).toBeLessThanOrEqual(12)
+    state = enter(state, 'paardenrace', rng)
+    if (phase === 'racing') expect(state.games!.paardenrace.drawIndex).toBe(drawIndex)
+  })
+
+  it('winst gaat in twee porties weg, verlies drink je zelf', () => {
+    const rng = testSource(2)
+    let state = enter({ ...start(3, rng), round: 1 }, 'paardenrace', rng)
+    for (const suit of ['hearts', 'spades', 'clubs'] as const) state = act(state, { t: 'BET', suit, sips: 3 }, rng)
+    const race = state.games!.paardenrace
+    race.horses.hearts = 7
+    race.halfwayDone = true
+    race.deck[race.drawIndex] = { suit: 'hearts', rank: 4 }
+    state = act(state, { t: 'FLIP' }, rng)
+    expect(state.sips.filter((s) => s.cause.kind === 'game').map((s) => [s.playerId, s.amount])).toEqual([['b', 3], ['c', 3]])
+    expect(currentActor(state)).toBe('a')
+    state = act(act(state, { t: 'GIVE', targetId: 'b' }, rng), { t: 'GIVE', targetId: 'c' }, rng)
+    expect(state.phase).toBe('settle')
+    expect(state.players.map((p) => p.sipsTotal)).toEqual([0, 6, 6])
+  })
+})
+
+describe('Bussen', () => {
+  it('vier bezoeken: twee keer twee vragen, dan de piramide in twee stukken, dan opnieuw', () => {
+    const rng = testSource(9)
+    let state = start(4, rng)
+    const seen = []
+    for (let i = 0; i < 5; i++) {
+      state = finish(enter(state, 'bussen', rng), rng)
+      const { phase, turn, pyramid } = state.games!.bussen
+      seen.push([phase, turn?.questionIndex ?? null, pyramid?.flipIndex ?? null])
+    }
+    expect(seen).toEqual([
+      ['questions', 2, null],
+      ['pyramid', null, 0],
+      ['pyramid', null, 9],
+      ['pyramid', null, 15],
+      ['questions', 2, null],
+    ])
+  })
+
+  it('goed geraden deelt uit, fout drinkt zelf', () => {
+    const rng = testSource(9)
+    const state = enter({ ...start(2, rng), round: 1 }, 'bussen', rng)
+    state.games!.bussen.deck[0] = { suit: 'hearts', rank: 9 }
+    const right = act(state, { t: 'ANSWER', choice: 'rood' }, rng)
+    expect(currentActor(right)).toBe('a')
+    expect(act(right, { t: 'GIVE', targetId: 'b' }, rng).players.map((p) => p.sipsTotal)).toEqual([0, 1])
+    expect(act(state, { t: 'ANSWER', choice: 'zwart' }, rng).players.map((p) => p.sipsTotal)).toEqual([1, 0])
+  })
+
+  it('wie weg is krijgt zijn kaarten toch, zodat hij later weer kan meedoen', () => {
+    const rng = testSource(9)
+    let state = ok(start(3, rng), { t: 'SET_CONNECTED', playerId: 'b', connected: false }, rng)
+    state = finish(enter(state, 'bussen', rng), rng)
+    expect(state.games!.bussen.players.map((p) => p.hand.length)).toEqual([2, 2, 2])
+  })
+
+  it('in de piramide legt wie de kaart heeft hem af en deelt uit', () => {
+    const rng = testSource(9)
+    let state = start(2, rng)
+    for (let i = 0; i < 2; i++) state = finish(enter(state, 'bussen', rng), rng)
+    state = enter({ ...state, round: 1 }, 'bussen', rng)
+    const { players, pyramid } = state.games!.bussen
+    for (const p of players) p.hand = [{ suit: 'clubs', rank: p.id === 'b' ? 9 : 3 }]
+    pyramid!.rows[0][0] = { suit: 'hearts', rank: 9 }
+    state = act(state, { t: 'FLIP' }, rng)
+    expect(currentActor(state)).toBe('b')
+    state = act(state, { t: 'GIVE', targetId: 'a' }, rng)
+    expect(state.games!.bussen.players.find((p) => p.id === 'b')!.hand).toEqual([])
+    expect(state.sips).toMatchObject([{ playerId: 'a', amount: 1, byId: 'b' }])
+  })
+})
+
 describe('doorsijpelen', () => {
   function withStatuses(): RunState {
     const state = start(4, testSource(1))
@@ -251,6 +418,19 @@ describe('viewFor', () => {
     }
     expect(state.games!.dealer.deck).toHaveLength(52)
   })
+
+  it('verbergt ook de stapels van Kingsen, Paardenrace en Bussen, en dichte piramidekaarten', () => {
+    const rng = testSource(9)
+    let state = start(3, rng)
+    for (let i = 0; i < 2; i++) state = finish(enter(state, 'bussen', rng), rng)
+    state = timeout(enter(state, 'bussen', rng), rng)
+    const { kingsen, paardenrace, bussen } = viewFor(state, 'a').games!
+    expect([kingsen.game.deck, paardenrace.deck, bussen.deck]).toEqual([[], [], []])
+    const real = state.games!.bussen.pyramid!.rows.flat()
+    const shown = bussen.pyramid!.rows.flat()
+    expect(shown[0]).toEqual(real[0])
+    expect(new Set(shown.slice(1).map((c) => JSON.stringify(c))).size).toBe(1)
+  })
 })
 
 describe('simulatie', () => {
@@ -259,6 +439,15 @@ describe('simulatie', () => {
     const id = state.current!
     if (id === 'kaputt' && state.games!.kaputt.pending?.kind === 'fill') return { t: 'FILL', amount: rng.pick(5) + 1 }
     if (id === 'mexxen' && state.games!.mexxen.turn?.dice && rng.pick(2) === 0) return { t: 'ROLL' }
+    if (id === 'paardenrace' && state.games!.paardenrace.phase === 'betting') {
+      return { t: 'BET', suit: 'hearts', sips: rng.pick(3) + 1 }
+    }
+    if (id === 'paardenrace' && state.games!.paardenrace.phase === 'halfway') return { t: 'DOUBLE', double: rng.pick(2) === 0 }
+    if (id === 'kingsen') {
+      const { task, game } = state.games!.kingsen
+      if (task && [4, 6, 7, 9, 10].includes(task.rank)) return { t: 'LOSERS', ids: [game.players[rng.pick(game.players.length)].id] }
+      if (game.pending?.kind === 'rule') return { t: 'RULE', text: 'regel' }
+    }
     return adapters[id].autoMove(state.games![id] as never, currentActor(state)!, rng)
   }
 

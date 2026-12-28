@@ -1,10 +1,13 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
-import type { Cause, GameId, Rank } from '@/engine/types'
+import type { AnswerChoice, Cause, GameId, Rank, Suit } from '@/engine/types'
 
 /** Kaartnamen zoals je ze hardop zegt; cijfers blijven cijfers. */
 const RANK_NL: Partial<Record<Rank, string>> = { 11: 'boer', 12: 'vrouw', 13: 'heer', 14: 'aas' }
 const RANK_EN: Partial<Record<Rank, string>> = { 11: 'jack', 12: 'queen', 13: 'king', 14: 'ace' }
+
+const SUIT_NL: Record<Suit, string> = { hearts: 'Harten', diamonds: 'Ruiten', clubs: 'Klaveren', spades: 'Schoppen' }
+const SUIT_EN: Record<Suit, string> = { hearts: 'Hearts', diamonds: 'Diamonds', clubs: 'Clubs', spades: 'Spades' }
 
 /**
  * Alle UI-teksten centraal. Geen i18n-lib: `nl` is de bron, `type Strings` is
@@ -29,10 +32,13 @@ export const nl = {
   // Spel
   loading: 'even zoeken naar de kroeg…',
   rankName: (rank: Rank) => RANK_NL[rank] ?? String(rank),
+  suitName: (suit: Suit) => SUIT_NL[suit],
   sips: (n: number) => (n === 1 ? '1 slok' : `${n} slokken`),
   roundLabel: (stage: number, round: number) => `Straat ${stage} · kroeg ${round}`,
   turnOf: (name: string) => `${name} is aan de beurt`,
   roll: 'Gooi',
+  flip: 'Draai een kaart',
+  giveTitle: (name: string, sips: string) => `${name}, deel ${sips} uit`,
   go: 'Naar binnen!',
   faster: 'Nieuwe straat: sneller!',
   skipTurn: 'Niet wachten, speel automatisch',
@@ -74,6 +80,24 @@ export const nl = {
       command: 'Raad de kaart!',
       explain: 'In één keer goed: de deler drinkt 6. Twee keer mis: jij drinkt het verschil.',
     },
+    kingsen: {
+      pub: 'Kingsen',
+      icon: '👑',
+      command: 'Doe wat de kaart zegt!',
+      explain: 'Iedereen draait één kaart. Regels en rollen gelden daarna in elke kroeg.',
+    },
+    paardenrace: {
+      pub: 'Paardenrace',
+      icon: '🏇',
+      command: 'Naar de finish!',
+      explain: 'Elke kaart zet zijn paard een vak vooruit. Wint jouw paard, dan deel je het dubbele uit. Anders drink je je inzet.',
+    },
+    bussen: {
+      pub: 'Bussen',
+      icon: '🚌',
+      command: 'Goed gokken!',
+      explain: 'Goed geraden is uitdelen, fout is zelf drinken. In de piramide deel je uit als jouw kaart omgaat.',
+    },
   } as Record<GameId, { pub: string; icon: string; command: string; explain: string }>,
   memory: {
     mexxen: (ridder: string | null) =>
@@ -83,10 +107,23 @@ export const nl = {
     vijveren: (names: string[]) =>
       names.length === 0 ? 'Iedereen staat droog op de kant.' : `In het water: ${names.join(', ')}.`,
     dealer: (name: string, cards: number) => `${name} deelt, met nog ${cards} kaarten.`,
+    kingsen: (kings: number, sips: string) =>
+      kings === 0 ? 'Nog geen koning gedraaid.' : `${kings} van de 4 koningen gedraaid, met ${sips} in het glas.`,
+    paardenrace: (leader: string | null) =>
+      leader ? `De race loopt nog: ${leader} ligt op kop.` : 'Nieuwe race: kies eerst je paard.',
+    bussen: (question: number, flipped: number) =>
+      question === 0
+        ? 'Nieuw potje: rood of zwart, hoger of lager.'
+        : question < 4
+          ? 'Je hebt twee kaarten: binnen of buiten, en heb je de kleur?'
+          : `De piramide ligt klaar, met nog ${15 - flipped} dichte kaarten.`,
   },
   status: {
     ridder: 'ridder',
     deler: 'deler',
+    duim: 'duimmeester',
+    vraag: 'vraagmeester',
+    maatje: 'drinkt mee als maatje',
     water: (level: number) => `in het water, stelsel ${level}`,
   },
   /** Waarom iemand drinkt; staat achter naam en aantal. */
@@ -100,6 +137,10 @@ export const nl = {
         return `ridder bij dubbel ${cause.value}`
       case 'deler':
         return 'deler bij een 1 of aas'
+      case 'maatje':
+        return 'maatje drinkt mee'
+      case 'regel':
+        return 'regel gebroken'
     }
   },
   by: (name: string) => `door ${name}`,
@@ -138,9 +179,67 @@ export const nl = {
     confirm: (rank: string) => `Gok ${rank}`,
   },
 
+  kingsen: {
+    cards: {
+      2: ['Jij', 'Wijs iemand aan: 2 slokken.'],
+      3: ['Ik', 'Je drinkt zelf 2 slokken.'],
+      4: ['Vrouwen', 'Alle vrouwen drinken 2. Tik aan wie.'],
+      5: ['Nieuwe regel', 'Verzin een regel. Hij geldt vanaf nu in elke kroeg.'],
+      6: ['Mannen', 'Alle mannen drinken 2. Tik aan wie.'],
+      7: ['Hemel', 'Iedereen steekt een hand omhoog. De laatste drinkt 2.'],
+      8: ['Maatje', 'Kies wie voortaan 1 slok meedrinkt als jij drinkt, tot de volgende 8.'],
+      9: ['Rijmen', 'Zeg een woord en rijm om de beurt. Wie faalt, drinkt 2.'],
+      10: ['Categorie', 'Noem een categorie en om de beurt een voorbeeld. Wie faalt, drinkt 2.'],
+      11: ['Duimmeester', 'Leg in elke kroeg wanneer je wilt je duim op tafel. De laatste die volgt, is de klos.'],
+      12: ['Vraagmeester', 'Wie in welke kroeg dan ook antwoord geeft op jouw vraag, is de klos.'],
+      13: ['Koning', 'Schenk slokken in het glas. De vierde koning drinkt het leeg.'],
+      14: ['Waterval', 'Iedereen drinkt 1 slok.'],
+    } as Record<Rank, [string, string]>,
+    lastKing: (sips: string) => `De vierde koning! Drink het glas leeg: ${sips}.`,
+    role: (rank: Rank, name: string) => `${rank === 11 ? 'duimmeester' : 'vraagmeester'} ${name}`,
+    cup: (sips: string, kings: number) => `glas met ${sips}, ${kings} van 4 koningen`,
+    done: 'Gedaan',
+    losers: (n: number) => (n === 0 ? 'Niemand drinkt' : n === 1 ? '1 persoon drinkt 2' : `${n} personen drinken 2`),
+    rulePlaceholder: 'Bv. niet vloeken',
+    noRule: 'Geen regel',
+    saveRule: 'Vastleggen',
+  },
+  paardenrace: {
+    horseAt: (horse: string, position: number) => `${horse}, vak ${position} van 8`,
+    ready: 'Klaar voor de start!',
+    moved: (horse: string, delta: number) =>
+      delta > 0 ? `${horse} gaat een vak vooruit` : `Baankaart! ${horse} gaat een vak terug`,
+    wins: (horse: string) => `🏆 ${horse} wint de race!`,
+    flipSide: 'Draai de baankaart om',
+    bet: (name: string) => `${name}, op welk paard zet je in?`,
+    pickHorse: 'Kies een paard',
+    placeBet: 'Zet in',
+    double: (name: string, horse: string) => `${name}, verdubbel je op ${horse}?`,
+    doubleNo: 'Laat staan',
+    doubleYes: 'Verdubbel!',
+    atStake: (win: number, lose: number) => `winst: deel ${win} uit, verlies: drink ${lose}`,
+  },
+  bussen: {
+    hand: (name: string) => `De kaarten van ${name}`,
+    question: (name: string, i: number): string =>
+      `${name}, ${['rood of zwart?', 'hoger of lager dan je kaart?', 'binnen of buiten je twee kaarten?', 'heb je deze soort al?'][i]}`,
+    answers: {
+      rood: 'Rood',
+      zwart: 'Zwart',
+      hoger: 'Hoger',
+      lager: 'Lager',
+      binnen: 'Binnen',
+      buiten: 'Buiten',
+      heb: 'Heb ik',
+      niet: 'Heb ik niet',
+    } as Record<AnswerChoice, string>,
+  },
+
   // Afrekening en einde
   settleTitle: 'Proost!',
   dry: 'droog',
+  fine: (name: string) => `${name} brak een regel`,
+  fineHint: 'Regel gebroken, te laat met de duim of antwoord gegeven? Tik +1.',
   nextPub: 'Volgende kroeg',
   finalTitle: (rounds: number) => `Eindstand na ${rounds === 1 ? '1 kroeg' : `${rounds} kroegen`}`,
   wettest: (name: string) => `Natste keel: ${name}`,
@@ -176,7 +275,7 @@ export const nl = {
   rulesExplain: [
     [
       'De tocht',
-      'Je trekt van kroeg naar kroeg. In elke kroeg speel je één korte ronde van een ander spel: Mexxen, Kaputt Machen, Vijveren of Fuck the Dealer.',
+      'Je trekt van kroeg naar kroeg. In elke kroeg speel je één korte ronde van een ander spel: Mexxen, Kaputt Machen, Vijveren, Fuck the Dealer, Kingsen, Paardenrace of Bussen.',
     ],
     [
       'Alles blijft staan',
@@ -185,6 +284,10 @@ export const nl = {
     [
       'Doorsijpelen',
       'Zit je in het water, dan drink je overal bij elke 5 je stelselnummer. Ben je ridder, dan drink je bij elke dubbel het aantal ogen. Ben je deler, dan kost elke 1 of aas je een slok.',
+    ],
+    [
+      'Regels uit Kingsen',
+      'Regels, de duimmeester en de vraagmeester gelden in elke kroeg. Bij de afrekening geeft de host wie de fout in ging een slok. Een maatje drinkt overal 1 slok mee.',
     ],
     [
       'De klok',
@@ -238,10 +341,13 @@ const en: Strings = {
 
   loading: 'finding the pub…',
   rankName: (rank) => RANK_EN[rank] ?? String(rank),
+  suitName: (suit) => SUIT_EN[suit],
   sips: (n) => (n === 1 ? '1 sip' : `${n} sips`),
   roundLabel: (stage, round) => `Street ${stage} · pub ${round}`,
   turnOf: (name) => `${name}'s turn`,
   roll: 'Roll',
+  flip: 'Flip a card',
+  giveTitle: (name, sips) => `${name}, hand out ${sips}`,
   go: 'Step inside!',
   faster: 'New street: faster!',
   skipTurn: 'Do not wait, play automatically',
@@ -283,6 +389,24 @@ const en: Strings = {
       command: 'Guess the card!',
       explain: 'Right first time: the dealer drinks 6. Wrong twice: you drink the difference.',
     },
+    kingsen: {
+      pub: 'Kingsen',
+      icon: '👑',
+      command: 'Do what the card says!',
+      explain: 'Everyone flips one card. Rules and roles then apply in every pub.',
+    },
+    paardenrace: {
+      pub: 'Horse race',
+      icon: '🏇',
+      command: 'To the finish!',
+      explain: 'Each card moves its horse one square. If yours wins, you hand out double. If not, you drink your bet.',
+    },
+    bussen: {
+      pub: 'Ride the Bus',
+      icon: '🚌',
+      command: 'Guess right!',
+      explain: 'Right means handing out, wrong means drinking. In the pyramid you hand out when your card is flipped.',
+    },
   },
   memory: {
     mexxen: (ridder) =>
@@ -292,10 +416,23 @@ const en: Strings = {
     vijveren: (names) =>
       names.length === 0 ? 'Everyone is dry on the shore.' : `In the water: ${names.join(', ')}.`,
     dealer: (name, cards) => `${name} deals, with ${cards} cards left.`,
+    kingsen: (kings, sips) =>
+      kings === 0 ? 'No kings flipped yet.' : `${kings} of the 4 kings flipped, with ${sips} in the glass.`,
+    paardenrace: (leader) =>
+      leader ? `The race is still on: ${leader} is in the lead.` : 'New race: pick your horse first.',
+    bussen: (question, flipped) =>
+      question === 0
+        ? 'New game: red or black, higher or lower.'
+        : question < 4
+          ? 'You have two cards: inside or outside, and do you have the suit?'
+          : `The pyramid is ready, with ${15 - flipped} cards still face down.`,
   },
   status: {
     ridder: 'knight',
     deler: 'dealer',
+    duim: 'thumb master',
+    vraag: 'question master',
+    maatje: 'drinks along as a mate',
     water: (level) => `in the water, level ${level}`,
   },
   cause: (cause) => {
@@ -308,6 +445,10 @@ const en: Strings = {
         return `knight on double ${cause.value}`
       case 'deler':
         return 'dealer on a 1 or ace'
+      case 'maatje':
+        return 'mate drinks along'
+      case 'regel':
+        return 'broke a rule'
     }
   },
   by: (name) => `by ${name}`,
@@ -345,8 +486,66 @@ const en: Strings = {
     confirm: (rank) => `Guess ${rank}`,
   },
 
+  kingsen: {
+    cards: {
+      2: ['You', 'Point at someone: 2 sips.'],
+      3: ['Me', 'You drink 2 sips.'],
+      4: ['Women', 'All women drink 2. Tap who.'],
+      5: ['New rule', 'Make up a rule. It applies in every pub from now on.'],
+      6: ['Men', 'All men drink 2. Tap who.'],
+      7: ['Heaven', 'Everyone raises a hand. The last one drinks 2.'],
+      8: ['Mate', 'Pick who drinks 1 sip along whenever you drink, until the next 8.'],
+      9: ['Rhyme', 'Say a word and take turns rhyming. Whoever fails drinks 2.'],
+      10: ['Category', 'Name a category and take turns giving examples. Whoever fails drinks 2.'],
+      11: ['Thumb master', 'In any pub, put your thumb on the table whenever you like. The last to follow is it.'],
+      12: ['Question master', 'Whoever answers one of your questions, in any pub, is it.'],
+      13: ['King', 'Pour sips into the glass. The fourth king drinks it all.'],
+      14: ['Waterfall', 'Everyone drinks 1 sip.'],
+    },
+    lastKing: (sips) => `The fourth king! Empty the glass: ${sips}.`,
+    role: (rank, name) => `${rank === 11 ? 'thumb master' : 'question master'} ${name}`,
+    cup: (sips, kings) => `glass with ${sips}, ${kings} of 4 kings`,
+    done: 'Done',
+    losers: (n) => (n === 0 ? 'Nobody drinks' : n === 1 ? '1 person drinks 2' : `${n} people drink 2`),
+    rulePlaceholder: 'E.g. no swearing',
+    noRule: 'No rule',
+    saveRule: 'Set rule',
+  },
+  paardenrace: {
+    horseAt: (horse, position) => `${horse}, square ${position} of 8`,
+    ready: 'Ready to race!',
+    moved: (horse, delta) =>
+      delta > 0 ? `${horse} moves one square ahead` : `Track card! ${horse} drops back one square`,
+    wins: (horse) => `🏆 ${horse} wins the race!`,
+    flipSide: 'Flip the track card',
+    bet: (name) => `${name}, which horse is yours?`,
+    pickHorse: 'Pick a horse',
+    placeBet: 'Place bet',
+    double: (name, horse) => `${name}, double down on ${horse}?`,
+    doubleNo: 'Leave it',
+    doubleYes: 'Double!',
+    atStake: (win, lose) => `win: hand out ${win}, lose: drink ${lose}`,
+  },
+  bussen: {
+    hand: (name) => `${name}'s cards`,
+    question: (name, i) =>
+      `${name}, ${['red or black?', 'higher or lower than your card?', 'inside or outside your two cards?', 'do you already have this suit?'][i]}`,
+    answers: {
+      rood: 'Red',
+      zwart: 'Black',
+      hoger: 'Higher',
+      lager: 'Lower',
+      binnen: 'Inside',
+      buiten: 'Outside',
+      heb: 'I have it',
+      niet: 'I do not',
+    },
+  },
+
   settleTitle: 'Cheers!',
   dry: 'dry',
+  fine: (name) => `${name} broke a rule`,
+  fineHint: 'Broke a rule, late with the thumb or answered a question? Tap +1.',
   nextPub: 'Next pub',
   finalTitle: (rounds) => `Final score after ${rounds === 1 ? '1 pub' : `${rounds} pubs`}`,
   wettest: (name) => `Wettest throat: ${name}`,
@@ -380,7 +579,7 @@ const en: Strings = {
   rulesExplain: [
     [
       'The crawl',
-      'You go from pub to pub. In each one you play a single short round of a different game: Mexxen, Kaputt Machen, Vijveren or Fuck the Dealer.',
+      'You go from pub to pub. In each one you play a single short round of a different game: Mexxen, Kaputt Machen, Vijveren, Fuck the Dealer, Kingsen, Horse race or Ride the Bus.',
     ],
     [
       'Everything stays put',
@@ -389,6 +588,10 @@ const en: Strings = {
     [
       'Leaking through',
       'In the water, every 5 anywhere costs you your water level. As knight, every double costs you its value. As dealer, every 1 or ace costs you a sip.',
+    ],
+    [
+      'Rules from Kingsen',
+      'Rules, the thumb master and the question master apply in every pub. When settling up, the host gives a sip to whoever slipped up. A mate drinks 1 sip along everywhere.',
     ],
     [
       'The clock',

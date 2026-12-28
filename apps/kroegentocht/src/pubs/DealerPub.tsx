@@ -5,7 +5,8 @@ import Card, { StaticCard } from '@/cards/Card'
 import TableBoard from '@/components/TableBoard'
 import type { Rank } from '@/engine/types'
 import { useStrings } from '@/store/localeStore'
-import { PRIMARY, type PubProps } from './types'
+import { ACTIONS, PRIMARY, type PubProps } from './types'
+import { useCardFlip } from './useCardFlip'
 
 export default function DealerPub({ sub, anim, actorName, canAct, onMove }: PubProps<'dealer'>) {
   const strings = useStrings()
@@ -13,12 +14,7 @@ export default function DealerPub({ sub, anim, actorName, canAct, onMove }: PubP
   const guessKey = `${sub.table.length}-${sub.hint?.guess ?? ''}`
   const [selection, setSelection] = useState<{ key: string; rank: Rank } | null>(null)
   const selected = selection?.key === guessKey ? selection.rank : null
-  // Een kaart van een vorig bezoek draait niet opnieuw.
-  const [openedAt] = useState(anim?.id ?? 0)
-  const flip =
-    anim && anim.id > openedAt && anim.anim.kind === 'card'
-      ? { id: anim.id, card: anim.anim.card, animSeed: anim.anim.seed }
-      : null
+  const flip = useCardFlip(anim)
   const result = sub.lastResult
 
   return (
@@ -42,7 +38,7 @@ export default function DealerPub({ sub, anim, actorName, canAct, onMove }: PubP
         onSelect={canAct ? (rank) => setSelection({ key: guessKey, rank }) : undefined}
       />
 
-      <div className="mt-auto flex w-full max-w-md flex-col gap-2">
+      <div className={ACTIONS}>
         {sub.peek && (
           <div className="flex items-center justify-center gap-3 text-sm font-bold text-glow-soft">
             <StaticCard card={sub.peek} size={64} />

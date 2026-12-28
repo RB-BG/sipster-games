@@ -3,7 +3,7 @@
 import type { PlayerState, SipEntry } from '@/engine/types'
 import { useStrings } from '@/store/localeStore'
 
-const ICON = { game: '🍺', water: '🌊', ridder: '🛡️', deler: '🎩' } as const
+const ICON = { game: '🍺', water: '🌊', ridder: '🛡️', deler: '🎩', maatje: '🤝', regel: '📜' } as const
 
 /** Eén drinkmoment met de reden erbij: zonder uitleg voelt doorsijpelen als willekeur. */
 export default function SipLine({ entry, players }: { entry: SipEntry; players: PlayerState[] }) {

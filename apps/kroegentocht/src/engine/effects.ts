@@ -8,14 +8,28 @@ export interface Statuses {
   water: number
   ridder: boolean
   deler: boolean
+  /** Drinkt mee met deze speler. */
+  maatjeVan: string | null
+  duim: boolean
+  vraag: boolean
 }
+
+const THUMB = 11
+const QUESTION = 12
 
 export function statusesOf(games: SubStates | null, playerId: string): Statuses {
   return {
     water: games?.vijveren.players.find((p) => p.id === playerId)?.level ?? 0,
     ridder: games?.mexxen.ridderId === playerId,
     deler: games?.dealer.dealerId === playerId,
+    maatjeVan: games?.kingsen.mate?.mateId === playerId ? games.kingsen.mate.withId : null,
+    duim: hasRole(games, playerId, THUMB),
+    vraag: hasRole(games, playerId, QUESTION),
   }
+}
+
+function hasRole(games: SubStates | null, playerId: string, rank: number): boolean {
+  return games?.kingsen.game.activeRules.some((r) => r.rank === rank && r.byPlayerId === playerId) ?? false
 }
 
 interface EffectSips {
@@ -67,6 +81,24 @@ export function bookSips(
   player.sipsTotal += amount
   const dealer = draft.players.find((p) => p.id === byId)
   if (dealer) dealer.sipsDealt += amount
+}
+
+/** Het maatje drinkt 1 slok mee met wie in deze zet dronk (`from` = eerste slok van de zet). */
+export function bookMate(draft: RunState, from: number): void {
+  const mate = draft.games!.kingsen.mate
+  if (!mate || !draft.sips.slice(from).some((s) => s.playerId === mate.withId && s.amount > 0)) return
+  bookSips(draft, { playerId: mate.mateId, amount: 1, cause: { kind: 'maatje' }, byId: mate.withId })
+}
+
+/** Boete voor een gebroken Kingsen-regel; nogmaals tikken haalt hem weer weg. */
+export function toggleFine(draft: RunState, playerId: string): void {
+  const i = draft.sips.findIndex((s) => s.playerId === playerId && s.cause.kind === 'regel')
+  if (i < 0) {
+    bookSips(draft, { playerId, amount: 1, cause: { kind: 'regel' }, byId: null })
+    return
+  }
+  const [removed] = draft.sips.splice(i, 1)
+  draft.players.find((p) => p.id === playerId)!.sipsTotal -= removed.amount
 }
 
 export function roundSips(sips: SipEntry[], playerId: string): number {

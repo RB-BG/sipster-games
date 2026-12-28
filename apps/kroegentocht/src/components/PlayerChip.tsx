@@ -11,15 +11,18 @@ interface PlayerChipProps {
   active: boolean
   /** Slokken deze ronde. */
   roundSips: number
+  /** Volle tafel: alles op twee regels in plaats van drie. */
+  compact?: boolean
 }
 
 /** Speler met alles wat hij uit andere kroegen met zich meedraagt. */
-export default function PlayerChip({ player, statuses, active, roundSips }: PlayerChipProps) {
+export default function PlayerChip({ player, statuses, active, roundSips, compact }: PlayerChipProps) {
   const strings = useStrings()
   return (
     <div
       className={cn(
-        'flex min-w-16 shrink-0 flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-xs',
+        'flex min-w-16 shrink-0 flex-col items-center gap-0.5 rounded-xl text-xs',
+        compact ? 'px-1.5 py-1' : 'px-2.5 py-1.5',
         active ? 'bg-primary text-primary-foreground' : 'bg-card text-card-foreground',
         !player.connected && 'opacity-40 grayscale',
       )}
@@ -29,6 +32,9 @@ export default function PlayerChip({ player, statuses, active, roundSips }: Play
         <span className="flex text-sm">
           {statuses.ridder && <Badge label={strings.status.ridder}>🛡️</Badge>}
           {statuses.deler && <Badge label={strings.status.deler}>🎩</Badge>}
+          {statuses.duim && <Badge label={strings.status.duim}>👍</Badge>}
+          {statuses.vraag && <Badge label={strings.status.vraag}>❓</Badge>}
+          {statuses.maatjeVan && <Badge label={strings.status.maatje}>🤝</Badge>}
           {statuses.water > 0 && (
             <Badge label={strings.status.water(statuses.water)}>
               🌊<sub className="text-[10px] font-bold">{statuses.water}</sub>
@@ -36,9 +42,13 @@ export default function PlayerChip({ player, statuses, active, roundSips }: Play
           )}
         </span>
       </span>
-      <span className="max-w-20 truncate font-semibold">{player.name}</span>
-      <span className="font-bold">
-        {player.sipsTotal}🍺{roundSips > 0 && <span className="opacity-75"> +{roundSips}</span>}
+      <span className={cn('flex items-center', compact ? 'gap-1' : 'flex-col gap-0.5')}>
+        <span className={cn('truncate font-semibold', compact ? 'max-w-12' : 'max-w-20')}>{player.name}</span>
+        <span className="font-bold">
+          {player.sipsTotal}
+          {!compact && '🍺'}
+          {roundSips > 0 && <span className="opacity-75"> +{roundSips}</span>}
+        </span>
       </span>
     </div>
   )

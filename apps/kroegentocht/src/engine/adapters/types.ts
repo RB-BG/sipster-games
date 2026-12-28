@@ -33,9 +33,23 @@ export interface Adapter<S> {
   play(state: S, remaining: string[], playerId: string, move: Move, rng: RunSource): PlayResult<S> | ErrorCode
   /** Geldige zet voor wie de klok liet aflopen. */
   autoMove(state: S, playerId: string, rng: RunSource): Move
+  /** Wat de tafel nu in het echt doet, krijgt geen klok. */
+  untimed?(state: S): boolean
   setConnected(state: S, playerId: string, connected: boolean, rng: RunSource): S
   /** Zonder geheimen, voor deze speler. */
   hide(state: S, playerId: string): S
+}
+
+/** Slachtoffer voor wie niet op tijd kiest: liever niet iemand die weg is. */
+export function randomTarget(
+  players: { id: string; connected: boolean }[],
+  playerId: string,
+  rng: RunSource,
+): string {
+  const others = players.filter((p) => p.id !== playerId)
+  const present = others.filter((p) => p.connected)
+  const pool = present.length > 0 ? present : others
+  return pool[rng.pick(pool.length)].id
 }
 
 /** Slokken per speler die er tussen twee sub-states bij kwamen. */

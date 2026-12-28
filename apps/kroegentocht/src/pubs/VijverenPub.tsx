@@ -3,7 +3,7 @@
 import WaterLadder from '@/components/WaterLadder'
 import Dice from '@/dice/Dice'
 import { useStrings } from '@/store/localeStore'
-import { PRIMARY, type PubProps } from './types'
+import { ACTIONS, PRIMARY, type PubProps } from './types'
 
 export default function VijverenPub({ sub, anim, actorName, canAct, onMove }: PubProps<'vijveren'>) {
   const strings = useStrings()
@@ -20,7 +20,7 @@ export default function VijverenPub({ sub, anim, actorName, canAct, onMove }: Pu
         {outcome && strings.vijveren.outcome(thrower, outcome.points, outcome.movedTo)}
       </p>
 
-      <div className="mt-auto flex w-full max-w-md flex-col gap-2">
+      <div className={ACTIONS}>
         <p className="text-center font-bold text-glow-soft">
           {strings.turnOf(actorName)} · {strings.vijveren.points(sub.turn?.points ?? 0)}
         </p>

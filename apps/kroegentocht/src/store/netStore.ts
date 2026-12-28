@@ -228,6 +228,8 @@ function commandToIntent(cmd: Command): Intent | null {
       return { t: 'PLAY', step: cmd.step, move: cmd.move }
     case 'TIMEOUT':
       return { t: 'SKIP', step: cmd.step }
+    case 'FINE':
+      return { t: 'FINE', targetId: cmd.playerId, step: cmd.step }
     case 'PAUSE':
       return { t: 'PAUSE' }
     case 'RESUME':

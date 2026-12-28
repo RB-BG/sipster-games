@@ -187,6 +187,40 @@ html[data-game='dealer'] {
   --pub-texture-opacity: 0.1;
 }
 
+html[data-game='kingsen'] {
+  --pub-top: #3a1c67;
+  --pub-mid: #1a0b2e;
+  --pub-low: #0d0618;
+  --pub-texture: url('/textures/harlequin.png');
+  --pub-texture-size: 300px 300px;
+  --pub-texture-opacity: 0.08;
+}
+html[data-game='paardenrace'] {
+  --pub-top: #5a2347;
+  --pub-mid: #2b1022;
+  --pub-low: #1c0a16;
+  --pub-texture: url('/textures/horseshoes.svg');
+  --pub-texture-size: 220px 220px;
+  --pub-texture-opacity: 0.12;
+}
+html[data-game='bussen'] {
+  --pub-top: #222965;
+  --pub-mid: #0e1030;
+  --pub-low: #05060f;
+  --pub-texture: url('/textures/stars.png');
+  --pub-texture-size: 240px 240px;
+  --pub-texture-opacity: 0.13;
+}
+
+/* De renbaan. */
+.finish-line {
+  background: repeating-conic-gradient(#ffffff2e 0% 25%, transparent 0% 50%) 0 0 / 14px 14px;
+}
+.side-due {
+  background: color-mix(in srgb, var(--glow) 45%, transparent);
+  box-shadow: 0 0 0 2px var(--glow);
+}
+
 /* De klok: leeglopende balk. Puur weergave, de host telt echt. */
 .clock-bar {
   transform-origin: left;

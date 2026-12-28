@@ -13,9 +13,12 @@
   },
   "dependencies": {
     "@sipster/core": "*",
+    "@sipster/bussen": "*",
     "@sipster/dealer": "*",
     "@sipster/kaputt": "*",
+    "@sipster/kingsen": "*",
     "@sipster/mexxen": "*",
+    "@sipster/paardenrace": "*",
     "@sipster/vijveren": "*",
     "@base-ui/react": "^1.4.1",
     "@capacitor-community/keep-awake": "^8.0.1",

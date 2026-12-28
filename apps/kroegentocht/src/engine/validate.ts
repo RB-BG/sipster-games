@@ -49,6 +49,11 @@ export function validateCommand(state: RunState, cmd: Command): ErrorCode | null
       if (!isRunning(state) || state.paused) return 'WRONG_PHASE'
       return cmd.step === state.step ? null : 'STALE_STEP'
 
+    case 'FINE':
+      if (state.phase !== 'settle' || state.paused || state.games!.kingsen.game.activeRules.length === 0) return 'WRONG_PHASE'
+      if (cmd.step !== state.step) return 'STALE_STEP'
+      return state.players.some((p) => p.id === cmd.playerId) ? null : 'UNKNOWN_PLAYER'
+
     case 'PAUSE':
       return isRunning(state) && !state.paused ? null : 'WRONG_PHASE'
 

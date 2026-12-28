@@ -4,7 +4,7 @@ import { useState } from 'react'
 import BeerGlass from '@/components/BeerGlass'
 import Dice from '@/dice/Dice'
 import { useStrings } from '@/store/localeStore'
-import { PRIMARY, type PubProps } from './types'
+import { ACTIONS, PRIMARY, type PubProps } from './types'
 
 export default function KaputtPub({ sub, anim, actorName, canAct, onMove }: PubProps<'kaputt'>) {
   const strings = useStrings()
@@ -30,7 +30,7 @@ export default function KaputtPub({ sub, anim, actorName, canAct, onMove }: PubP
         <Dice values={[sub.lastRoll ?? 1]} anim={anim} />
       </div>
 
-      <div className="mt-auto flex w-full max-w-md flex-col gap-2">
+      <div className={ACTIONS}>
         <p className="text-center font-bold text-glow-soft">
           {pending?.kind === 'fill'
             ? strings.kaputt.fill(actorName, pending.die)

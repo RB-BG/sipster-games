@@ -45,6 +45,8 @@ function wellFormed(intent: Intent): boolean {
       return true
     case 'SKIP':
       return Number.isInteger(intent.step)
+    case 'FINE':
+      return Number.isInteger(intent.step) && typeof intent.targetId === 'string'
     default:
       // Onbekend berichttype: weigeren.
       return false
@@ -58,6 +60,7 @@ function wellFormedMove(move: Move): boolean {
     case 'ROLL':
     case 'STAND':
     case 'DRINK':
+    case 'FLIP':
       return true
     case 'HOLD':
       return (move.dieId === 0 || move.dieId === 1) && typeof move.hold === 'boolean'
@@ -67,6 +70,16 @@ function wellFormedMove(move: Move): boolean {
       return Number.isInteger(move.amount)
     case 'GUESS':
       return Number.isInteger(move.rank)
+    case 'LOSERS':
+      return Array.isArray(move.ids) && move.ids.every((id) => typeof id === 'string')
+    case 'RULE':
+      return typeof move.text === 'string'
+    case 'BET':
+      return typeof move.suit === 'string' && Number.isInteger(move.sips)
+    case 'DOUBLE':
+      return typeof move.double === 'boolean'
+    case 'ANSWER':
+      return typeof move.choice === 'string'
     default:
       return false
   }
@@ -235,6 +248,7 @@ export function createHostLoop(
       intent.t === 'SET_RULES' ||
       intent.t === 'START_GAME' ||
       intent.t === 'SKIP' ||
+      intent.t === 'FINE' ||
       intent.t === 'PAUSE' ||
       intent.t === 'RESUME' ||
       intent.t === 'END_GAME'
@@ -290,6 +304,8 @@ function intentToCommand(intent: Intent, playerId: string): Command | null {
       return { t: 'PLAY', playerId, step: intent.step, move: intent.move }
     case 'SKIP':
       return { t: 'TIMEOUT', step: intent.step }
+    case 'FINE':
+      return { t: 'FINE', playerId: intent.targetId, step: intent.step }
     case 'PAUSE':
       return { t: 'PAUSE' }
     case 'RESUME':

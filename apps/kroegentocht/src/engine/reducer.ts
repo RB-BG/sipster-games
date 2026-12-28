@@ -1,7 +1,7 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
-import { adapterFor, adapters } from './adapters'
-import { bookSips, effectsFor } from './effects'
+import { adapterFor } from './adapters'
+import { bookMate, bookSips, effectsFor, toggleFine } from './effects'
 import type { RunSource } from './rng'
 import type {
   Command,
@@ -110,12 +110,9 @@ export function reduce(state: RunState, cmd: Command, rng: RunSource): ReduceRes
     case 'START_GAME': {
       const profiles = draft.players.map(({ id, name, emoji }) => ({ id, name, emoji }))
       draft.hotseat = cmd.hotseat
-      draft.games = {
-        mexxen: adapters.mexxen.create(profiles, rng),
-        kaputt: adapters.kaputt.create(profiles, rng),
-        vijveren: adapters.vijveren.create(profiles, rng),
-        dealer: adapters.dealer.create(profiles, rng),
-      }
+      draft.games = Object.fromEntries(
+        GAME_IDS.map((id) => [id, adapterFor(id).create(profiles, rng)]),
+      ) as unknown as SubStates
       nextPub(draft, rng)
       break
     }
@@ -137,6 +134,10 @@ export function reduce(state: RunState, cmd: Command, rng: RunSource): ReduceRes
         if (typeof played === 'string') return { state, events: [], error: played }
         events = played
       }
+      break
+
+    case 'FINE':
+      toggleFine(draft, cmd.playerId)
       break
 
     case 'PAUSE':
@@ -221,11 +222,13 @@ function play(draft: RunState, playerId: string, move: Move, rng: RunSource): En
   setSub(draft.games!, id, result.state)
   draft.remaining = result.remaining
 
+  const before = draft.sips.length
   for (const { playerId: drinker, amount, byId, ridder } of result.sips) {
     const cause = ridder ? { kind: 'ridder' as const, value: ridder } : { kind: 'game' as const, game: id }
     bookSips(draft, { playerId: drinker, amount, byId, cause })
   }
   for (const effect of effects) bookSips(draft, effect)
+  bookMate(draft, before)
 
   // Een steen vastzetten is nog geen beurt: de klok loopt gewoon door.
   if (move.t === 'HOLD') return []
@@ -245,5 +248,7 @@ function clockMs(state: RunState): number | null {
   const actor = state.players.find((p) => p.id === currentActor(state))
   if (!actor) return null
   if (!actor.connected) return AWAY_MS
+  const id = state.current!
+  if (adapterFor(id).untimed?.(state.games![id])) return null
   return state.rules.klok ? thinkMs(state.round, state.hotseat) : null
 }

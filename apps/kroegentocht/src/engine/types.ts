@@ -1,18 +1,30 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
-import type { Card, Rank } from '@sipster/core/cards/types'
+import type { AnswerChoice, GameState as BussenState } from '@sipster/bussen/engine/types'
+import type { Card, Rank, Suit } from '@sipster/core/cards/types'
 import type { GameState as DealerState } from '@sipster/dealer/engine/types'
 import type { GameState as KaputtState } from '@sipster/kaputt/engine/types'
+import type { GameState as KingsenGame } from '@sipster/kingsen/engine/types'
 import type { Die, GameState as MexxenState } from '@sipster/mexxen/engine/types'
+import type { GameState as PaardenraceState } from '@sipster/paardenrace/engine/types'
 import type { GameState as VijverenState } from '@sipster/vijveren/engine/types'
 
 export type { Card, Rank, Suit } from '@sipster/core/cards/types'
 export type { Die, DieId } from '@sipster/mexxen/engine/types'
-export type { DealerState, KaputtState, MexxenState, VijverenState }
+export type { AnswerChoice, BussenState, DealerState, KaputtState, MexxenState, PaardenraceState, VijverenState }
+
+/** Kingsen laat opdrachten aan de tafel over; hier moeten ze in slokken eindigen. */
+export interface KingsenState {
+  game: KingsenGame
+  /** De gedraaide kaart die nog uitgevoerd moet worden. */
+  task: { rank: Rank; playerId: string } | null
+  /** Uit de laatste 8: wie met wie meedrinkt. */
+  mate: { mateId: string; withId: string } | null
+}
 
 /** De kroegen; elk bezoek speelt één korte ronde van het echte spel. */
-export type GameId = 'mexxen' | 'kaputt' | 'vijveren' | 'dealer'
-export const GAME_IDS: GameId[] = ['mexxen', 'kaputt', 'vijveren', 'dealer']
+export type GameId = 'mexxen' | 'kaputt' | 'vijveren' | 'dealer' | 'kingsen' | 'paardenrace' | 'bussen'
+export const GAME_IDS: GameId[] = ['mexxen', 'kaputt', 'vijveren', 'dealer', 'kingsen', 'paardenrace', 'bussen']
 
 /** De volledige stand per spel. Blijft tussen bezoeken staan. */
 export interface SubStates {
@@ -20,6 +32,9 @@ export interface SubStates {
   kaputt: KaputtState
   vijveren: VijverenState
   dealer: DealerState
+  kingsen: KingsenState
+  paardenrace: PaardenraceState
+  bussen: BussenState
 }
 
 export type RunPhase = 'lobby' | 'intro' | 'playing' | 'settle' | 'ended'
@@ -59,6 +74,10 @@ export type Cause =
   | { kind: 'ridder'; value: number }
   /** Uit Fuck the Dealer: een 1 of een aas in een andere kroeg. */
   | { kind: 'deler' }
+  /** Uit Kingsen: het maatje drinkt mee. */
+  | { kind: 'maatje' }
+  /** Uit Kingsen: een regel gebroken, of te laat bij de duim- of vraagmeester. */
+  | { kind: 'regel' }
 
 export interface SipEntry {
   playerId: string
@@ -127,6 +146,15 @@ export type Move =
   | { t: 'FILL'; amount: number }
   | { t: 'DRINK' }
   | { t: 'GUESS'; rank: Rank }
+  /** Volgende kaart: Kingsen, Paardenrace en de piramide van Bussen. */
+  | { t: 'FLIP' }
+  /** Kingsen: wie de opdracht verloor. Leeg = niemand. */
+  | { t: 'LOSERS'; ids: string[] }
+  /** Kingsen: nieuwe regel. Leeg = overslaan. */
+  | { t: 'RULE'; text: string }
+  | { t: 'BET'; suit: Suit; sips: number }
+  | { t: 'DOUBLE'; double: boolean }
+  | { t: 'ANSWER'; choice: AnswerChoice }
 
 export type Command =
   | { t: 'ADD_PLAYER'; profile: PlayerProfile }
@@ -136,6 +164,8 @@ export type Command =
   | { t: 'PLAY'; playerId: string; step: number; move: Move }
   /** De klok liep af, of de host slaat het wachten over. */
   | { t: 'TIMEOUT'; step: number }
+  /** Afrekening: 1 slok voor wie een Kingsen-regel brak; nogmaals haalt hem weg. */
+  | { t: 'FINE'; playerId: string; step: number }
   | { t: 'PAUSE' }
   | { t: 'RESUME' }
   | { t: 'SET_CONNECTED'; playerId: string; connected: boolean }
