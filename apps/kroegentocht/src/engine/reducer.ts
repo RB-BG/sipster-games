@@ -19,11 +19,10 @@ import { validateCommand } from './validate'
 
 /** Iets langer dan de worp- of kaartanimatie; de stores laten de uitslag eerder zien. */
 export const ANIM_DELAY_MS = 900
-const INTRO_MS = 4000
-const SETTLE_MS = 20_000
 /** Voor wie weg is, speelt de app meteen door. */
 const AWAY_MS = 1200
-const PASS_PHONE_MS = 5000
+/** Eén telefoon: doorgeven en even kijken waar je bent. */
+const PASS_PHONE_MS = 10_000
 
 export interface ReduceResult {
   state: RunState
@@ -242,8 +241,7 @@ function nextStep(draft: RunState, delay = 0): void {
 }
 
 function clockMs(state: RunState): number | null {
-  if (state.phase === 'intro') return INTRO_MS
-  if (state.phase === 'settle') return state.rules.klok ? SETTLE_MS : null
+  // Titelkaart en afrekening hebben geen klok (geen actor): iedereen mag rustig lezen.
   const actor = state.players.find((p) => p.id === currentActor(state))
   if (!actor) return null
   if (!actor.connected) return AWAY_MS

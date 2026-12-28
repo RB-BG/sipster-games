@@ -15,7 +15,8 @@ Kroegentocht erbij doet of anders instelt.
 ## Klok
 
 - 10 seconden per keuze in straat 1, elke straat 1 seconde minder, minimaal 4. Op één telefoon
-  5 seconden extra om door te geven. Aftellen begint pas na de animatie.
+  10 seconden extra om door te geven. Aftellen begint pas na de animatie.
+- De titelkaart en de afrekening hebben geen klok: de host tikt door als iedereen klaar is.
 - Te laat: de app kiest een geldige zet (gooien, blijven staan, 3 slokken inschenken, het midden
   van de mogelijke kaarten raden).
 - Een steen vastzetten in Mexxen start de klok niet opnieuw.

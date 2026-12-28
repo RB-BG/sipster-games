@@ -56,7 +56,7 @@ describe('verloop', () => {
   it('de klok gaat per etappe een seconde sneller, met een ondergrens', () => {
     expect([1, 5, 6, 11].map(stageOf)).toEqual([1, 1, 2, 3])
     expect([thinkMs(1, false), thinkMs(6, false), thinkMs(200, false), thinkMs(1, true)]).toEqual([
-      10_000, 9000, 4000, 15_000,
+      10_000, 9000, 4000, 20_000,
     ])
   })
 
@@ -102,6 +102,15 @@ describe('verloop', () => {
     const wrong = reduce(state, { t: 'PLAY', playerId: currentActor(state)!, step: state.step, move: { t: 'STAND' } }, rng)
     expect(wrong.error).toBe('INVALID_MOVE')
     expect(wrong.state).toBe(state)
+  })
+
+  it('titelkaart en afrekening wachten op de host, zonder klok', () => {
+    const rng = testSource(1)
+    const intro = start(3, rng)
+    expect(intro).toMatchObject({ phase: 'intro', clock: null })
+    const settle = finish(timeout(intro, rng), rng)
+    expect(settle).toMatchObject({ phase: 'settle', clock: null })
+    expect(timeout(settle, rng).phase).toBe('intro')
   })
 
   it('pauze zet de klok stil en hervatten start hem opnieuw', () => {

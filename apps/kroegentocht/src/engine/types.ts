@@ -111,6 +111,7 @@ export interface RunState {
    * tik of een oude klok nooit op de volgende beurt landt.
    */
   step: number
+  /** null = niemand heeft haast (tussenscherm, pauze, of klok uit). */
   clock: Clock | null
   paused: boolean
   /** Alle slokken van deze ronde, met oorzaak. */

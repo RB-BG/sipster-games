@@ -13,6 +13,7 @@ import { useGameAdapter } from '@/hooks/useGameAdapter'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { hapticDeal, hapticDrink, hapticFanfare } from '@/lib/haptics'
 import { isMuted, playDeal, playDrink, playFanfare, setMuted } from '@/lib/sound'
+import { cn } from '@/lib/utils'
 import DealerPub from '@/pubs/DealerPub'
 import KaputtPub from '@/pubs/KaputtPub'
 import MexxenPub from '@/pubs/MexxenPub'
@@ -97,7 +98,7 @@ export default function GameScreen() {
         </div>
       </header>
 
-      <div className="mx-4 h-1.5 overflow-hidden rounded-full bg-white/10">
+      <div className={cn('mx-4 h-1.5 overflow-hidden rounded-full', state.clock && 'bg-white/10')}>
         {state.clock && !animating && (
           <div key={state.step} className="clock-bar h-full" style={{ animationDuration: `${state.clock.ms}ms` }} />
         )}
@@ -241,10 +242,12 @@ function Intro({ state, isHost, onGo }: { state: RunState; isHost: boolean; onGo
         <Memory state={state} />
       </Coaster>
       <Chips state={state} actorId={null} />
-      {isHost && (
+      {isHost ? (
         <button type="button" onClick={onGo} className={PRIMARY}>
           {strings.go}
         </button>
+      ) : (
+        <p className="text-sm text-muted-foreground">{strings.waitForHost}</p>
       )}
     </section>
   )

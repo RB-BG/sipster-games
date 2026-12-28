@@ -5,7 +5,7 @@ import { currentActor } from '@/engine/reducer'
 import { testSource } from '@/engine/testRng'
 import type { RunState } from '@/engine/types'
 import type { GameEvent } from '@/protocol/messages'
-import { createHostLoop, type HostLoopOptions } from './hostLoop'
+import { createHostLoop, type HostLoop, type HostLoopOptions } from './hostLoop'
 import type { HostTransport } from './transport'
 
 const HOST = { id: 'host-1', name: 'Host', emoji: '👑' }
@@ -31,6 +31,14 @@ function started(options: Partial<HostLoopOptions> = {}) {
   ctx.loop.handleIntent('peer-a', { t: 'JOIN', profile: GUEST })
   ctx.loop.dispatchLocal({ t: 'START_GAME' })
   return ctx
+}
+
+/** Laat de klok lopen; op de tussenschermen tikt de host door. */
+function run(loop: HostLoop, seconds: number) {
+  for (let i = 0; i < seconds; i++) {
+    if (loop.state.phase !== 'playing') loop.dispatchLocal({ t: 'SKIP', step: loop.state.step })
+    vi.advanceTimersByTime(1000)
+  }
 }
 
 beforeEach(() => vi.useFakeTimers())
@@ -79,35 +87,37 @@ describe('hostLoop', () => {
 
   it('de klok speelt een hele ronde uit als niemand iets doet', () => {
     const { loop } = started()
-    expect(loop.state.phase).toBe('intro')
-    vi.advanceTimersByTime(4000)
-    expect(loop.state.phase).not.toBe('intro')
     vi.advanceTimersByTime(10 * 60_000)
-    expect(loop.state.round).toBeGreaterThan(3)
+    expect(loop.state.phase).toBe('intro')
+    run(loop, 1)
+    vi.advanceTimersByTime(10 * 60_000)
+    expect(loop.state).toMatchObject({ phase: 'settle', round: 1 })
   })
 
   it('pauze en sluiten stoppen de klok', () => {
     const { loop } = started()
+    run(loop, 1)
     loop.dispatchLocal({ t: 'PAUSE' })
+    const { step } = loop.state
     vi.advanceTimersByTime(60_000)
-    expect(loop.state.phase).toBe('intro')
+    expect(loop.state.step).toBe(step)
     loop.dispatchLocal({ t: 'RESUME' })
     loop.close()
     vi.advanceTimersByTime(60_000)
-    expect(loop.state.phase).toBe('intro')
+    expect(loop.state.step).toBe(step + 1)
   })
 
   it('een gast speelt alleen namens zichzelf', () => {
     const { loop, sent } = started()
-    vi.advanceTimersByTime(4000)
+    run(loop, 1)
     while (currentActor(loop.state) !== 'host-1') loop.dispatchLocal({ t: 'SKIP', step: loop.state.step })
     loop.handleIntent('peer-a', { t: 'PLAY', step: loop.state.step, move: { t: 'ROLL' } })
     expect(sent.at(-1)?.event).toEqual({ t: 'ERROR', code: 'NOT_YOUR_TURN' })
   })
 
   it('stapel en volgende kroeg verlaten de host nooit', () => {
-    const { views, sent, broadcasts } = started()
-    vi.advanceTimersByTime(5 * 60_000)
+    const { loop, views, sent, broadcasts } = started()
+    run(loop, 5 * 60)
     const states = [...views, ...sent.flatMap(({ event }) => (event.t === 'STATE' ? [event.state] : []))]
     expect(states.length).toBeGreaterThan(50)
     expect(states.every((s) => s.bag.length === 0 && (s.games?.dealer.deck.length ?? 0) === 0)).toBe(true)
@@ -117,7 +127,7 @@ describe('hostLoop', () => {
   it('hervatten: op pauze, gasten offline, en via hun profiel terug op hun stoel', () => {
     let saved: RunState | null = null
     const first = started({ onSave: (s) => (saved = s) })
-    vi.advanceTimersByTime(60_000)
+    run(first.loop, 60)
     first.loop.close()
     const resume = JSON.parse(JSON.stringify(saved)) as RunState
 
@@ -128,7 +138,7 @@ describe('hostLoop', () => {
     expect(loop.state.players.map((p) => p.connected)).toEqual([true, true])
     expect(sent.at(-1)?.event.t).toBe('STATE')
     loop.dispatchLocal({ t: 'RESUME' })
-    vi.advanceTimersByTime(5 * 60_000)
+    run(loop, 5 * 60)
     expect(loop.state.round).toBeGreaterThan(resume.round)
   })
 })
