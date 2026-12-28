@@ -6,7 +6,7 @@ import { configureSound } from '@sipster/core/sound'
 
 configureSound('kroegentocht.muted')
 
-export { isMuted, setMuted, playDrink, playSlap } from '@sipster/core/sound'
+export { isMuted, setMuted, playCoin, playDrink, playKnock, playSlap, playTick } from '@sipster/core/sound'
 export {
   playRattle as playDeal,
   playFanfare,

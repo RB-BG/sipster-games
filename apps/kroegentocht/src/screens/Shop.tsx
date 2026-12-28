@@ -1,10 +1,13 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { motion } from 'framer-motion'
 import NewsList from '@/components/NewsList'
 import { CHARMS } from '@/engine/charms'
 import { CHARM_SLOTS, rerollPrice, sellPrice, targetsFor } from '@/engine/shop'
 import type { CharmId, RunState, ShopAction } from '@/engine/types'
+import { hapticDeal, hapticSlap } from '@/lib/haptics'
+import { playBluff, playCoin, playDeal } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import { PRIMARY, SECONDARY } from '@/pubs/types'
 import { useStrings } from '@/store/localeStore'
@@ -22,7 +25,7 @@ interface ShopProps {
   readyCount: string | null
 }
 
-const SMALL = 'rounded-lg px-3 py-2 text-sm font-bold active:scale-95 disabled:opacity-40'
+const SMALL = 'btn-3d rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-40'
 
 /** De namen klappen onder de charm uit, vaak net onder de rand. */
 const scrollIntoSight = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest' })
@@ -34,17 +37,39 @@ export default function Shop({ state, myPlayerId, onAction, onBack, onDone, done
   const [using, setUsing] = useState<CharmId | null>(null)
   const playerId = myPlayerId ?? tab
   const player = state.players.find((p) => p.id === playerId)!
-  const act = (action: ShopAction) => onAction(playerId, action)
+  const act = (action: ShopAction) => {
+    onAction(playerId, action)
+    if (action.t === 'REROLL') playDeal()
+    else if (action.t === 'USE') playBluff()
+    else playCoin(action.t === 'BUY' ? 0 : -5)
+    if (action.t === 'USE') hapticSlap()
+    else hapticDeal()
+  }
+  // De winkel heeft zijn eigen neonlicht.
+  const { current } = state
+  useEffect(() => {
+    const { dataset } = document.documentElement
+    dataset.game = 'winkel'
+    return () => {
+      dataset.game = current ?? ''
+    }
+  }, [current])
   const full = player.charms.length >= CHARM_SLOTS
   const reroll = rerollPrice(player)
 
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-black text-glow-soft">🏪 {strings.shop.title}</h2>
-        <p className="text-xl font-black text-glow" aria-label={strings.shop.coins(player.coins)}>
+        <h2 className="neon text-2xl font-black">🏪 {strings.shop.title}</h2>
+        <motion.p
+          key={`${playerId}-${player.coins}`}
+          initial={{ scale: 1.5 }}
+          animate={{ scale: 1 }}
+          className="text-xl font-black text-glow"
+          aria-label={strings.shop.coins(player.coins)}
+        >
           {player.coins} 🪙
-        </p>
+        </motion.p>
       </div>
       {myPlayerId === null && (
         <div className="flex shrink-0 gap-1.5 overflow-x-auto pb-1">
@@ -68,11 +93,11 @@ export default function Shop({ state, myPlayerId, onAction, onBack, onDone, done
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-        {player.offer.map((charm) => {
+      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto">
+        {player.offer.map((charm, i) => {
           const { price } = CHARMS[charm]
           return (
-            <CharmRow key={charm} charm={charm}>
+            <CharmRow key={`${playerId}-${player.rerolls}-${charm}`} charm={charm} index={i}>
               <button
                 type="button"
                 aria-label={strings.shop.buy(strings.charms[charm][0], price)}
@@ -171,27 +196,41 @@ export default function Shop({ state, myPlayerId, onAction, onBack, onDone, done
 
 function CharmRow({
   charm,
+  index = 0,
   footer,
   children,
 }: {
   charm: CharmId
+  /** Plek in het aanbod: de kaarten worden één voor één gedeeld. */
+  index?: number
   footer?: React.ReactNode
   children: React.ReactNode
 }) {
-  const [name, description] = useStrings().charms[charm]
+  const strings = useStrings()
+  const [name, description] = strings.charms[charm]
+  const { group, icon } = CHARMS[charm]
   return (
-    <div data-charm={charm} className="rounded-xl bg-card/80 px-3 py-2 text-ivory">
+    <motion.div
+      data-charm={charm}
+      data-group={group}
+      initial={{ y: 40, rotate: 4, opacity: 0 }}
+      animate={{ y: 0, rotate: 0, opacity: 1 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 24, delay: index * 0.08 }}
+      className="charm rounded-xl px-3 py-2 text-ivory"
+    >
       <div className="flex items-center gap-2">
-        <span className="text-2xl leading-none" aria-hidden>
-          {CHARMS[charm].icon}
+        <span className="charm-icon text-2xl leading-none" aria-hidden>
+          {icon}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold">{name}</p>
+          <p className="text-sm font-bold">
+            {name} <span className="charm-group">{strings.shop.group[group]}</span>
+          </p>
           <p className="text-xs opacity-85">{description}</p>
         </div>
         {children}
       </div>
       {footer}
-    </div>
+    </motion.div>
   )
 }

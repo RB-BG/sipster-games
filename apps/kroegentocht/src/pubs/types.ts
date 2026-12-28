@@ -14,9 +14,9 @@ export interface PubProps<G extends keyof SubStates> {
 }
 
 export const PRIMARY =
-  'rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground active:scale-95 disabled:opacity-50'
+  'btn-3d rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground disabled:opacity-50'
 export const SECONDARY =
-  'rounded-lg bg-secondary px-4 py-3 text-lg font-semibold text-secondary-foreground active:scale-95 disabled:opacity-50'
+  'btn-3d rounded-lg bg-secondary px-4 py-3 text-lg font-semibold text-secondary-foreground disabled:opacity-50'
 /** Knoppen blijven in beeld, ook als een volle tafel op een klein scherm moet scrollen. */
 export const ACTIONS =
   'sticky -bottom-4 z-10 mt-auto flex w-full max-w-md flex-col gap-2 rounded-t-xl bg-[color-mix(in_srgb,var(--pub-low)_97%,transparent)] py-2'

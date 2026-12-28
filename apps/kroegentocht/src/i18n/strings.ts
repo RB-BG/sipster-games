@@ -242,7 +242,19 @@ export const nl = {
     } as Record<AnswerChoice, string>,
   },
 
+  fx: {
+    mex: 'MEX!',
+    blocked: 'geblokt!',
+    winner: (horse: string) => `${horse} wint!`,
+    heavy: (name: string, sips: string) => `${name}: ${sips}!`,
+    ridder: (name: string) => `${name} is de ridder!`,
+    water: (name: string, level: string) => `Plons! ${name}: ${level}`,
+    empty: 'Glas leeg!',
+    deler: (name: string) => `${name} is nu de deler`,
+    chain: (n: number) => `Doorsijpelen ×${n}`,
+  },
   shop: {
+    group: { kans: 'kans', bescherming: 'bescherming', streek: 'streek', motor: 'munten' },
     title: 'Nachtwinkel',
     enter: 'Naar de nachtwinkel',
     opensIn: (n: number) => (n === 1 ? 'Nachtwinkel na de volgende kroeg' : `Nachtwinkel over ${n} kroegen`),
@@ -606,7 +618,19 @@ const en: Strings = {
     },
   },
 
+  fx: {
+    mex: 'MEX!',
+    blocked: 'blocked!',
+    winner: (horse) => `${horse} wins!`,
+    heavy: (name, sips) => `${name}: ${sips}!`,
+    ridder: (name) => `${name} is the knight!`,
+    water: (name, level) => `Splash! ${name}: ${level}`,
+    empty: 'Glass empty!',
+    deler: (name) => `${name} is the dealer now`,
+    chain: (n) => `Leaking through ×${n}`,
+  },
   shop: {
+    group: { kans: 'luck', bescherming: 'protection', streek: 'prank', motor: 'coins' },
     title: 'Night shop',
     enter: 'To the night shop',
     opensIn: (n) => (n === 1 ? 'Night shop after the next pub' : `Night shop in ${n} pubs`),

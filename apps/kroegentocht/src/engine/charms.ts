@@ -2,7 +2,10 @@
 
 import type { CharmId, PlayerState } from './types'
 
+export type CharmGroup = 'kans' | 'bescherming' | 'streek' | 'motor'
+
 interface Charm {
+  group: CharmGroup
   icon: string
   price: number
   /** Eenmalig: na gebruik is hij op. `target` = je kiest een slachtoffer. */
@@ -11,25 +14,25 @@ interface Charm {
 
 export const CHARMS: Record<CharmId, Charm> = {
   // Kans
-  steen: { icon: '🎲', price: 5 },
-  spiek: { icon: '🔍', price: 3 },
-  vijf: { icon: '🍀', price: 4 },
-  tijd: { icon: '⏳', price: 3 },
+  steen: { group: 'kans', icon: '🎲', price: 5 },
+  spiek: { group: 'kans', icon: '🔍', price: 3 },
+  vijf: { group: 'kans', icon: '🍀', price: 4 },
+  tijd: { group: 'kans', icon: '⏳', price: 3 },
   // Bescherming
-  bitterbal: { icon: '🧆', price: 7 },
-  zwemband: { icon: '🛟', price: 5 },
-  harnas: { icon: '🦾', price: 3 },
-  paraplu: { icon: '☂️', price: 3 },
+  bitterbal: { group: 'bescherming', icon: '🧆', price: 7 },
+  zwemband: { group: 'bescherming', icon: '🛟', price: 5 },
+  harnas: { group: 'bescherming', icon: '🦾', price: 3 },
+  paraplu: { group: 'bescherming', icon: '☂️', price: 3 },
   // Sabotage
-  rondje: { icon: '🍻', price: 5, use: 'target' },
-  zwaan: { icon: '🦢', price: 4, use: 'target' },
-  duw: { icon: '👋', price: 4, use: 'target' },
-  barman: { icon: '🫗', price: 3, use: 'table' },
+  rondje: { group: 'streek', icon: '🍻', price: 5, use: 'target' },
+  zwaan: { group: 'streek', icon: '🦢', price: 4, use: 'target' },
+  duw: { group: 'streek', icon: '👋', price: 4, use: 'target' },
+  barman: { group: 'streek', icon: '🫗', price: 3, use: 'table' },
   // Motor
-  statiegeld: { icon: '♻️', price: 4 },
-  fooi: { icon: '🫙', price: 5 },
-  bob: { icon: '🚗', price: 4 },
-  ketting: { icon: '⛓️', price: 4 },
+  statiegeld: { group: 'motor', icon: '♻️', price: 4 },
+  fooi: { group: 'motor', icon: '🫙', price: 5 },
+  bob: { group: 'motor', icon: '🚗', price: 4 },
+  ketting: { group: 'motor', icon: '⛓️', price: 4 },
 }
 export const CHARM_IDS = Object.keys(CHARMS) as CharmId[]
 

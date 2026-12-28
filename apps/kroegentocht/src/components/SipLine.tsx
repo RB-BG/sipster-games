@@ -1,10 +1,9 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
+import { SIP_ICON } from './sipIcon'
 import type { SipTotal } from '@/engine/effects'
 import type { PlayerState, SipEntry } from '@/engine/types'
 import { useStrings } from '@/store/localeStore'
-
-const ICON = { game: '🍺', water: '🌊', ridder: '🛡️', deler: '🎩', maatje: '🤝', regel: '📜', rondje: '🍻', zwaan: '🦢' } as const
 
 /** Eén drinkmoment met de reden erbij: zonder uitleg voelt doorsijpelen als willekeur. */
 export default function SipLine({ entry, players }: { entry: SipEntry; players: PlayerState[] }) {
@@ -12,7 +11,7 @@ export default function SipLine({ entry, players }: { entry: SipEntry; players: 
   const nameOf = (id: string | null) => players.find((p) => p.id === id)?.name ?? ''
   return (
     <span>
-      {ICON[entry.cause.kind]} <b>{nameOf(entry.playerId)}</b> {strings.sips(entry.amount)}
+      {SIP_ICON[entry.cause.kind]} <b>{nameOf(entry.playerId)}</b> {strings.sips(entry.amount)}
       <span className="opacity-75">
         {' '}
         · {strings.cause(entry.cause)}
@@ -29,7 +28,7 @@ export function CauseLine({ line }: { line: SipTotal }) {
   const strings = useStrings()
   return (
     <span>
-      {ICON[line.cause.kind]} {strings.sips(line.amount)}
+      {SIP_ICON[line.cause.kind]} {strings.sips(line.amount)}
       <span className="opacity-75">
         {' '}
         · {strings.cause(line.cause)}

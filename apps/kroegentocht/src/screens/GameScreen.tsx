@@ -1,6 +1,7 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
 import { Pause, Volume2, VolumeX, X } from 'lucide-react'
 import { StaticCard } from '@/cards/Card'
 import Coaster from '@/components/Coaster'
@@ -14,10 +15,17 @@ import { roundSips, sipsByCause, statusesOf } from '@/engine/effects'
 import { currentActor, stageOf } from '@/engine/reducer'
 import { pubsUntilShop } from '@/engine/shop'
 import { ROUNDS_PER_STAGE, type Card, type Move, type PlayerState, type RunState, type ShopAction } from '@/engine/types'
+import Ambience from '@/fx/Ambience'
+import ClockFx from '@/fx/ClockFx'
+import Confetti from '@/fx/Confetti'
+import CountUp from '@/fx/CountUp'
+import FxLayer from '@/fx/FxLayer'
+import { shake } from '@/fx/motion'
+import { LAND_MS } from '@/dice/Dice'
 import { useGameAdapter } from '@/hooks/useGameAdapter'
 import { useWakeLock } from '@/hooks/useWakeLock'
-import { hapticDeal, hapticDrink, hapticFanfare } from '@/lib/haptics'
-import { isMuted, playDeal, playDrink, playFanfare, setMuted } from '@/lib/sound'
+import { hapticDeal, hapticDrink, hapticFanfare, hapticSlap } from '@/lib/haptics'
+import { isMuted, playCoin, playDeal, playDrink, playFanfare, playKnock, playSlap, setMuted } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import BussenPub from '@/pubs/BussenPub'
 import DealerPub from '@/pubs/DealerPub'
@@ -32,6 +40,9 @@ import { SUITS } from '@sipster/core/cards/deck'
 import type { AnimRequest } from '@/store/gameStore'
 import Shop from './Shop'
 
+/** Na de deuren: dan landt de opdracht. */
+const SLAM_MS = 420
+
 export default function GameScreen() {
   const strings = useStrings()
   const { state, myPlayerId, isHost, animating, anim, connection, roomCode, dispatch, leave } = useGameAdapter()
@@ -44,20 +55,31 @@ export default function GameScreen() {
     hapticDeal()
   }, [animId])
 
-  // Pas na de animatie, want viewState loopt achter.
-  const sipCount = state?.sips.length ?? 0
+  const rollId = anim?.anim.kind === 'dice' ? animId : 0
   useEffect(() => {
-    if (sipCount === 0) return
-    playDrink()
-    hapticDrink()
-  }, [sipCount])
+    if (rollId === 0) return
+    const timer = window.setTimeout(playKnock, LAND_MS)
+    return () => window.clearTimeout(timer)
+  }, [rollId])
 
   const introRound = state?.phase === 'intro' ? state.round : 0
   useEffect(() => {
     if (introRound === 0) return
+    // De opdracht klapt op het scherm.
+    const timer = window.setTimeout(() => {
+      playSlap()
+      hapticSlap()
+      shake(9)
+    }, SLAM_MS)
+    return () => window.clearTimeout(timer)
+  }, [introRound])
+
+  const ended = state?.phase === 'ended'
+  useEffect(() => {
+    if (!ended) return
     playFanfare()
     hapticFanfare()
-  }, [introRound])
+  }, [ended])
 
   // Elke kroeg zijn eigen licht en textuur.
   const current = state?.phase === 'ended' ? null : state?.current
@@ -79,10 +101,17 @@ export default function GameScreen() {
   const iconButton = 'rounded-full bg-white/10 p-2 text-muted-foreground active:scale-90'
 
   return (
+    <>
+      {/* Buiten <main>: die schudt, en dan zouden vaste lagen meeverspringen. */}
+      <Ambience />
+      <FxLayer state={state} anim={anim} />
+      {state.clock && !animating && !state.paused && (
+        <ClockFx key={`panic-${state.step}`} ms={state.clock.ms} ticking={canAct} />
+      )}
     <main className="relative mx-auto flex h-dvh max-w-2xl flex-col px-safe pt-safe pb-safe" data-phase={state.phase}>
       <header className="flex items-center justify-between gap-2 px-4 py-2">
         <div className="min-w-0">
-          <h1 className="truncate font-bold text-ivory">{running ? strings.games[state.current].pub : strings.appName}</h1>
+          <h1 className="neon truncate font-bold">{running ? strings.games[state.current].pub : strings.appName}</h1>
           <p className="text-xs text-muted-foreground">{strings.roundLabel(stageOf(state.round), state.round)}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -114,7 +143,7 @@ export default function GameScreen() {
         )}
       </div>
 
-      {state.phase === 'intro' && <Intro state={state} isHost={isHost} onGo={skip} />}
+      {state.phase === 'intro' && <Intro key={state.round} state={state} isHost={isHost} onGo={skip} />}
       {state.phase === 'settle' && (
         <Settle
           key={state.round}
@@ -208,6 +237,7 @@ export default function GameScreen() {
         </Overlay>
       )}
     </main>
+    </>
   )
 }
 
@@ -263,12 +293,29 @@ function Intro({ state, isHost, onGo }: { state: RunState; isHost: boolean; onGo
   const text = strings.games[state.current!]
   const faster = state.round > 1 && (state.round - 1) % ROUNDS_PER_STAGE === 0
   return (
-    <section className="flex flex-1 flex-col items-center justify-center gap-5 px-6 text-center">
+    <section className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-5 overflow-x-hidden overflow-y-auto px-6 pb-4 text-center [@media(max-height:700px)]:gap-3">
+      <div className="doors" aria-hidden>
+        <span />
+        <span />
+      </div>
       {faster && <p className="animate-pulse text-2xl font-black text-signal">{strings.faster}</p>}
-      <span className="text-7xl leading-none" aria-hidden>
+      <motion.span
+        className="neon-ring text-6xl leading-none"
+        aria-hidden
+        initial={{ y: -120, rotate: -25, opacity: 0 }}
+        animate={{ y: 0, rotate: 0, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 13, delay: 0.15 }}
+      >
         {text.icon}
-      </span>
-      <h2 className="text-4xl font-black text-ivory uppercase">{text.command}</h2>
+      </motion.span>
+      <motion.h2
+        className="neon text-4xl font-black uppercase"
+        initial={{ scale: 3, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.16, ease: 'easeIn', delay: SLAM_MS / 1000 - 0.16 }}
+      >
+        {text.command}
+      </motion.h2>
       <p className="text-ivory/85">{text.explain}</p>
       <Coaster className="w-full max-w-sm text-sm text-glow-soft">
         <Memory state={state} />
@@ -276,7 +323,7 @@ function Intro({ state, isHost, onGo }: { state: RunState; isHost: boolean; onGo
       <Chips state={state} actorId={null} />
       <NewsList news={state.news} players={state.players} />
       {isHost ? (
-        <button type="button" onClick={onGo} className={PRIMARY}>
+        <button type="button" onClick={onGo} className={cn(PRIMARY, 'beckon')}>
           {strings.go}
         </button>
       ) : (
@@ -322,6 +369,8 @@ function Memory({ state }: { state: RunState }) {
   }
 }
 
+const REVEAL_MS = 110
+
 /** Afrekening: wie drinkt hoeveel, en waarom. */
 function Settle({
   state,
@@ -344,6 +393,15 @@ function Settle({
   const kingsen = state.games!.kingsen.game
   const hasRules = kingsen.activeRules.length > 0
   const [shopping, setShopping] = useState(false)
+  const [revealed, setRevealed] = useState(false)
+  const payouts = useRef(state.players.filter((p) => p.earned > 0).length)
+  useEffect(() => {
+    // Rinkelende munten, per uitbetaalde speler een toontje hoger.
+    const timers = Array.from({ length: payouts.current }, (_, i) =>
+      window.setTimeout(() => playCoin(i * 2), (i + 1) * REVEAL_MS),
+    )
+    return () => timers.forEach((t) => window.clearTimeout(t))
+  }, [])
   const untilShop = pubsUntilShop(state.round)
   const me = state.players.find((p) => p.id === myPlayerId)
   const present = state.players.filter((p) => p.connected)
@@ -370,6 +428,8 @@ function Settle({
     )
   }
 
+  /** Van droog naar nat, zodat de grootste drinker als laatste komt. */
+  const delayOf = (i: number) => (revealed ? 0 : (drinkers.length - i) * REVEAL_MS)
   const drinkers = state.players
     .map((player) => ({ player, total: roundSips(state.sips, player.id) }))
     .sort((a, b) => b.total - a.total)
@@ -385,9 +445,15 @@ function Settle({
           {onFine && <p className="text-center text-xs text-balance text-muted-foreground">{strings.fineHint}</p>}
         </div>
       )}
-      <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-        {drinkers.map(({ player, total }) => (
-          <li key={player.id} className="rounded-xl bg-card/80 px-3 py-2 text-ivory">
+      <ul className="-mx-1 flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto p-1">
+        {drinkers.map(({ player, total }, i) => (
+          <motion.li
+            key={player.id}
+            initial={revealed ? false : { x: i % 2 ? 60 : -60, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 26, delay: delayOf(i) / 1000 }}
+            className={cn('rounded-xl bg-card/80 px-3 py-2 text-ivory', total > 0 && total === drinkers[0].total && 'wettest')}
+          >
             <div className="flex items-center gap-2 font-bold">
               <span className="min-w-0 flex-1 truncate">
                 {player.emoji} {player.name}
@@ -397,14 +463,18 @@ function Settle({
                   type="button"
                   aria-label={strings.fine(player.name)}
                   aria-pressed={state.sips.some((s) => s.playerId === player.id && s.cause.kind === 'regel')}
-                  onClick={() => onFine(player.id)}
+                  onClick={() => {
+                    onFine(player.id)
+                    playDrink()
+                    hapticDrink()
+                  }}
                   className="rounded-lg bg-secondary px-3 py-1.5 text-sm active:scale-95 aria-pressed:bg-beer aria-pressed:text-night-950"
                 >
                   📜 +1
                 </button>
               )}
               <span className={total > 0 ? 'text-xl text-glow' : 'text-muted-foreground'}>
-                {total > 0 ? strings.sips(total) : strings.dry}
+                {total > 0 ? <CountUp value={total} delay={delayOf(i)} format={strings.sips} /> : strings.dry}
               </span>
             </div>
             <p className="text-xs text-glow-soft">
@@ -418,7 +488,7 @@ function Settle({
                 </li>
               ))}
             </ul>
-          </li>
+          </motion.li>
         ))}
       </ul>
       <NewsList news={state.news} players={state.players} />
@@ -426,7 +496,10 @@ function Settle({
         <p className="text-center text-sm text-glow-soft">🏪 {strings.shop.opensIn(untilShop)}</p>
       )}
       {untilShop === 0 ? (
-        <button type="button" onClick={() => setShopping(true)} className={me?.ready ? SECONDARY : PRIMARY}>
+        <button type="button" onClick={() => {
+            setRevealed(true)
+            setShopping(true)
+          }} className={me?.ready ? SECONDARY : PRIMARY}>
           🏪 {strings.shop.enter}
         </button>
       ) : (
@@ -458,6 +531,7 @@ function FinalScore({ players, rounds, onLeave }: { players: PlayerState[]; roun
   const meanest = players.reduce((a, b) => (b.sipsDealt > a.sipsDealt ? b : a))
   return (
     <section className="flex flex-1 items-center justify-center p-4">
+      <Confetti seed={rounds} />
       <Coaster className="flex w-80 flex-col gap-3 text-center">
         <h2 className="text-lg font-bold text-glow-soft">{strings.finalTitle(rounds)}</h2>
         <ol className="flex flex-col gap-1 text-ivory">

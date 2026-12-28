@@ -8,6 +8,9 @@ import type { AnimRequest } from '@/store/gameStore'
 import { FACE_TRANSFORMS, PIP_LAYOUT, restingRotation, rollTarget } from './rollAnim'
 
 const ROLL_MS = 800
+const LANDINGS = [0, 0.35, 0.7, 0.85, 1]
+/** Wanneer de steen de tafel raakt, voor het geluid. */
+export const LAND_MS = ROLL_MS * LANDINGS[2]
 
 interface DiceProps {
   /** Wat er ligt (loopt één animatie achter); bepaalt ook het aantal stenen. */
@@ -50,6 +53,8 @@ export default function Dice({ values, anim, size = 68, held = [], onDieClick, d
 function Cube({ index, value, anim, size }: { index: number; value: Die; anim: AnimRequest | null; size: number }) {
   const reduced = useReducedMotion() ?? false
   const cube = useAnimationControls()
+  const hop = useAnimationControls()
+  const shadow = useAnimationControls()
   const start = restingRotation(value)
   const rot = useRef(start)
   // Een worp van vóór dit scherm (vorige kroeg, reconnect) speelt niet opnieuw af.
@@ -66,10 +71,17 @@ function Cube({ index, value, anim, size }: { index: number; value: Die; anim: A
       rotateY: rot.current.y,
       transition: reduced ? { duration: 0 } : { duration: ROLL_MS / 1000, ease: [0.15, 0.85, 0.25, 1] },
     })
-  }, [anim, cube, index, reduced])
+    if (reduced) return
+    // Opgegooid, stuitert één keer na; de schaduw krimpt mee.
+    const arc = { duration: ROLL_MS / 1000, times: LANDINGS, ease: 'easeInOut' as const }
+    void hop.start({ y: [0, -size * 0.8, 0, -size * 0.16, 0], transition: arc })
+    void shadow.start({ scale: [1, 0.5, 1, 0.9, 1], opacity: [0.5, 0.2, 0.5, 0.4, 0.5], transition: arc })
+  }, [anim, cube, hop, shadow, index, reduced, size])
 
   return (
-    <div className="die-wrap">
+    <div className="relative">
+    <motion.div className="dice-shadow" animate={shadow} initial={{ opacity: 0.5 }} />
+    <motion.div className="die-wrap relative" animate={hop}>
       <motion.div
         className="dice-cube"
         style={{ width: size, height: size }}
@@ -88,6 +100,7 @@ function Cube({ index, value, anim, size }: { index: number; value: Die; anim: A
           </span>
         ))}
       </motion.div>
+    </motion.div>
     </div>
   )
 }
