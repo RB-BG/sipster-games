@@ -21,6 +21,9 @@ eigen Vercel-site en een eigen Capacitor-app; gedeelde, spel-agnostische code ko
 Per app kun je ook gericht draaien, bijvoorbeeld:
 `npm run build -w @sipster/bussen`.
 
+Testen op een telefoon op hetzelfde wifi-netwerk:
+`npm run dev -w @sipster/kaputt -- --host`, en open het Network-adres dat Vite toont.
+
 ## Historie
 mexxen en bussen zijn met behoud van git-historie geïmporteerd via `git subtree`;
 commits van vóór de monorepo staan onder hun `apps/<naam>/`-pad.

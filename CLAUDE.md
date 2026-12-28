@@ -18,6 +18,8 @@ ook** als je aan één app werkt. Dit bestand beschrijft wat voor de hele repo g
 ## Commando's
 - Root (via Turborepo, alle workspaces): `npm run dev` / `npm run build` / `npm run test` / `npm run lint`.
 - Gericht per app: voeg `-w @sipster/<naam>` toe, bv. `npm run build -w @sipster/kingsen`.
+- Testen op je telefoon (zelfde wifi): `npm run dev -w @sipster/<naam> -- --host`, open daarna het
+  Network-adres dat Vite toont. Dat is http: wake lock en link kopiëren werken daar niet.
 - Draai na codewijzigingen altijd minstens `lint`, `test` en `build` van de geraakte app.
 
 ## Gedeelde architectuur (geldt voor alle drie de apps)
@@ -70,12 +72,15 @@ namen van het bronspel. Loop deze na, anders krijg je subtiele bugs (bv. P2P-roo
 botsen omdat twee apps dezelfde PeerJS-prefix claimen):
 - `package.json` `name`, `capacitor.config.ts` (appId + appName), `index.html` (titel/meta/
   canonical), `public/manifest.webmanifest`, `favicon.svg`.
+- `vercel.json` `ignoreCommand`: moet naar de eigen workspace wijzen (`turbo-ignore @sipster/<naam>`),
+  anders slaat Vercel deploys van deze app over.
 - **Namespaces (anders botsen apps op dezelfde origin/broker):** `net/peerTransport.ts`
   `PEER_PREFIX`, `store/localeStore.ts` locale-sleutel, `lib/sound.ts` `configureSound`
   mute-sleutel, `lib/storage.ts` profiel-/regels-sleutels.
 - Thema-tokens in `src/index.css` (`:root` + `@theme inline`), `src/i18n/strings.ts`
   (`appName` + alle teksten), copyright-headers, `README.md`, eigen `CLAUDE.md` + `docs/`.
-- Root `README.md` en dit bestand bijwerken met de nieuwe app.
+- Root `README.md`, dit bestand en de hub (`apps/hub`: kaart op de landingspagina + README) bijwerken
+  met de nieuwe app.
 
 ## Git-regels (alle apps)
 - Committen en pushen mag alleen naar déze repo (`sipster-games`). Nooit naar andere repositories.
