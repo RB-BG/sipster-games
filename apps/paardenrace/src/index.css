@@ -1,0 +1,248 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+/* Gedeelde @sipster/core-componenten scannen op Tailwind-classes (buiten node_modules-default). */
+@source "../../../packages/core/src";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Safe-area-insets voor de native app (Capacitor, edge-to-edge op Android 15+).
+ * viewport-fit=cover in index.html vult env(safe-area-inset-*); op web/desktop
+ * zonder notch zijn die 0, dus deze utilities zijn daar een no-op.
+ */
+@utility p-safe {
+  padding-top: calc(1rem + env(safe-area-inset-top));
+  padding-right: calc(1rem + env(safe-area-inset-right));
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  padding-left: calc(1rem + env(safe-area-inset-left));
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility px-safe {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    margin: 0;
+    color: var(--ivory);
+    min-height: 100dvh;
+  }
+  /*
+   * Avondrood op de renbaan: pruim met een zweem roze van boven. De gradient
+   * staat op html zodat body::before (de textuurlaag) er met z-index: -1 tussen de
+   * achtergrond en de app-inhoud past.
+   */
+  html {
+    @apply font-sans;
+    min-height: 100dvh;
+    background: radial-gradient(120% 90% at 50% 0%, var(--plum-800) 0%, var(--plum-900) 55%, var(--plum-950) 100%);
+  }
+  /*
+   * Hoefijzers als eigen laag; de radiale mask laat ze naar het midden toe
+   * wegvallen zodat het spel niet tegen textuur aan hoeft te vechten.
+   * position: fixed is een eigen composited laag (anders dan
+   * background-attachment: fixed, dat mobiel bij elke scroll alles hertekent).
+   */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url('/textures/horseshoes.svg');
+    background-size: 220px 220px;
+    opacity: 0.12;
+    -webkit-mask-image: radial-gradient(85% 62% at 50% 45%, transparent 0%, transparent 24%, #000 100%);
+    mask-image: radial-gradient(85% 62% at 50% 45%, transparent 0%, transparent 24%, #000 100%);
+  }
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', sans-serif;
+
+  /* Avondrood-palet: pruim, roze zijde (jockeykleding) en warm oranje. */
+  --color-plum-950: var(--plum-950);
+  --color-plum-900: var(--plum-900);
+  --color-plum-800: var(--plum-800);
+  --color-plum-700: var(--plum-700);
+  --color-silk: var(--silk);
+  --color-silk-soft: var(--silk-soft);
+  /* Semantisch brand-token voor gedeelde @sipster/core-componenten. */
+  --color-brand-soft: var(--silk-soft);
+  --color-gold: var(--gold);
+  --color-ivory: var(--ivory);
+  --color-ink: var(--ink);
+  --color-card-face: var(--card-face);
+
+  /* shadcn token bridge */
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  /* Avondrood: pruim met roze en warm oranje. */
+  --plum-950: #1c0a16;
+  --plum-900: #2b1022;
+  --plum-800: #451a36;
+  --plum-700: #663050;
+  --silk: #ff9ec4;
+  --silk-soft: #ffc9de;
+  --gold: #ffb35c;
+  --ivory: #fdeff5;
+  --ink: #1c0a16;
+  --card-face: #fff7f3;
+
+  /* shadcn tokens, afgestemd op het avondrood-thema */
+  --background: var(--plum-900);
+  --foreground: var(--ivory);
+  --card: var(--plum-800);
+  --card-foreground: var(--ivory);
+  --popover: var(--plum-800);
+  --popover-foreground: var(--ivory);
+  --primary: var(--silk);
+  --primary-foreground: var(--plum-950);
+  --secondary: var(--plum-700);
+  --secondary-foreground: var(--ivory);
+  --muted: var(--plum-800);
+  --muted-foreground: #d3a6bd;
+  --accent: var(--gold);
+  --accent-foreground: #33190a;
+  --destructive: #ff4d6d;
+  --border: #8a486c66;
+  --input: #66305099;
+  --ring: var(--silk);
+  --radius: 0.625rem;
+}
+
+/* 2.5D speelkaarten: CSS-3D-flip, geen WebGL. */
+.card-stage {
+  perspective: 900px;
+  perspective-origin: 50% 40%;
+  display: inline-block;
+}
+.card-3d {
+  position: relative;
+  transform-style: preserve-3d;
+}
+.card-side {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.card-side-back {
+  transform: rotateY(180deg);
+}
+.card-static {
+  display: inline-block;
+}
+.card-dim {
+  opacity: 0.45;
+  filter: saturate(0.7);
+}
+
+/* De ivoren voorkant met grote, contrastrijke rank + suit. */
+.card-face-front {
+  position: relative;
+  /* Horizontaal/verticaal apart, anders worden de hoeken ovaal op een staande kaart. */
+  border-radius: 8% / 6%;
+  background: linear-gradient(155deg, #ffffff 0%, var(--card-face) 60%, #f2dfe0 100%);
+  box-shadow:
+    inset 0 0 0 1px #1c0a1622,
+    0 6px 16px #00000055;
+  overflow: hidden;
+}
+/*
+ * De illustratie is een alfamasker uit @sipster/core, geen gekleurd plaatje: de
+ * vulling komt uit currentColor, zodat dit spel z'n eigen kaartkleuren houdt.
+ */
+.card-art {
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  -webkit-mask-image: var(--card-art);
+  mask-image: var(--card-art);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.card-red {
+  color: #e5306f;
+}
+.card-black {
+  color: var(--ink);
+}
+/*
+ * De achterkant deelt het lichaam met de voorkant; het donkere veld ligt er als
+ * gemaskerde laag overheen. De decoratie zijn de gaten in dat masker, dus die toont
+ * het lichaam eronder en kleurt vanzelf mee.
+ */
+.card-back {
+  position: relative;
+  /* Horizontaal/verticaal apart, anders worden de hoeken ovaal op een staande kaart. */
+  border-radius: 8% / 6%;
+  background: linear-gradient(155deg, #ffffff 0%, var(--card-face) 60%, #f2dfe0 100%);
+  box-shadow:
+    inset 0 0 0 1px #1c0a1622,
+    0 6px 16px #00000055;
+  overflow: hidden;
+}
+.card-back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, var(--plum-700) 0%, var(--plum-800) 60%, var(--plum-950) 100%);
+  -webkit-mask-image: var(--card-back-art);
+  mask-image: var(--card-back-art);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* De finish: geblokte vlag over de hele kolom. */
+.finish-line {
+  background: repeating-conic-gradient(#ffffff2e 0% 25%, transparent 0% 50%) 0 0 / 14px 14px;
+}
+/* De baankaart die als volgende omgaat. */
+.side-due {
+  background: color-mix(in srgb, var(--silk) 45%, transparent);
+  box-shadow: 0 0 0 2px var(--silk);
+}

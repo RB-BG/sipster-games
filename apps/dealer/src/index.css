@@ -1,0 +1,238 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+/* Gedeelde @sipster/core-componenten scannen op Tailwind-classes (buiten node_modules-default). */
+@source "../../../packages/core/src";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Safe-area-insets voor de native app (Capacitor, edge-to-edge op Android 15+).
+ * viewport-fit=cover in index.html vult env(safe-area-inset-*); op web/desktop
+ * zonder notch zijn die 0, dus deze utilities zijn daar een no-op.
+ */
+@utility p-safe {
+  padding-top: calc(1rem + env(safe-area-inset-top));
+  padding-right: calc(1rem + env(safe-area-inset-right));
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  padding-left: calc(1rem + env(safe-area-inset-left));
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility px-safe {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    margin: 0;
+    color: var(--ivory);
+    min-height: 100dvh;
+  }
+  /*
+   * Zwarte zaak: antraciet met een zweem licht van boven, als een lamp boven de kaarttafel. De gradient
+   * staat op html zodat body::before (de textuurlaag) er met z-index: -1 tussen de
+   * achtergrond en de app-inhoud past.
+   */
+  html {
+    @apply font-sans;
+    min-height: 100dvh;
+    background: radial-gradient(120% 90% at 50% 0%, var(--coal-800) 0%, var(--coal-900) 55%, var(--coal-950) 100%);
+  }
+  /*
+   * Fijne ruitjes als eigen laag; de radiale mask laat ze naar het midden toe
+   * wegvallen zodat het spel niet tegen textuur aan hoeft te vechten.
+   * position: fixed is een eigen composited laag (anders dan
+   * background-attachment: fixed, dat mobiel bij elke scroll alles hertekent).
+   */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url('/textures/diamonds.svg');
+    background-size: 56px 56px;
+    opacity: 0.1;
+    -webkit-mask-image: radial-gradient(85% 62% at 50% 45%, transparent 0%, transparent 24%, #000 100%);
+    mask-image: radial-gradient(85% 62% at 50% 45%, transparent 0%, transparent 24%, #000 100%);
+  }
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', sans-serif;
+
+  /* Zwarte-zaak-palet: antraciet, ivoor (bone) en kaartrood (ember). */
+  --color-coal-950: var(--coal-950);
+  --color-coal-900: var(--coal-900);
+  --color-coal-800: var(--coal-800);
+  --color-coal-700: var(--coal-700);
+  --color-bone: var(--bone);
+  --color-bone-soft: var(--bone-soft);
+  /* Semantisch brand-token voor gedeelde @sipster/core-componenten. */
+  --color-brand-soft: var(--bone-soft);
+  --color-ember: var(--ember);
+  --color-ivory: var(--ivory);
+  --color-ink: var(--ink);
+  --color-card-face: var(--card-face);
+
+  /* shadcn token bridge */
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  /* Zwarte zaak: antraciet met ivoor en kaartrood. */
+  --coal-950: #0b0d0f;
+  --coal-900: #161a1d;
+  --coal-800: #262c31;
+  --coal-700: #3b444c;
+  --bone: #f3ead8;
+  --bone-soft: #fff6e4;
+  --ember: #ef4444;
+  --ivory: #f4f4f2;
+  --ink: #0b0d0f;
+  --card-face: #fffdf8;
+
+  /* shadcn tokens, afgestemd op het zwarte-zaak-thema */
+  --background: var(--coal-900);
+  --foreground: var(--ivory);
+  --card: var(--coal-800);
+  --card-foreground: var(--ivory);
+  --popover: var(--coal-800);
+  --popover-foreground: var(--ivory);
+  --primary: var(--bone);
+  --primary-foreground: var(--coal-950);
+  --secondary: var(--coal-700);
+  --secondary-foreground: var(--ivory);
+  --muted: var(--coal-800);
+  --muted-foreground: #a9b2ba;
+  --accent: var(--ember);
+  --accent-foreground: #ffffff;
+  --destructive: #ff4d6d;
+  --border: #5a666f66;
+  --input: #3b444c99;
+  --ring: var(--bone);
+  --radius: 0.625rem;
+}
+
+/* 2.5D speelkaarten: CSS-3D-flip, geen WebGL. */
+.card-stage {
+  perspective: 900px;
+  perspective-origin: 50% 40%;
+  display: inline-block;
+}
+.card-3d {
+  position: relative;
+  transform-style: preserve-3d;
+}
+.card-side {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.card-side-back {
+  transform: rotateY(180deg);
+}
+.card-static {
+  display: inline-block;
+}
+.card-dim {
+  opacity: 0.45;
+  filter: saturate(0.7);
+}
+
+/* De ivoren voorkant met grote, contrastrijke rank + suit. */
+.card-face-front {
+  position: relative;
+  /* Horizontaal/verticaal apart, anders worden de hoeken ovaal op een staande kaart. */
+  border-radius: 8% / 6%;
+  background: linear-gradient(155deg, #ffffff 0%, var(--card-face) 60%, #e6e2d8 100%);
+  box-shadow:
+    inset 0 0 0 1px #0b0d0f22,
+    0 6px 16px #00000055;
+  overflow: hidden;
+}
+/*
+ * De illustratie is een alfamasker uit @sipster/core, geen gekleurd plaatje: de
+ * vulling komt uit currentColor, zodat dit spel z'n eigen kaartkleuren houdt.
+ */
+.card-art {
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  -webkit-mask-image: var(--card-art);
+  mask-image: var(--card-art);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.card-red {
+  color: #e5306f;
+}
+.card-black {
+  color: var(--ink);
+}
+/*
+ * De achterkant deelt het lichaam met de voorkant; het donkere veld ligt er als
+ * gemaskerde laag overheen. De decoratie zijn de gaten in dat masker, dus die toont
+ * het lichaam eronder en kleurt vanzelf mee.
+ */
+.card-back {
+  position: relative;
+  /* Horizontaal/verticaal apart, anders worden de hoeken ovaal op een staande kaart. */
+  border-radius: 8% / 6%;
+  background: linear-gradient(155deg, #ffffff 0%, var(--card-face) 60%, #e6e2d8 100%);
+  box-shadow:
+    inset 0 0 0 1px #0b0d0f22,
+    0 6px 16px #00000055;
+  overflow: hidden;
+}
+.card-back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, var(--coal-700) 0%, var(--coal-800) 60%, var(--coal-950) 100%);
+  -webkit-mask-image: var(--card-back-art);
+  mask-image: var(--card-back-art);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
