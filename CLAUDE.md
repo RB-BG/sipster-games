@@ -16,6 +16,7 @@ ook** als je aan één app werkt. Dit bestand beschrijft wat voor de hele repo g
 - `apps/vijveren` — Vijveren (dobbelspel met waterstelsels), appId `games.sipster.vijveren`, domein `vijver.sipster.games`. Geforkt van kaputt; eigen engine.
 - `apps/paardenrace` — Paardenrace (kaartspel, wedden op de azen), appId `games.sipster.paardenrace`, domein `race.sipster.games`. Schil geforkt van kingsen; eigen engine.
 - `apps/dealer` — Fuck the Dealer (kaartspel, raad de bovenste kaart), appId `games.sipster.dealer`, domein `dealer.sipster.games`. Schil geforkt van paardenrace; eigen engine. Stuurt de state per speler in plaats van als broadcast (`viewFor`).
+- `apps/kroegentocht` — Kroegentocht (mash-up van de andere spellen, in aanbouw), appId `games.sipster.kroegentocht`, domein `kroeg.sipster.games`. Importeert de engines van mexxen, kaputt, vijveren en dealer: draai ook zijn tests als je daar een engine wijzigt.
 - `packages/core` — `@sipster/core`, de echt gedeelde laag (zie hieronder).
 
 ## Commando's
