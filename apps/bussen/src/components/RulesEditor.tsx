@@ -5,7 +5,7 @@ import RulesExplainer from '@/components/RulesExplainer'
 import type { RuleConfig } from '@/engine/types'
 import { useStrings } from '@/store/localeStore'
 
-const TOGGLE_KEYS = ['bluffen'] as const
+const TOGGLE_KEYS = ['bluffen', 'metBus'] as const
 
 interface RulesEditorProps {
   rules: RuleConfig
@@ -75,14 +75,6 @@ export default function RulesEditor({ rules, disabled, onChange, hideKeys, note 
         disabled={disabled}
         onChange={(v) => onChange({ standaardSlokken: v })}
       />
-      <Stepper
-        label={strings.ruleLabels.busLengte}
-        value={rules.busLengte}
-        min={2}
-        max={8}
-        disabled={disabled}
-        onChange={(v) => onChange({ busLengte: v })}
-      />
 
       {TOGGLE_KEYS.filter((key) => !hideKeys?.includes(key)).map((key) => (
         <label key={key} className="flex items-center justify-between text-ivory">
@@ -96,6 +88,17 @@ export default function RulesEditor({ rules, disabled, onChange, hideKeys, note 
           />
         </label>
       ))}
+
+      {rules.metBus && (
+        <Stepper
+          label={strings.ruleLabels.busLengte}
+          value={rules.busLengte}
+          min={2}
+          max={8}
+          disabled={disabled}
+          onChange={(v) => onChange({ busLengte: v })}
+        />
+      )}
 
       {note && <p className="text-xs text-muted-foreground">{note}</p>}
 

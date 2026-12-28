@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useStrings } from '@/store/localeStore'
 
-export type PopKind = 'correct' | 'fout' | 'bluf-betrapt' | 'bluf-mis' | 'bus-af' | 'bus-uit'
+export type PopKind = 'correct' | 'fout' | 'bluf-betrapt' | 'bluf-mis' | 'bus-af' | 'bus-uit' | 'klaar'
 
 export interface Pop {
   id: number
@@ -19,6 +19,7 @@ const VIGNET: Record<PopKind, string> = {
   'bluf-mis': 'radial-gradient(60% 45% at 50% 45%, #ff5ea866 0%, transparent 70%)',
   'bus-af': 'radial-gradient(60% 45% at 50% 45%, #ff4d6d55 0%, transparent 70%)',
   'bus-uit': 'radial-gradient(60% 45% at 50% 45%, #34e0e866 0%, transparent 70%)',
+  klaar: 'radial-gradient(60% 45% at 50% 45%, #34e0e866 0%, transparent 70%)',
 }
 
 /** Grote glyph per knal-soort. */
@@ -29,6 +30,7 @@ const GLYPH: Record<PopKind, string> = {
   'bluf-mis': '🃏',
   'bus-af': '🚌',
   'bus-uit': '🎉',
+  klaar: '🎉',
 }
 
 const TONE: Record<PopKind, string> = {
@@ -38,6 +40,7 @@ const TONE: Record<PopKind, string> = {
   'bluf-mis': 'text-magenta',
   'bus-af': 'text-destructive',
   'bus-uit': 'text-cyan-soft',
+  klaar: 'text-cyan-soft',
 }
 
 /** Fullscreen knal voor de spelmomenten: goed/fout, call bluff en de bus. */

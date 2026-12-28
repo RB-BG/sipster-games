@@ -100,7 +100,12 @@ export function reduce(state: GameState, cmd: Command, rng: DeckSource): ReduceR
       break
 
     case 'NEXT_PHASE':
-      startBus(draft, events, rng)
+      if (draft.rules.metBus) {
+        startBus(draft, events, rng)
+      } else {
+        draft.pyramid = null
+        endGame(draft, events)
+      }
       break
 
     case 'SET_CONNECTED':

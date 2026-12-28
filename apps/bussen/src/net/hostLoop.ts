@@ -32,6 +32,7 @@ function wellFormed(intent: Intent): boolean {
         intent.rules !== null &&
         Number.isInteger(intent.rules.standaardSlokken) &&
         typeof intent.rules.bluffen === 'boolean' &&
+        typeof intent.rules.metBus === 'boolean' &&
         Number.isInteger(intent.rules.busLengte)
       )
     case 'ANSWER':

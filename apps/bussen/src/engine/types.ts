@@ -27,6 +27,8 @@ export interface RuleConfig {
   standaardSlokken: number
   /** Liegen in de piramide: claimen zonder de kaart, met call bluff. */
   bluffen: boolean
+  /** Uit = alleen het voorspel: het potje stopt na de piramide. */
+  metBus: boolean
   /** Aantal kaarten in de bus-rij. */
   busLengte: number
 }
@@ -34,6 +36,7 @@ export interface RuleConfig {
 export const DEFAULT_RULES: RuleConfig = {
   standaardSlokken: 1,
   bluffen: true,
+  metBus: true,
   busLengte: 5,
 }
 

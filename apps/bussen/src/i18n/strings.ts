@@ -63,6 +63,7 @@ export const nl = {
   claim: 'Claim',
   callBluff: 'Call bluff!',
   startBus: 'Start de bus',
+  finishGame: 'Naar de eindstand',
   driverIs: (names: string) => `${names} rijdt de bus`,
   waitingForFlip: 'De host draait de kaarten om…',
 
@@ -94,6 +95,8 @@ export const nl = {
         return 'Bus af! Opnieuw beginnen'
       case 'bus-uit':
         return 'De bus is uit!'
+      case 'klaar':
+        return 'Potje klaar!'
       default:
         return ''
     }
@@ -163,13 +166,14 @@ export const nl = {
     ],
     [
       'De bus',
-      'Wie na de piramide de meeste kaarten overhoudt, rijdt de bus: gok hoger of lager voor elke volgende kaart. Fout betekent drinken en opnieuw beginnen; alles goed en de bus is uitgereden.',
+      'Wie na de piramide de meeste kaarten overhoudt, rijdt de bus: gok hoger of lager voor elke volgende kaart. Fout betekent drinken en opnieuw beginnen; alles goed en de bus is uitgereden. Zet je de bus uit bij de regels, dan stopt het potje na de piramide.',
     ],
   ] as [string, string][],
   ruleLabels: {
     standaardSlokken: 'Slokken-eenheid',
     busLengte: 'Lengte van de bus',
     bluffen: 'Liegen (bluffen) toestaan',
+    metBus: 'Met bus (uit = alleen het voorspel)',
   },
   net: {
     hostFailed: 'Tafel maken lukt niet; check je internet en probeer opnieuw',
@@ -257,6 +261,7 @@ const en: Strings = {
   claim: 'Claim',
   callBluff: 'Call bluff!',
   startBus: 'Start the bus',
+  finishGame: 'Show the final score',
   driverIs: (names) => `${names} rides the bus`,
   waitingForFlip: 'The host is flipping the cards…',
 
@@ -286,6 +291,8 @@ const en: Strings = {
         return 'Bus crashed! Start over'
       case 'bus-uit':
         return 'The bus is home!'
+      case 'klaar':
+        return 'Game over!'
       default:
         return ''
     }
@@ -351,13 +358,14 @@ const en: Strings = {
     ],
     [
       'The bus',
-      'Whoever holds the most cards after the pyramid rides the bus: guess higher or lower for each next card. Wrong means drink and start over; all right and the bus is home.',
+      'Whoever holds the most cards after the pyramid rides the bus: guess higher or lower for each next card. Wrong means drink and start over; all right and the bus is home. Turn the bus off in the rules and the game ends after the pyramid.',
     ],
   ],
   ruleLabels: {
     standaardSlokken: 'Sip unit',
     busLengte: 'Bus length',
     bluffen: 'Allow bluffing',
+    metBus: 'With bus (off = stop after the pyramid)',
   },
   net: {
     hostFailed: 'Could not create the table; check your internet and try again',

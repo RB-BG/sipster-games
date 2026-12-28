@@ -20,6 +20,6 @@ export {
  * Boven die grens zou drawCard herschudden en komen kaarten dubbel in het spel.
  */
 export function maxPlayers(rules: RuleConfig): number {
-  const reserved = PYRAMID_ROW_SIZES.reduce((sum, n) => sum + n, 0) + rules.busLengte
+  const reserved = PYRAMID_ROW_SIZES.reduce((sum, n) => sum + n, 0) + (rules.metBus ? rules.busLengte : 0)
   return Math.floor((SUITS.length * RANKS.length - reserved) / 4)
 }

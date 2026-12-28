@@ -46,7 +46,8 @@ Zodra de hele rij zonder fout is doorlopen, is de bus uitgereden en is het potje
 ## Instelbare regels (`RuleConfig`)
 
 - **`bluffen`** (standaard aan): liegen + call bluff in de piramide.
-- **`busLengte`** (standaard 5): het aantal kaarten in de bus-rij.
+- **`metBus`** (standaard aan): uit betekent alleen het voorspel, dus vragenrondje en piramide. Na de laatste piramidekaart is het potje meteen afgelopen (`ended`) en is er geen buschauffeur. Omdat er geen buskaarten gereserveerd hoeven te worden, past er een speler meer aan tafel (9 in plaats van 8 bij `busLengte` 5).
+- **`busLengte`** (standaard 5): het aantal kaarten in de bus-rij; alleen van toepassing met `metBus`.
 - **`standaardSlokken`**: basiseenheid voor de slok-administratie.
 
 Alle contested realtime-acties (call bluff) lopen host-authoritative: de host beslist op volgorde van binnenkomst wie er eerst was, net als bij het afslaan in Mexxen.

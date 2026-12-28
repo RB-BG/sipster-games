@@ -109,7 +109,7 @@ export default function GameScreen() {
   const ended = state?.phase === 'ended'
   useEffect(() => {
     if (!ended) return
-    firePop('bus-uit', undefined, 1800)
+    firePop(stateRef.current?.rules.metBus ? 'bus-uit' : 'klaar', undefined, 1800)
     playFanfare()
     hapticFanfare()
   }, [ended])
@@ -643,7 +643,7 @@ function PyramidActions({
             onClick={() => dispatch({ t: 'NEXT_PHASE' })}
             className="rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground active:scale-95"
           >
-            {strings.startBus}
+            {state.rules.metBus ? strings.startBus : strings.finishGame}
           </button>
         ))}
       {!isHost && myPlayerId !== null && !canFlip && (
