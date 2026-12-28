@@ -115,15 +115,16 @@ export function playHorn(): void {
   })
 }
 
-/** Kort blupje als een drink-shot inslaat op een speler. */
-export function playDrink(): void {
+/** Kort blupje als een drink-shot inslaat op een speler; `step` = halve tonen hoger. */
+export function playDrink(step = 0): void {
   const ac = audio()
   if (!ac) return
   const now = ac.currentTime
   const osc = ac.createOscillator()
   osc.type = 'square'
-  osc.frequency.setValueAtTime(340, now)
-  osc.frequency.exponentialRampToValueAtTime(170, now + 0.12)
+  const pitch = 2 ** (step / 12)
+  osc.frequency.setValueAtTime(340 * pitch, now)
+  osc.frequency.exponentialRampToValueAtTime(170 * pitch, now + 0.12)
   const gain = ac.createGain()
   gain.gain.setValueAtTime(0.22, now)
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14)
@@ -147,4 +148,38 @@ export function playSlap(): void {
   osc.connect(gain).connect(ac.destination)
   osc.start(now)
   osc.stop(now + 0.22)
+}
+
+/** Eén toon die snel uitsterft; bouwsteen voor de korte geluidjes hieronder. */
+function pip(type: OscillatorType, from: number, to: number, volume: number, length: number, delay = 0): void {
+  const ac = audio()
+  if (!ac) return
+  const t = ac.currentTime + delay
+  const osc = ac.createOscillator()
+  osc.type = type
+  osc.frequency.setValueAtTime(from, t)
+  osc.frequency.exponentialRampToValueAtTime(to, t + length)
+  const gain = ac.createGain()
+  gain.gain.setValueAtTime(volume, t)
+  gain.gain.exponentialRampToValueAtTime(0.001, t + length)
+  osc.connect(gain).connect(ac.destination)
+  osc.start(t)
+  osc.stop(t + length + 0.02)
+}
+
+/** Muntje; `step` = halve tonen hoger, voor een oplopend rijtje. */
+export function playCoin(step = 0): void {
+  const pitch = 2 ** (step / 12)
+  pip('triangle', 988 * pitch, 988 * pitch, 0.16, 0.08)
+  pip('triangle', 1319 * pitch, 1319 * pitch, 0.18, 0.22, 0.07)
+}
+
+/** Droge tik op tafel (steen landt). */
+export function playKnock(): void {
+  pip('triangle', 260, 90, 0.4, 0.09)
+}
+
+/** Klokje dat aftelt; `step` maakt de laatste tikken hoger. */
+export function playTick(step = 0): void {
+  pip('square', 880 * 2 ** (step / 6), 880 * 2 ** (step / 6), 0.07, 0.05)
 }
