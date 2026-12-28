@@ -12,6 +12,7 @@ ook** als je aan één app werkt. Dit bestand beschrijft wat voor de hele repo g
 - `apps/bussen` — Bussen (kaartspel, ride the bus), appId `games.sipster.bussen`, domein `bus.sipster.games`.
 - `apps/kingsen` — Kingsen (kaartspel, kings cup), appId `games.sipster.kingsen`, domein `king.sipster.games`.
 - `apps/yaniv` — Yaniv (kaartspel uit de Yaniv/Yousef-familie), appId `games.sipster.yaniv`, domein `yaniv.sipster.games`. Geforkt van kingsen; eigen engine (zie `apps/yaniv/docs/plan.md`).
+- `apps/kaputt` — Kaputt Machen (dobbelspel met zes glazen), appId `games.sipster.kaputt`, domein `kaputt.sipster.games`. Schil geforkt van kingsen, dobbelsteen van mexxen; eigen engine.
 - `packages/core` — `@sipster/core`, de echt gedeelde laag (zie hieronder).
 
 ## Commando's
