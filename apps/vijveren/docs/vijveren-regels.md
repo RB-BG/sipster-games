@@ -40,9 +40,11 @@ Er is geen vast einde. De host rondt het potje af; de app toont de slokken per s
 - `zelfMeedrinken` (standaard aan): wie gooit en zelf in het water zit, drinkt ook bij de eigen
   punten.
 
-## Aannames, nog te bevestigen
+## Verduidelijkingen (bevestigd op 28 december 2026)
 
 - Wie uit een stelsel wordt geduwd, gaat terug naar **de kant** (niet één stelsel terug).
 - De gooier drinkt mee bij eigen punten (zie de huisregel).
 - Punten boven de 3 tellen door binnen de beurt.
-- Een speler zonder verbinding houdt zijn plek, maar krijgt geen slokken bijgeteld.
+
+Keuze van de app zelf: een speler zonder verbinding houdt zijn plek, maar krijgt geen slokken
+bijgeteld.
