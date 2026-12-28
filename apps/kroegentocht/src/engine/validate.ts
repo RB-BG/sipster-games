@@ -1,5 +1,6 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
+import { pubsUntilShop } from './shop'
 import { currentActor, isRunning } from './reducer'
 import type { Command, ErrorCode, RuleConfig, RunState } from './types'
 
@@ -55,7 +56,7 @@ export function validateCommand(state: RunState, cmd: Command): ErrorCode | null
       return state.players.some((p) => p.id === cmd.playerId) ? null : 'UNKNOWN_PLAYER'
 
     case 'SHOP':
-      if (state.phase !== 'settle' || state.paused) return 'WRONG_PHASE'
+      if (state.phase !== 'settle' || state.paused || pubsUntilShop(state.round) > 0) return 'WRONG_PHASE'
       if (cmd.step !== state.step) return 'STALE_STEP'
       return state.players.some((p) => p.id === cmd.playerId) ? null : 'UNKNOWN_PLAYER'
 

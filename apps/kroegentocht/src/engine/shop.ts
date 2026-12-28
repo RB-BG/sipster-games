@@ -3,6 +3,7 @@
 import { CHARMS, CHARM_IDS, earn, has } from './charms'
 import { roundSips } from './effects'
 import type { RunSource } from './rng'
+import { ROUNDS_PER_STAGE } from './types'
 import type { CharmId, ErrorCode, PlayerState, RunState, ShopAction } from './types'
 
 export const START_COINS = 3
@@ -11,25 +12,34 @@ const OFFER_SIZE = 3
 /** Sparen loont, maar niet eindeloos. */
 const INTEREST = { per: 5, max: 2 }
 const MAX_LEVEL = 5
+/** De winkel is open na deze kroegen van elke straat: halverwege en aan het eind. */
+const OPEN_AFTER = [3, ROUNDS_PER_STAGE]
+
+/** Hoeveel kroegen nog tot de winkel; 0 = hij is na deze kroeg open. */
+export function pubsUntilShop(round: number): number {
+  const pub = ((Math.max(1, round) - 1) % ROUNDS_PER_STAGE) + 1
+  return OPEN_AFTER.find((n) => n >= pub)! - pub
+}
 
 export const sellPrice = (charm: CharmId): number => Math.floor(CHARMS[charm].price / 2)
 /** Elke keer verversen kost 1 munt meer; na elke kroeg begint het weer bij 1. */
 export const rerollPrice = (player: PlayerState): number => player.rerolls + 1
 
-/** Het bezoek is klaar: rente, fooien en een vers aanbod. Streken van de vorige keer zijn uitgewerkt. */
+/** Het bezoek is klaar: fooien, en als de winkel open is rente en een vers aanbod. Streken van de vorige keer zijn uitgewerkt. */
 export function closePub(draft: RunState, rng: RunSource): void {
   draft.phase = 'settle'
+  const open = pubsUntilShop(draft.round) === 0
   draft.hexes = []
   draft.news = []
   for (const player of draft.players) {
     player.ready = false
     player.rerolls = 0
     if (player.connected) {
-      earn(player, Math.min(INTEREST.max, Math.floor(player.coins / INTEREST.per)))
+      if (open) earn(player, Math.min(INTEREST.max, Math.floor(player.coins / INTEREST.per)))
       if (has(player, 'fooi')) earn(player, 1)
       if (has(player, 'bob') && roundSips(draft.sips, player.id) === 0) earn(player, 2)
     }
-    player.offer = drawOffer(draft, player, rng)
+    player.offer = open ? drawOffer(draft, player, rng) : []
   }
 }
 

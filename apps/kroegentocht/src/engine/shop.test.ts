@@ -5,7 +5,7 @@ import { CHARMS, CHARM_IDS } from './charms'
 import { bookFollowers, bookSips, effectsFor } from './effects'
 import { createRun, currentActor, reduce, viewFor } from './reducer'
 import type { RunSource } from './rng'
-import { rerollPrice, targetsFor } from './shop'
+import { pubsUntilShop, rerollPrice, targetsFor } from './shop'
 import { testSource } from './testRng'
 import type { CharmId, Command, Die, GameId, Move, RunState, ShopAction } from './types'
 
@@ -33,8 +33,10 @@ function withCharms(charms: Record<string, CharmId[]>, rng = testSource(1)): Run
 }
 
 const player = (state: RunState, id: string) => state.players.find((p) => p.id === id)!
-const enter = (state: RunState, game: GameId, rng: RunSource) =>
-  ok({ ...state, phase: 'intro', current: game, round: 1 }, { t: 'TIMEOUT', step: state.step }, rng)
+/** Na kroeg 3 is de winkel open. */
+const SHOP_ROUND = 3
+const enter = (state: RunState, game: GameId, rng: RunSource, round = 1) =>
+  ok({ ...state, phase: 'intro', current: game, round }, { t: 'TIMEOUT', step: state.step }, rng)
 const act = (state: RunState, move: Move, rng: RunSource) =>
   ok(state, { t: 'PLAY', playerId: currentActor(state)!, step: state.step, move }, rng)
 function finish(state: RunState, rng: RunSource) {
@@ -44,7 +46,7 @@ function finish(state: RunState, rng: RunSource) {
 /** Afrekening met een gevulde knip. */
 function settled(charms: Record<string, CharmId[]> = {}, coins = 20): { state: RunState; rng: RunSource } {
   const rng = testSource(7)
-  const state = finish(enter(withCharms(charms, rng), 'kaputt', rng), rng)
+  const state = finish(enter(withCharms(charms, rng), 'kaputt', rng, SHOP_ROUND), rng)
   for (const p of state.players) p.coins = coins
   return { state, rng }
 }
@@ -60,7 +62,7 @@ describe('munten', () => {
 
   it('rente: 1 per 5 munten, hooguit 2, en niet voor wie weg is', () => {
     const rng = testSource(3)
-    let state = enter(withCharms({}, rng), 'dealer', rng)
+    let state = enter(withCharms({}, rng), 'dealer', rng, SHOP_ROUND)
     state.players.forEach((p, i) => (p.coins = [4, 7, 100][i]))
     state.players[2].connected = false
     state = finish(state, rng)
@@ -83,6 +85,19 @@ describe('munten', () => {
 })
 
 describe('nachtwinkel', () => {
+  it('is open na kroeg 3 en 5 van elke straat; anders geen aanbod, rente of verkoop', () => {
+    expect([1, 2, 3, 4, 5, 6, 8, 10].map(pubsUntilShop)).toEqual([2, 1, 0, 1, 0, 2, 0, 0])
+    const rng = testSource(7)
+    let state = withCharms({ a: ['paraplu'] }, rng)
+    for (const p of state.players) p.coins = 20
+    state = finish(enter(state, 'kaputt', rng, 4), rng)
+    for (const p of state.players) {
+      expect(p.offer).toEqual([])
+      expect(p.coins).toBe(20 + p.sipsTotal)
+    }
+    expect(reduce(state, shopCmd(state, 'a', { t: 'SELL', charm: 'paraplu' }), rng).error).toBe('WRONG_PHASE')
+  })
+
   it('kopen kost munten en een plek; verkopen levert de helft op', () => {
     const { state, rng } = settled()
     const charm = player(state, 'a').offer[0]

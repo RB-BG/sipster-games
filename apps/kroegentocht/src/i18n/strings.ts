@@ -245,6 +245,7 @@ export const nl = {
   shop: {
     title: 'Nachtwinkel',
     enter: 'Naar de nachtwinkel',
+    opensIn: (n: number) => (n === 1 ? 'Nachtwinkel na de volgende kroeg' : `Nachtwinkel over ${n} kroegen`),
     back: 'Terug naar de afrekening',
     coins: (n: number) => (n === 1 ? '1 munt' : `${n} munten`),
     purse: (n: number) => `${n} in de knip`,
@@ -341,7 +342,7 @@ export const nl = {
     ],
     [
       'Nachtwinkel',
-      'Elke slok levert 1 munt op. Bij de afrekening koop je charms: voor betere kansen, minder slokken, meer munten, of om een ander een streek te leveren. Je kunt er 4 dragen.',
+      'Elke slok levert 1 munt op. Twee keer per straat, na kroeg 3 en kroeg 5, koop je charms: voor betere kansen, minder slokken, meer munten, of om een ander een streek te leveren. Je kunt er 4 dragen.',
     ],
     [
       'De klok',
@@ -608,6 +609,7 @@ const en: Strings = {
   shop: {
     title: 'Night shop',
     enter: 'To the night shop',
+    opensIn: (n) => (n === 1 ? 'Night shop after the next pub' : `Night shop in ${n} pubs`),
     back: 'Back to the bill',
     coins: (n) => (n === 1 ? '1 coin' : `${n} coins`),
     purse: (n) => `${n} in the purse`,
@@ -701,7 +703,7 @@ const en: Strings = {
     ],
     [
       'Night shop',
-      'Every sip earns 1 coin. When settling up you can buy charms: for better odds, fewer sips, more coins, or to prank someone. You can carry 4.',
+      'Every sip earns 1 coin. Twice per street, after pub 3 and pub 5, you can buy charms: for better odds, fewer sips, more coins, or to prank someone. You can carry 4.',
     ],
     [
       'The clock',

@@ -12,6 +12,7 @@ import TableRules from '@/components/TableRules'
 import { CHARMS } from '@/engine/charms'
 import { roundSips, sipsByCause, statusesOf } from '@/engine/effects'
 import { currentActor, stageOf } from '@/engine/reducer'
+import { pubsUntilShop } from '@/engine/shop'
 import { ROUNDS_PER_STAGE, type Card, type Move, type PlayerState, type RunState, type ShopAction } from '@/engine/types'
 import { useGameAdapter } from '@/hooks/useGameAdapter'
 import { useWakeLock } from '@/hooks/useWakeLock'
@@ -343,6 +344,7 @@ function Settle({
   const kingsen = state.games!.kingsen.game
   const hasRules = kingsen.activeRules.length > 0
   const [shopping, setShopping] = useState(false)
+  const untilShop = pubsUntilShop(state.round)
   const me = state.players.find((p) => p.id === myPlayerId)
   const present = state.players.filter((p) => p.connected)
   const finish = () => {
@@ -420,10 +422,23 @@ function Settle({
         ))}
       </ul>
       <NewsList news={state.news} players={state.players} />
-      <button type="button" onClick={() => setShopping(true)} className={me?.ready ? SECONDARY : PRIMARY}>
-        🏪 {strings.shop.enter}
-      </button>
-      {me?.ready && !onNext && <p className="text-center text-sm text-muted-foreground">{strings.waitForHost}</p>}
+      {untilShop > 0 && (
+        <p className="text-center text-sm text-glow-soft">🏪 {strings.shop.opensIn(untilShop)}</p>
+      )}
+      {untilShop === 0 ? (
+        <button type="button" onClick={() => setShopping(true)} className={me?.ready ? SECONDARY : PRIMARY}>
+          🏪 {strings.shop.enter}
+        </button>
+      ) : (
+        onNext && (
+          <button type="button" onClick={onNext} className={PRIMARY}>
+            {strings.nextPub}
+          </button>
+        )
+      )}
+      {!onNext && (untilShop > 0 || me?.ready) && (
+        <p className="text-center text-sm text-muted-foreground">{strings.waitForHost}</p>
+      )}
     </section>
   )
 }

@@ -30,8 +30,10 @@ Vervolgstappen: `docs/plan.md`.
 - Balans is gemeten met 160 gesimuleerde tochten van 32 kroegen (2, 4, 6 en 8 spelers): 2,1 tot 2,4
   slokken per speler per ronde, waarvan 27 tot 29% doorgesijpeld. Paardenrace is de droogste (1,1)
   en zit twee keer in de zak, omdat een race gemiddeld vier bezoeken duurt. De test bewaakt ruime grenzen.
-- Met winkel (4 spelers, 40 gesimuleerde tochten, iedereen koopt wat kan) wordt het 2,5 tot 2,7 slokken;
-  20% vervalt door het plafond (zonder winkel 10%). Sterkste charm: bitterbal (-0,6 slok per kroeg).
-  Spiekbriefje en harnas doen gemiddeld weinig, vandaar de lage prijs. Wie niet ververst, houdt munten over.
+- De winkel is open na kroeg 3 en 5 van elke straat (`pubsUntilShop`); alleen dan is er rente en aanbod.
+- Met winkel (4 spelers, 40 gesimuleerde tochten, iedereen koopt wat kan) wordt het 2,3 slokken; 14%
+  vervalt door het plafond (zonder winkel 10%). Sterkste charm: bitterbal (-0,6 slok per kroeg).
+  Spiekbriefje en harnas doen gemiddeld weinig, vandaar de lage prijs. Wie niet ververst, houdt na 32
+  kroegen zo'n 80 munten over.
 - `luck` in een adapter bepaalt welke worp de geladen steen kiest. Hoog is niet altijd goed: bij
   Vijveren zijn punten juist slecht voor de gooier.

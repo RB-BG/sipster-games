@@ -80,9 +80,9 @@ Slokken die een charm tegenhoudt, tellen niet mee voor het plafond.
 ## Munten en nachtwinkel
 
 - Elke geboekte slok levert 1 munt op. Iedereen begint met 3. Vervallen slokken leveren niets op.
-- Rente na elke kroeg: 1 munt per 5 bewaarde munten, hooguit 2.
-- Na elke afrekening komt de nachtwinkel, zonder klok. Kopen hoeft niet; de host gaat van daaruit door.
-- Je krijgt na elke kroeg 3 nieuwe charms aangeboden, nooit een die je al hebt. Verversen kost 1
+- Rente bij elk winkelbezoek: 1 munt per 5 bewaarde munten, hooguit 2.
+- De nachtwinkel is twee keer per straat open: na kroeg 3 en na kroeg 5, zonder klok. Kopen hoeft niet; de host gaat van daaruit door.
+- Je krijgt elke keer 3 nieuwe charms aangeboden, nooit een die je al hebt. Verversen kost 1
   munt, daarna 2, enzovoort. Verkopen levert de helft op, naar beneden afgerond.
 - Je kunt 4 charms dragen. Charms ziet iedereen; andermans aanbod niet.
 - Streken gelden voor de volgende kroeg en worden meteen aan iedereen getoond.
