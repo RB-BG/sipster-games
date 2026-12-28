@@ -11,6 +11,8 @@ Vervolgstappen: `docs/plan.md`.
 - `src/engine/adapters/`: per spel één adapter die de originele `reduce` draait en alleen tussen
   beurten de sub-state bijstelt. Nooit spelregels nabouwen in een adapter.
 - `src/engine/effects.ts`: doorsijpelen en `bookSips`, de enige plek waar slokken geboekt worden.
+- `src/engine/charms.ts` (tabel, prijzen) en `shop.ts` (kopen, streken, rente). De winkel is geen eigen
+  fase maar een scherm in `settle`; het commando `SHOP` verhoogt `step` niet. Elk aanbod is geheim (`viewFor`).
 - `src/engine/reducer.ts`: `RunState`, fases (lobby, intro, playing, settle, ended), klok en zak.
 - `step` telt op bij elke stap; zetten en time-outs dragen hem mee, zodat late tikken niet landen.
 - `src/net/clock.ts`: de enige echte timer, alleen op de host of het hotseat-toestel.
@@ -28,3 +30,8 @@ Vervolgstappen: `docs/plan.md`.
 - Balans is gemeten met 160 gesimuleerde tochten van 32 kroegen (2, 4, 6 en 8 spelers): 2,1 tot 2,4
   slokken per speler per ronde, waarvan 27 tot 29% doorgesijpeld. Paardenrace is de droogste (1,1)
   en zit twee keer in de zak, omdat een race gemiddeld vier bezoeken duurt. De test bewaakt ruime grenzen.
+- Met winkel (4 spelers, 40 gesimuleerde tochten, iedereen koopt wat kan) wordt het 2,5 tot 2,7 slokken;
+  20% vervalt door het plafond (zonder winkel 10%). Sterkste charm: bitterbal (-0,6 slok per kroeg).
+  Spiekbriefje en harnas doen gemiddeld weinig, vandaar de lage prijs. Wie niet ververst, houdt munten over.
+- `luck` in een adapter bepaalt welke worp de geladen steen kiest. Hoog is niet altijd goed: bij
+  Vijveren zijn punten juist slecht voor de gooier.

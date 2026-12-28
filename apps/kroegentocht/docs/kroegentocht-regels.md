@@ -75,6 +75,41 @@ korte bezoeken, terwijl het doorsijpelen erop draait.
 
 Niemand drinkt meer dan 8 slokken per kroeg (instelbaar, 3 tot 20). De rest vervalt.
 
+Slokken die een charm tegenhoudt, tellen niet mee voor het plafond.
+
+## Munten en nachtwinkel
+
+- Elke geboekte slok levert 1 munt op. Iedereen begint met 3. Vervallen slokken leveren niets op.
+- Rente na elke kroeg: 1 munt per 5 bewaarde munten, hooguit 2.
+- De nachtwinkel zit op het scherm van de afrekening, zonder klok. Niemand hoeft erin.
+- Je krijgt na elke kroeg 3 nieuwe charms aangeboden, nooit een die je al hebt. Verversen kost 1
+  munt, daarna 2, enzovoort. Verkopen levert de helft op, naar beneden afgerond.
+- Je kunt 4 charms dragen. Charms ziet iedereen; andermans aanbod niet.
+- Streken gelden voor de volgende kroeg en worden meteen aan iedereen getoond.
+
+| Charm | Prijs | Werking |
+| --- | --- | --- |
+| 🎲 Geladen steen | 5 | Je eerste worp per kroeg wordt twee keer gegooid, de beste telt (Mexxen: hoogste, Kaputt: leeg glas, Vijveren: minste punten) |
+| 🔍 Spiekbriefje | 3 | Je ziet of de volgende kaart laag (2 tot 8) of hoog is, bij Fuck the Dealer en bij hoger/lager en binnen/buiten in Bussen |
+| 🍀 Geluksvijf | 4 | Elke 5 van jou: 1 munt, en je drinkt er zelf niet om als je in het water zit |
+| ⏳ Extra tijd | 3 | 5 seconden extra per keuze (niet te koop met de klok uit) |
+| 🧆 Bitterbal | 7 | Je eerste slok per kroeg vervalt |
+| 🛟 Zwembandje | 5 | Water kost de helft, naar beneden afgerond |
+| 🦾 Harnas | 3 | Als ridder drink je hooguit 2 per dubbel |
+| ☂️ Paraplu | 3 | Houdt één streek tegen, daarna op |
+| 🍻 Rondje! | 5 | Eenmalig: iemand drinkt de volgende kroeg jouw slokken van het spel zelf (niet die van het doorsijpelen) |
+| 🦢 Zwaan-kleef-aan | 4 | Eenmalig: iemand drinkt de volgende kroeg elke slok met je mee |
+| 👋 Duw | 4 | Eenmalig: iemand gaat één waterstelsel dieper |
+| 🫗 Gulle barman | 3 | Eenmalig: 1 slok erbij in alle glazen van Kaputt Machen |
+| ♻️ Statiegeld | 4 | 2 munten als iemand een glas leegdrinkt bij Kaputt Machen |
+| 🫙 Fooienpot | 5 | 1 munt extra na elke kroeg |
+| 🚗 De Bob | 4 | 2 munten als je een kroeg droog blijft |
+| ⛓️ Kettingreactie | 4 | 1 munt extra elke keer dat je drinkt door doorsijpelen |
+
+Volgorde per slok: rondje, dan zwembandje of harnas, dan bitterbal, dan plafond, dan munten.
+Meedrinken (maatje, zwaan) komt daarna en veroorzaakt zelf geen meedrinken. Boetes voor een
+gebroken regel houdt geen enkele charm tegen.
+
 ## Nog niet gebouwd
 
-Munten, nachtwinkel en charms, baasrondes (waaronder de bus zelf) en de telefoon. Zie `plan.md`.
+Baasrondes (waaronder de bus zelf) en de telefoon. Zie `plan.md`.
