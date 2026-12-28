@@ -1,7 +1,7 @@
 // Copyright © 2026 Bussen. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
 import { beforeEach, describe, expect, it } from 'vitest'
-import { card, orderedDeck, scriptedDeck, type DeckSource } from './deck'
+import { card, maxPlayers, orderedDeck, scriptedDeck, type DeckSource } from './deck'
 import { PYRAMID_ROW_SIZES } from './pyramid'
 import { createGame, reduce } from './reducer'
 import type { AnswerChoice, Card, Command, GameState, PlayerProfile } from './types'
@@ -17,7 +17,7 @@ function step(state: GameState, cmd: Command, rng: DeckSource): GameState {
 
 /** Twee-speler-potje dat via de geordende deck in de questions-fase start. */
 function startedGame(rng: DeckSource): GameState {
-  let s = createGame(A, { standaardSlokken: 1, bluffen: true, busLengte: 5 })
+  let s = createGame(A, { standaardSlokken: 1, bluffen: true, metBus: true, busLengte: 5 })
   s = step(s, { t: 'ADD_PLAYER', profile: B }, rng)
   s = step(s, { t: 'START_GAME' }, rng)
   return s
@@ -116,7 +116,7 @@ function pyramidGame(
   return {
     version: 1,
     phase: 'pyramid',
-    rules: { standaardSlokken: 1, bluffen, busLengte: 5 },
+    rules: { standaardSlokken: 1, bluffen, metBus: true, busLengte: 5 },
     hostId: 'a',
     players: [
       { ...A, connected: true, sipsTotal: 0, hand: handA },
@@ -235,13 +235,39 @@ describe('piramide flippen en naar de bus', () => {
   })
 })
 
+describe('zonder bus (alleen het voorspel)', () => {
+  const rng = scriptedDeck(orderedDeck())
+
+  it('NEXT_PHASE na de laatste flip eindigt het potje zonder chauffeur', () => {
+    const s0 = pyramidGame([card(2, 'hearts'), card(3, 'hearts')], [card(4, 'hearts')], null, 0)
+    const deck = orderedDeck()
+    let i = 0
+    s0.pyramid!.rows = PYRAMID_ROW_SIZES.map((size) => deck.slice(i, (i += size)))
+    s0.rules.metBus = false
+
+    s0.pyramid!.flipIndex = 14
+    expect(reduce(s0, { t: 'NEXT_PHASE' }, rng).error).toBeDefined()
+
+    s0.pyramid!.flipIndex = 15
+    const s = step(s0, { t: 'NEXT_PHASE' }, rng)
+    expect(s).toMatchObject({ phase: 'ended', bus: null, pyramid: null })
+    expect(s.players.map((p) => p.sipsTotal)).toEqual(s0.players.map((p) => p.sipsTotal))
+  })
+
+  it('zonder bus blijven er kaarten over voor een extra speler', () => {
+    const met = { standaardSlokken: 1, bluffen: true, metBus: true, busLengte: 5 }
+    expect(maxPlayers(met)).toBe(8)
+    expect(maxPlayers({ ...met, metBus: false })).toBe(9)
+  })
+})
+
 // --- Bus -----------------------------------------------------------------
 
 function busGame(cards: Card[], busLengte: number, deckTail: Card[]): GameState {
   return {
     version: 1,
     phase: 'bus',
-    rules: { standaardSlokken: 1, bluffen: true, busLengte },
+    rules: { standaardSlokken: 1, bluffen: true, metBus: true, busLengte },
     hostId: 'a',
     players: [
       { ...A, connected: true, sipsTotal: 0, hand: [] },
@@ -393,7 +419,7 @@ describe('spelers-cap', () => {
   const rng = scriptedDeck(orderedDeck())
 
   function fullLobby(): GameState {
-    let s = createGame(A, { standaardSlokken: 1, bluffen: true, busLengte: 5 })
+    let s = createGame(A, { standaardSlokken: 1, bluffen: true, metBus: true, busLengte: 5 })
     for (let i = 2; i <= 8; i++) {
       s = step(s, { t: 'ADD_PLAYER', profile: { id: `p${i}`, name: `P${i}`, emoji: '🍺' } }, rng)
     }
@@ -411,7 +437,7 @@ describe('spelers-cap', () => {
   it('SET_RULES weigert een buslengte die de aanwezige spelers buiten het budget duwt', () => {
     const s = fullLobby()
     expect(
-      reduce(s, { t: 'SET_RULES', rules: { standaardSlokken: 1, bluffen: true, busLengte: 6 } }, rng)
+      reduce(s, { t: 'SET_RULES', rules: { standaardSlokken: 1, bluffen: true, metBus: true, busLengte: 6 } }, rng)
         .error,
     ).toBe('INVALID_RULES')
   })
