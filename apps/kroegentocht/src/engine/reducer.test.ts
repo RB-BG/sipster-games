@@ -262,16 +262,17 @@ describe('Kingsen', () => {
 })
 
 describe('Paardenrace', () => {
-  it('eerst inzetten, dan hooguit twaalf kaarten; de volgende keer gaat de race verder', () => {
+  it('eerst inzetten, dan draaien tot de baankaart; de volgende keer gaat de race verder', () => {
     const rng = testSource(2)
     let state = enter({ ...start(3, rng), round: 1 }, 'paardenrace', rng)
     for (let i = 0; i < 3; i++) state = act(state, { t: 'BET', suit: 'hearts', sips: 3 }, rng)
     expect(state.games!.paardenrace.phase).toBe('racing')
     state = finish(state, rng)
-    const { drawIndex, side, phase } = state.games!.paardenrace
-    expect(drawIndex - 7 + side.length).toBeLessThanOrEqual(12)
+    const { drawIndex, side, horses } = state.games!.paardenrace
+    expect(side).toHaveLength(1)
     state = enter(state, 'paardenrace', rng)
-    if (phase === 'racing') expect(state.games!.paardenrace.drawIndex).toBe(drawIndex)
+    expect(state.games!.paardenrace).toMatchObject({ phase: 'racing', drawIndex, horses })
+    expect(finish(state, rng).games!.paardenrace.side.length).toBeLessThanOrEqual(2)
   })
 
   it('winst gaat in twee porties weg, verlies drink je zelf', () => {

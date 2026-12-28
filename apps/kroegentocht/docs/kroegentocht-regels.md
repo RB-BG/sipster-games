@@ -34,7 +34,7 @@ Kroegentocht erbij doet of anders instelt.
 | Vijveren | Iedereen één beurt | Waterstelsels | Je begint elke beurt met 1 punt |
 | Fuck the Dealer | Iedereen behalve de deler raadt 1 kaart (met z'n tweeën 2) | Stapel, open kaarten, deler, missers op rij | Deler drinkt 6 of 3 in plaats van 10 of 5. Lege stapel wordt opnieuw geschud |
 | Kingsen | Iedereen draait 1 kaart en voert hem uit | Stapel, glas, koningen, regels, duim- en vraagmeester, maatje | Zie hieronder |
-| Paardenrace | Eerst inzetten (1 tot 3), daarna 12 kaarten, om de beurt gedraaid | Paarden, inzetten, verdubbeling | Uitdelen gaat in twee porties. Een race duurt ongeveer twee bezoeken |
+| Paardenrace | Eerst inzetten (1 tot 3), daarna om de beurt een kaart draaien tot er een baankaart omgaat of een paard wint | Paarden, inzetten, verdubbeling | Uitdelen gaat in twee porties. Een bezoek duurt gemiddeld 7 kaarten, een race gemiddeld 4 bezoeken |
 | Bussen | Bezoek 1: rood/zwart en hoger/lager. Bezoek 2: binnen/buiten en heb je de kleur. Bezoek 3: onderste twee rijen van de piramide. Bezoek 4: de rest | Handkaarten, piramide | Alleen het voorspel, zonder bluffen. Wie de omgedraaide kaart heeft, legt hem af en deelt uit |
 
 ### Kingsen in slokken

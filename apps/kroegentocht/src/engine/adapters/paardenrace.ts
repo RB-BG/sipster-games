@@ -8,8 +8,8 @@ import type { Move } from '../types'
 import { afterTurn, randomTarget, sipDiff, type Adapter } from './types'
 
 const RULES = { maxInzet: 3 }
-/** Zo duurt een race ongeveer twee bezoeken: kort genoeg om de inzet niet te vergeten. */
-export const FLIPS_PER_VISIT = 12
+/** Ruim genoeg voor elk bezoek: dat stopt bij een baankaart of de finish, niet bij een aantal. */
+const MAX_FLIPS = 48
 
 export const paardenrace: Adapter<GameState> = {
   create(players, rng) {
@@ -24,7 +24,7 @@ export const paardenrace: Adapter<GameState> = {
       // Wie er nu niet is, wedt deze race niet mee.
       next = { ...next, players: next.players.map((p) => ({ ...p, sitsOut: !p.connected })) }
     }
-    const remaining = Array.from({ length: FLIPS_PER_VISIT }, (_, i) => order[i % order.length])
+    const remaining = Array.from({ length: MAX_FLIPS }, (_, i) => order[i % order.length])
     return { state: next, remaining }
   },
 
@@ -41,10 +41,12 @@ export const paardenrace: Adapter<GameState> = {
 
     const next = result.state
     const flipped = result.events.find((e) => e.t === 'CARD_FLIPPED')
+    // De omgedraaide baankaart is het einde van dit bezoek.
+    const isSideCard = next.side.length > state.side.length
     const byId = move.t === 'GIVE' ? playerId : null
     return {
       state: next,
-      remaining: flipped ? afterTurn(remaining, playerId, state.players) : remaining,
+      remaining: isSideCard ? [] : flipped ? afterTurn(remaining, playerId, state.players) : remaining,
       anim: flipped ? { kind: 'card', card: flipped.card, seed: flipped.animSeed } : null,
       facts: flipped ? [{ t: 'card', card: flipped.card, byId: playerId }] : [],
       sips: sipDiff(state, next).map((s) => ({ ...s, byId })),
