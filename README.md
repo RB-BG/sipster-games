@@ -11,6 +11,7 @@ eigen Vercel-site en een eigen Capacitor-app; gedeelde, spel-agnostische code ko
 - `apps/yaniv` — Yaniv (kaartspel uit de Yaniv/Yousef-familie), appId `games.sipster.yaniv`, domein `yaniv.sipster.games`.
 - `apps/kaputt` — Kaputt Machen (dobbelspel met zes glazen), appId `games.sipster.kaputt`, domein `kaputt.sipster.games`.
 - `apps/vijveren` — Vijveren (dobbelspel met waterstelsels), appId `games.sipster.vijveren`, domein `vijver.sipster.games`.
+- `apps/paardenrace` — Paardenrace (kaartspel, wedden op de azen), appId `games.sipster.paardenrace`, domein `race.sipster.games`.
 
 ## Packages
 - `packages/core` — gedeelde laag (in opbouw, zie `apps/bussen/docs/monorepo-migratie.md`).

@@ -14,6 +14,7 @@ ook** als je aan één app werkt. Dit bestand beschrijft wat voor de hele repo g
 - `apps/yaniv` — Yaniv (kaartspel uit de Yaniv/Yousef-familie), appId `games.sipster.yaniv`, domein `yaniv.sipster.games`. Geforkt van kingsen; eigen engine (zie `apps/yaniv/docs/plan.md`).
 - `apps/kaputt` — Kaputt Machen (dobbelspel met zes glazen), appId `games.sipster.kaputt`, domein `kaputt.sipster.games`. Schil geforkt van kingsen, dobbelsteen van mexxen; eigen engine.
 - `apps/vijveren` — Vijveren (dobbelspel met waterstelsels), appId `games.sipster.vijveren`, domein `vijver.sipster.games`. Geforkt van kaputt; eigen engine.
+- `apps/paardenrace` — Paardenrace (kaartspel, wedden op de azen), appId `games.sipster.paardenrace`, domein `race.sipster.games`. Schil geforkt van kingsen; eigen engine.
 - `packages/core` — `@sipster/core`, de echt gedeelde laag (zie hieronder).
 
 ## Commando's
