@@ -1,0 +1,159 @@
+// Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
+
+import type { Card, Rank } from '@sipster/core/cards/types'
+import type { GameState as DealerState } from '@sipster/dealer/engine/types'
+import type { GameState as KaputtState } from '@sipster/kaputt/engine/types'
+import type { Die, GameState as MexxenState } from '@sipster/mexxen/engine/types'
+import type { GameState as VijverenState } from '@sipster/vijveren/engine/types'
+
+export type { Card, Rank, Suit } from '@sipster/core/cards/types'
+export type { Die, DieId } from '@sipster/mexxen/engine/types'
+export type { DealerState, KaputtState, MexxenState, VijverenState }
+
+/** De kroegen; elk bezoek speelt één korte ronde van het echte spel. */
+export type GameId = 'mexxen' | 'kaputt' | 'vijveren' | 'dealer'
+export const GAME_IDS: GameId[] = ['mexxen', 'kaputt', 'vijveren', 'dealer']
+
+/** De volledige stand per spel. Blijft tussen bezoeken staan. */
+export interface SubStates {
+  mexxen: MexxenState
+  kaputt: KaputtState
+  vijveren: VijverenState
+  dealer: DealerState
+}
+
+export type RunPhase = 'lobby' | 'intro' | 'playing' | 'settle' | 'ended'
+
+export interface RuleConfig {
+  /** Meer dan dit drinkt niemand in één ronde; de rest vervalt. */
+  plafond: number
+  /** Uit = geen tijdsdruk; alleen wie weg is, wordt automatisch gespeeld. */
+  klok: boolean
+}
+
+export const DEFAULT_RULES: RuleConfig = { plafond: 8, klok: true }
+
+/** Na zoveel rondes gaat de klok een tandje sneller. */
+export const ROUNDS_PER_STAGE = 5
+
+export interface PlayerProfile {
+  id: string
+  name: string
+  emoji: string
+}
+
+export interface PlayerState extends PlayerProfile {
+  connected: boolean
+  /** Geboekte slokken deze hele tocht. */
+  sipsTotal: number
+  /** Slokken die anderen door deze speler dronken. */
+  sipsDealt: number
+}
+
+/** Waarom iemand drinkt. Zonder uitleg voelt doorsijpelen als willekeur. */
+export type Cause =
+  | { kind: 'game'; game: GameId }
+  /** Uit Vijveren: iemand gooide of draaide een 5 in een andere kroeg. */
+  | { kind: 'water'; level: number }
+  /** Uit Mexxen: dubbel gegooid; value = het aantal ogen. */
+  | { kind: 'ridder'; value: number }
+  /** Uit Fuck the Dealer: een 1 of een aas in een andere kroeg. */
+  | { kind: 'deler' }
+
+export interface SipEntry {
+  playerId: string
+  /** Wat er echt gedronken wordt. */
+  amount: number
+  /** Wat boven het plafond uitkwam en dus vervalt. */
+  lost: number
+  cause: Cause
+  /** Wie het veroorzaakte, als dat een ander is. */
+  byId: string | null
+}
+
+/** Neutrale gebeurtenis uit een spel, waar de statussen uit alle andere spellen op reageren. */
+export type Fact =
+  | { t: 'die'; value: Die; byId: string }
+  | { t: 'double'; value: Die; byId: string }
+  | { t: 'card'; card: Card; byId: string }
+
+/** Wat er te zien is: stenen (met welke er rolden) of een kaart. */
+export type Anim =
+  | { kind: 'dice'; dice: { value: Die; rolled: boolean }[]; seed: number }
+  | { kind: 'card'; card: Card; seed: number }
+
+export interface Clock {
+  ms: number
+  /** Eerst de animatie af laten lopen, dan pas aftellen. */
+  delay: number
+}
+
+export interface RunState {
+  /** Monotoon oplopend, voor snapshot-ordering bij guests. */
+  version: number
+  phase: RunPhase
+  rules: RuleConfig
+  hostId: string
+  /** Eén telefoon: extra tijd om door te geven. */
+  hotseat: boolean
+  /** Volgorde in de array = speelvolgorde. */
+  players: PlayerState[]
+  /** Volgnummer van de kroeg, 1-gebaseerd. */
+  round: number
+  current: GameId | null
+  /** Geschudde zak met de volgende kroegen; alleen op de host gevuld. */
+  bag: GameId[]
+  games: SubStates | null
+  /** Wie dit bezoek nog moet (spelers kunnen vaker voorkomen). */
+  remaining: string[]
+  /**
+   * Telt op bij elke stap. Zetten en klok-aflopen dragen hem mee, zodat een late
+   * tik of een oude klok nooit op de volgende beurt landt.
+   */
+  step: number
+  clock: Clock | null
+  paused: boolean
+  /** Alle slokken van deze ronde, met oorzaak. */
+  sips: SipEntry[]
+}
+
+/** Een zet binnen een kroeg; de adapter vertaalt hem naar het echte spel. */
+export type Move =
+  | { t: 'ROLL' }
+  | { t: 'HOLD'; dieId: 0 | 1; hold: boolean }
+  | { t: 'STAND' }
+  | { t: 'GIVE'; targetId: string }
+  | { t: 'FILL'; amount: number }
+  | { t: 'DRINK' }
+  | { t: 'GUESS'; rank: Rank }
+
+export type Command =
+  | { t: 'ADD_PLAYER'; profile: PlayerProfile }
+  | { t: 'REMOVE_PLAYER'; playerId: string }
+  | { t: 'SET_RULES'; rules: RuleConfig }
+  | { t: 'START_GAME'; hotseat: boolean }
+  | { t: 'PLAY'; playerId: string; step: number; move: Move }
+  /** De klok liep af, of de host slaat het wachten over. */
+  | { t: 'TIMEOUT'; step: number }
+  | { t: 'PAUSE' }
+  | { t: 'RESUME' }
+  | { t: 'SET_CONNECTED'; playerId: string; connected: boolean }
+  | { t: 'END_GAME' }
+
+/** Transiente gebeurtenissen voor animatie en geluid; state is al bijgewerkt. */
+export type EngineEvent = { t: 'ANIM'; anim: Anim }
+
+export type ErrorCode =
+  | 'WRONG_PHASE'
+  | 'NOT_YOUR_TURN'
+  | 'NOT_ENOUGH_PLAYERS'
+  | 'ALREADY_JOINED'
+  | 'UNKNOWN_PLAYER'
+  /** Te laat: de beurt is al verder. */
+  | 'STALE_STEP'
+  | 'INVALID_MOVE'
+  | 'INVALID_RULES'
+  | 'GAME_FULL'
+  | 'HOST_ONLY'
+  /** Bericht van buiten met een onverwachte vorm; komt nooit uit de engine zelf. */
+  | 'MALFORMED'
