@@ -41,16 +41,16 @@ const act = (state: RunState, move: Move, rng: RunSource) =>
   ok(state, { t: 'PLAY', playerId: currentActor(state)!, step: state.step, move }, rng)
 
 describe('verloop', () => {
-  it('elke zak bevat alle kroegen, en nooit twee keer dezelfde achter elkaar', () => {
+  it('elke zak bevat alle kroegen en twee keer Paardenrace, en nooit twee keer dezelfde achter elkaar', () => {
     const rng = testSource(3)
     let state = start(3, rng)
     const seen: GameId[] = []
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < 80; i++) {
       seen.push(state.current!)
       state = timeout(finish(timeout(state, rng), rng), rng)
     }
-    for (let i = 0; i < 42; i += GAME_IDS.length) expect([...seen.slice(i, i + GAME_IDS.length)].sort()).toEqual([...GAME_IDS].sort())
-    for (let i = 1; i < 42; i++) expect(seen[i]).not.toBe(seen[i - 1])
+    for (let i = 0; i < 80; i += 8) expect(seen.slice(i, i + 8).sort()).toEqual([...GAME_IDS, 'paardenrace'].sort())
+    for (let i = 1; i < 80; i++) expect(seen[i]).not.toBe(seen[i - 1])
   })
 
   it('de klok gaat per etappe een seconde sneller, met een ondergrens', () => {
@@ -273,6 +273,20 @@ describe('Paardenrace', () => {
     state = enter(state, 'paardenrace', rng)
     expect(state.games!.paardenrace).toMatchObject({ phase: 'racing', drawIndex, horses })
     expect(finish(state, rng).games!.paardenrace.side.length).toBeLessThanOrEqual(2)
+  })
+
+  it('de baankaart stopt het bezoek, en wie op dat paard inzette drinkt 1 slok', () => {
+    const rng = testSource(2)
+    let state = enter({ ...start(3, rng), round: 1 }, 'paardenrace', rng)
+    for (const suit of ['hearts', 'hearts', 'clubs'] as const) state = act(state, { t: 'BET', suit, sips: 3 }, rng)
+    const race = state.games!.paardenrace
+    race.horses = { hearts: 2, diamonds: 1, clubs: 1, spades: 1 }
+    race.sideDue = true
+    race.deck[0] = { suit: 'hearts', rank: 4 }
+    state = act(state, { t: 'FLIP' }, rng)
+    expect(state.phase).toBe('settle')
+    expect(state.players.map((p) => p.sipsTotal)).toEqual([1, 1, 0])
+    expect(state.games!.paardenrace.horses.hearts).toBe(1)
   })
 
   it('winst gaat in twee porties weg, verlies drink je zelf', () => {

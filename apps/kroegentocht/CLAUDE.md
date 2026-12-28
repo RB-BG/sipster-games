@@ -25,6 +25,6 @@ Vervolgstappen: `docs/plan.md`.
   nog uitgevoerd moet worden) en `mate` toe aan het echte spel.
 - Bij Bussen volgt `remaining` wel de tafel van Bussen zelf: iedereen moet per vraag een kaart
   krijgen, ook wie weg is (`skipAway`).
-- Balans is gemeten met 160 gesimuleerde tochten van 28 kroegen (2, 4, 6 en 8 spelers): 2,3 tot 2,5
-  slokken per speler per ronde, waarvan 27 tot 31% doorgesijpeld. Bussen is de natste (4),
-  Paardenrace de droogste (1,2 tot 1,5). De test bewaakt ruime grenzen.
+- Balans is gemeten met 160 gesimuleerde tochten van 32 kroegen (2, 4, 6 en 8 spelers): 2,1 tot 2,4
+  slokken per speler per ronde, waarvan 27 tot 29% doorgesijpeld. Paardenrace is de droogste (1,1)
+  en zit twee keer in de zak, omdat een race gemiddeld vier bezoeken duurt. De test bewaakt ruime grenzen.

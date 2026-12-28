@@ -10,6 +10,8 @@ import { afterTurn, randomTarget, sipDiff, type Adapter } from './types'
 const RULES = { maxInzet: 3 }
 /** Ruim genoeg voor elk bezoek: dat stopt bij een baankaart of de finish, niet bij een aantal. */
 const MAX_FLIPS = 48
+/** Voor wie inzette op het paard dat door de baankaart achteruit gaat. */
+const SETBACK_SIPS = 1
 
 export const paardenrace: Adapter<GameState> = {
   create(players, rng) {
@@ -44,12 +46,17 @@ export const paardenrace: Adapter<GameState> = {
     // De omgedraaide baankaart is het einde van dit bezoek.
     const isSideCard = next.side.length > state.side.length
     const byId = move.t === 'GIVE' ? playerId : null
+    const setback = isSideCard
+      ? state.players
+          .filter((p) => p.bet?.suit === flipped!.card.suit)
+          .map((p) => ({ playerId: p.id, amount: SETBACK_SIPS, byId: playerId }))
+      : []
     return {
       state: next,
       remaining: isSideCard ? [] : flipped ? afterTurn(remaining, playerId, state.players) : remaining,
       anim: flipped ? { kind: 'card', card: flipped.card, seed: flipped.animSeed } : null,
       facts: flipped ? [{ t: 'card', card: flipped.card, byId: playerId }] : [],
-      sips: sipDiff(state, next).map((s) => ({ ...s, byId })),
+      sips: [...sipDiff(state, next).map((s) => ({ ...s, byId })), ...setback],
     }
   },
 

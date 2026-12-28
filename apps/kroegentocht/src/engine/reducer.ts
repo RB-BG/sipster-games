@@ -181,17 +181,28 @@ function setSub(games: SubStates, id: GameId, sub: SubStates[GameId]): void {
   ;(games as Record<GameId, SubStates[GameId]>)[id] = sub
 }
 
-/** Trekt de volgende kroeg uit de zak; een nieuwe zak begint nooit met de vorige kroeg. */
-function nextPub(draft: RunState, rng: RunSource): void {
-  if (draft.bag.length === 0) {
-    const pool = [...GAME_IDS]
-    while (pool.length > 0) {
-      const options = draft.bag.length === 0 ? pool.filter((id) => id !== draft.current) : pool
-      const id = options[rng.pick(options.length)]
-      draft.bag.push(id)
-      pool.splice(pool.indexOf(id), 1)
-    }
+/** Alle kroegen in willekeurige volgorde, nooit beginnend met de vorige. */
+function fillBag(previous: GameId | null, rng: RunSource): GameId[] {
+  const bag: GameId[] = []
+  const pool = [...GAME_IDS]
+  while (pool.length > 0) {
+    const options = bag.length === 0 ? pool.filter((id) => id !== previous) : pool
+    const id = options[rng.pick(options.length)]
+    bag.push(id)
+    pool.splice(pool.indexOf(id), 1)
   }
+  // Een race duurt gemiddeld vier bezoeken, dus die kroeg zit er twee keer in, met minstens
+  // twee andere ertussen. Anders zie je op een avond geen finish.
+  const first = bag.indexOf('paardenrace')
+  const spots = Array.from({ length: bag.length + 1 }, (_, i) => i).filter(
+    (i) => (i <= first ? first - i : i - first - 1) >= 2 && !(i === 0 && previous === 'paardenrace'),
+  )
+  bag.splice(spots[rng.pick(spots.length)], 0, 'paardenrace')
+  return bag
+}
+
+function nextPub(draft: RunState, rng: RunSource): void {
+  if (draft.bag.length === 0) draft.bag = fillBag(draft.current, rng)
   draft.current = draft.bag.shift()!
   draft.round++
   draft.sips = []

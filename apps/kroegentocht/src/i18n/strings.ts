@@ -90,7 +90,7 @@ export const nl = {
       pub: 'Paardenrace',
       icon: '🏇',
       command: 'Naar de finish!',
-      explain: 'Draai tot er een baankaart omgaat, daarna staat de race stil tot het volgende bezoek. Wint jouw paard, dan deel je het dubbele uit. Anders drink je je inzet.',
+      explain: 'Draai tot er een baankaart omgaat: is dat jouw paard, dan drink je 1. Bij de finish deelt de winnaar het dubbele uit en drinkt de rest zijn inzet.',
     },
     bussen: {
       pub: 'Bussen',
@@ -399,7 +399,7 @@ const en: Strings = {
       pub: 'Horse race',
       icon: '🏇',
       command: 'To the finish!',
-      explain: 'Flip until a track card turns, then the race pauses until your next visit. If your horse wins, you hand out double. If not, you drink your bet.',
+      explain: 'Flip until a track card turns: if it is your horse, you drink 1. At the finish the winner hands out double and the rest drink their bet.',
     },
     bussen: {
       pub: 'Ride the Bus',
