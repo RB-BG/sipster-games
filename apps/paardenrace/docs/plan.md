@@ -17,4 +17,3 @@ Schil geforkt van Kingsen (kaarten, P2P, hotseat); eigen engine, baan en panelen
 ## Open
 
 - Testen op echte telefoons (geluid, trillen, animaties).
-- Vercel-project (root directory `apps/paardenrace`) en domein `race.sipster.games`. De landingspagina linkt er al naar.

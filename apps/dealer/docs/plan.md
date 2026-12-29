@@ -17,4 +17,3 @@ Schil geforkt van Paardenrace (kaarten, P2P, hotseat); eigen engine en scherm.
 ## Open
 
 - Testen op echte telefoons (geluid, trillen, animaties).
-- Vercel-project (root directory `apps/dealer`) en domein `dealer.sipster.games`. De landingspagina linkt er al naar.

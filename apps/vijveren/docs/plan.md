@@ -12,5 +12,4 @@ Geforkt van `apps/kaputt`; `src/engine/` en het speelscherm zijn nieuw. De spelr
 
 ## Nog open
 
-- Vercel-project (root directory `apps/vijveren`) en domein `vijver.sipster.games`. De landingspagina linkt er al naar.
 - Rooktest op twee echte toestellen.
