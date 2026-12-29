@@ -43,7 +43,7 @@ Zie `docs/plan.md`. Werk per feature op een eigen branch en rond volledig af (li
 ## Code & stijl
 
 - Stack: React 19, TypeScript, Vite 8, Tailwind 4, shadcn (base-nova), zustand, framer-motion, PeerJS. De dobbelstenen zijn 2.5D CSS-3D-kubussen in `src/dice/` (geen WebGL); de uitkomst is host-authoritative, de tuimeling is puur cosmetisch.
-- Huisstijl: mosgroen met rietgroen en lelieroze (tokens `moss`/`reed`/`lily`), rimpels en lelieblad (`public/textures/pond.svg`) als achtergrond.
+- Huisstijl: mosgroen met rietgroen en lelieroze (tokens `moss`/`reed`/`lily`), rimpels en lelieblad (`public/textures/pond.svg`) als achtergrond. De waterlagen zijn één doorsnede: `WaterScene.tsx` tekent het decor, `index.css` de golven. De Kroegentocht heeft een eigen kopie; houd ze gelijk.
 - Leesbaarheid boven slimmigheid; comments alleen voor niet-voor-de-hand-liggende WHY.
 - Alle UI-teksten in `src/i18n/strings.ts`. `nl` is de bron van waarheid; `type Strings = typeof nl` dwingt af dat elke taal (nu ook `en`) dezelfde keys en functie-signaturen heeft. Een nieuwe tekst voeg je in álle talen toe (anders faalt de build). Componenten lezen via `useStrings()` uit `store/localeStore`; buiten React (bv. `netStore`) via `useLocaleStore.getState().strings`. Nooit direct uit `nl`/`en` importeren in de UI, anders wisselt de taal niet live.
 - Geen em dashes in gegenereerde teksten; gebruik komma, dubbele punt of haakjes.
