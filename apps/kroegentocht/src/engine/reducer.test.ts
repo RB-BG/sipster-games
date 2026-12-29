@@ -154,12 +154,15 @@ describe('eigen draai per spel', () => {
     expect(currentActor(state)).not.toBe(first)
   })
 
-  it('Mexxen: een steen vastzetten laat de klok doorlopen', () => {
-    const rng = testSource(1, [6, 3])
-    const state = act(enter(start(2, rng), 'mexxen', rng), { t: 'ROLL' }, rng)
-    const held = act(state, { t: 'HOLD', dieId: 0, hold: true }, rng)
-    expect(held.step).toBe(state.step)
-    expect(held.games!.mexxen.turn!.dice![0].onTable).toBe(true)
+  it('Mexxen: je maakt je worpen vol, ook als de klok afloopt', () => {
+    const rng = testSource(1, [6, 3, 5, 4])
+    let state = act(enter(start(2, rng), 'mexxen', rng), { t: 'ROLL' }, rng)
+    const first = currentActor(state)!
+    const stand = { t: 'PLAY', playerId: first, step: state.step, move: { t: 'STAND' } } as const
+    expect(reduce(state, stand, rng).error).toBe('INVALID_MOVE')
+    state = timeout(state, rng)
+    expect(state.games!.mexxen.players.find((p) => p.id === first)!.roundScore).toBe(54)
+    expect(currentActor(state)).not.toBe(first)
   })
 
   it('Vijveren: twee punten is genoeg voor een stelsel, dankzij de voorsprong', () => {

@@ -8,14 +8,13 @@ import { createHostLoop, type HostLoop } from '@/net/hostLoop'
 import { createGuestTransport, createHostTransport } from '@/net/peerTransport'
 import type { GuestStatus, GuestTransport } from '@/net/transport'
 import type { GameEvent, Intent } from '@/protocol/messages'
-import { ANIM_MS, type AnimRequest } from './gameStore'
+import { createReveal, type AnimRequest } from './gameStore'
 
 // Verbindingen zijn niet-serialiseerbaar; buiten de zustand-state houden.
 let hostLoop: HostLoop | null = null
 let guestTransport: GuestTransport | null = null
 let visibilityHandler: (() => void) | null = null
 let animCounter = 0
-let settleTimer: number | undefined
 // Rejoin na een page-reload: de host kan de oude verbinding nog open hebben.
 let joinProfile: PlayerProfile | null = null
 let joinRetries = 0
@@ -47,6 +46,11 @@ interface NetStore {
 }
 
 export const useNetStore = create<NetStore>((set, get) => {
+  const reveal = createReveal(
+    () => get().netState,
+    (viewState, animating) => set({ viewState, animating }),
+  )
+
   function handleGameEvent(event: GameEvent) {
     switch (event.t) {
       case 'STATE':
@@ -57,12 +61,7 @@ export const useNetStore = create<NetStore>((set, get) => {
         })
         break
       case 'ANIM':
-        // Een timer en geen animatie-callback: loopt ook door in een verborgen tab.
-        window.clearTimeout(settleTimer)
-        settleTimer = window.setTimeout(
-          () => set({ animating: false, viewState: get().netState }),
-          ANIM_MS,
-        )
+        reveal.start()
         set({ anim: { id: ++animCounter, anim: event.anim }, animating: true })
         break
       case 'ERROR':
@@ -188,7 +187,7 @@ export const useNetStore = create<NetStore>((set, get) => {
         document.removeEventListener('visibilitychange', visibilityHandler)
         visibilityHandler = null
       }
-      window.clearTimeout(settleTimer)
+      reveal.stop()
       guestTransport?.close()
       hostLoop?.close()
       guestTransport = null

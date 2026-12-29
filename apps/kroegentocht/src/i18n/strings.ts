@@ -62,7 +62,7 @@ export const nl = {
       icon: '🎲',
       command: 'Gooi hoog!',
       explain: ({ mexxen: h }) =>
-        `${h.worpen === 1 ? 'Eén worp' : h.tempo ? `Hooguit ${h.worpen} worpen, de eerste bepaalt het tempo` : `${h.worpen} worpen`}. 21 is het hoogst, de laagste drinkt.${h.omgekeerdeMex ? ' Een 65 mag je omdraaien naar 21.' : ''}`,
+        `${h.worpen === 1 ? 'Eén worp' : h.tempo ? `Hooguit ${h.worpen} worpen, de eerste bepaalt het tempo` : `${h.worpen} worpen`}. 21 is het hoogst, de laagste drinkt. Een 1 of 2 blijft één worp liggen.${h.omgekeerdeMex ? ' Een 65 mag je omdraaien naar 21.' : ''}`,
     },
     kaputt: {
       pub: 'Kaputt Machen',
@@ -161,6 +161,7 @@ export const nl = {
   capped: (n: number) => `${n} boven het plafond vervalt`,
 
   mexxen: {
+    previous: (name: string, score: string) => `${name}: ${score}`,
     score: (score: string, used: number, max: number) => `${score} · worp ${used} van ${max}`,
     tiebreak: (highest: boolean) => `Gelijk! Eén steen, de ${highest ? 'hoogste' : 'laagste'} drinkt`,
     turn65: 'Draai om!',
@@ -362,7 +363,7 @@ export const nl = {
     mexxen: {
       slokken: 'Slokken voor de verliezer',
       worpen: 'Worpen per beurt',
-      tempo: 'Eerste bepaalt het tempo',
+      tempo: 'Eerste bepaalt het tempo (en mag stoppen)',
       omgekeerdeMex: 'Omgekeerde mex (65 → 21)',
       ridder: 'Ridder',
       dubbeleRidder: 'Dubbele ridder',
@@ -484,7 +485,7 @@ const en: Strings = {
       icon: '🎲',
       command: 'Roll high!',
       explain: ({ mexxen: h }) =>
-        `${h.worpen === 1 ? 'One throw' : h.tempo ? `At most ${h.worpen} throws, the first player sets the pace` : `${h.worpen} throws`}. 21 is the best, the lowest drinks.${h.omgekeerdeMex ? ' You may flip a 65 into 21.' : ''}`,
+        `${h.worpen === 1 ? 'One throw' : h.tempo ? `At most ${h.worpen} throws, the first player sets the pace` : `${h.worpen} throws`}. 21 is the best, the lowest drinks. A 1 or 2 stays put for one throw.${h.omgekeerdeMex ? ' You may flip a 65 into 21.' : ''}`,
     },
     kaputt: {
       pub: 'Kaputt Machen',
@@ -581,6 +582,7 @@ const en: Strings = {
   capped: (n) => `${n} over the cap dropped`,
 
   mexxen: {
+    previous: (name, score) => `${name}: ${score}`,
     score: (score, used, max) => `${score} · throw ${used} of ${max}`,
     tiebreak: (highest) => `Tie! One die, the ${highest ? 'highest' : 'lowest'} drinks`,
     turn65: 'Flip it!',
@@ -777,7 +779,7 @@ const en: Strings = {
     mexxen: {
       slokken: 'Sips for the loser',
       worpen: 'Throws per turn',
-      tempo: 'First player sets the pace',
+      tempo: 'First player sets the pace (and may stop)',
       omgekeerdeMex: 'Reverse mex (65 → 21)',
       ridder: 'Knight',
       dubbeleRidder: 'Double knight',

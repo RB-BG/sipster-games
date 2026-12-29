@@ -210,7 +210,7 @@ export interface RunState {
 /** Een zet binnen een kroeg; de adapter vertaalt hem naar het echte spel. */
 export type Move =
   | { t: 'ROLL' }
-  | { t: 'HOLD'; dieId: 0 | 1; hold: boolean }
+  /** Mexxen: blijven staan, alleen voor wie met de tempo-regel het tempo bepaalt. */
   | { t: 'STAND' }
   /** Mexxen: 65 omdraaien naar 21. */
   | { t: 'TURN65' }

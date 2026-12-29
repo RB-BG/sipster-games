@@ -157,6 +157,10 @@ describe('huisregels', () => {
     state.games!.mexxen.turn = { ...turn!, dice: [die(0, 4), die(1, 3)], throwsUsed: 1 }
     state = act(state, { t: 'STAND' }, rng)
     expect(state.games!.mexxen.turn!.maxThrows).toBe(1)
+    // Alleen de eerste mag stoppen; de rest volgt.
+    const second = { t: 'PLAY', playerId: currentActor(state)!, step: state.step, move: { t: 'STAND' } } as const
+    state.games!.mexxen.turn!.dice = [die(0, 4), die(1, 3)]
+    expect(reduce(state, second, rng).error).toBe('INVALID_MOVE')
   })
 
   it('Mexxen: 65 omdraaien mag alleen met de huisregel', () => {

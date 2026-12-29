@@ -67,7 +67,7 @@ describe('hostLoop', () => {
     const bad = [
       { t: 'PLAY', step: 1 },
       { t: 'PLAY', step: 1, move: { t: 'GUESS', rank: 'veel' } },
-      { t: 'PLAY', step: 1, move: { t: 'HOLD', dieId: 7, hold: true } },
+      { t: 'PLAY', step: 1, move: { t: 'HOLD' } },
       { t: 'HACK' },
     ]
     for (const intent of bad) {

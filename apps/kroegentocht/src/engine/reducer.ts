@@ -289,8 +289,6 @@ function play(draft: RunState, playerId: string, move: Move, rng: RunSource): En
     for (const p of draft.players) if (has(p, 'statiegeld')) earn(p, 2)
   }
 
-  // Een steen vastzetten is nog geen beurt: de klok loopt gewoon door.
-  if (move.t === 'HOLD') return []
   if (currentActor(draft) === null) closePub(draft, rng)
   nextStep(draft, result.anim ? ANIM_DELAY_MS : 0)
   return result.anim ? [{ t: 'ANIM', anim: result.anim }] : []

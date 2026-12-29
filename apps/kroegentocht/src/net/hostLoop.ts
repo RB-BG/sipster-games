@@ -67,8 +67,6 @@ function wellFormedMove(move: Move): boolean {
     case 'DRINK':
     case 'FLIP':
       return true
-    case 'HOLD':
-      return (move.dieId === 0 || move.dieId === 1) && typeof move.hold === 'boolean'
     case 'GIVE':
       return typeof move.targetId === 'string'
     case 'FILL':

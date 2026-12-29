@@ -20,6 +20,8 @@ Vervolgstappen: `docs/plan.md`.
 - `src/engine/reducer.ts`: `RunState`, fases (lobby, intro, playing, settle, ended), klok en zak.
 - `step` telt op bij elke stap; zetten en time-outs dragen hem mee, zodat late tikken niet landen.
 - `src/net/clock.ts`: de enige echte timer, alleen op de host of het hotseat-toestel.
+- `createReveal` (`store/gameStore.ts`) houdt de eindstand van een kroeg nog even op tafel vóór de
+  afrekening: `viewState` staat dan op `playing` zonder iemand aan zet.
 - `src/fx/`: effecten. `FxLayer` vergelijkt opeenvolgende weergaven (`momentOf`, puur en getest) en houdt
   het spel nooit op: alles is `pointer-events: none`. Chips vindt hij via `data-chip`. Vaste lagen staan
   buiten `<main>`, want die schudt. Kleur per kroeg via `--neon`; rekening houden met reduced motion.

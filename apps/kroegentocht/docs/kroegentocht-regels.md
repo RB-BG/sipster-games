@@ -19,11 +19,10 @@ Kroegentocht erbij doet of anders instelt.
 - 10 seconden per keuze in straat 1, elke straat 1 seconde minder, minimaal 4. Op één telefoon
   10 seconden extra om door te geven. Aftellen begint pas na de animatie.
 - De titelkaart en de afrekening hebben geen klok: de host tikt door als iedereen klaar is.
-- Te laat: de app kiest een geldige zet (gooien, blijven staan, 3 slokken inschenken, het midden
+- Te laat: de app kiest een geldige zet (gooien, 3 slokken inschenken, het midden
   van de mogelijke kaarten raden).
 - Kingsen-opdrachten die de tafel in het echt uitvoert (vrouwen, mannen, hemel, rijmen, categorie) en
   een nieuwe regel bedenken hebben geen klok.
-- Een steen vastzetten in Mexxen start de klok niet opnieuw.
 - Wie geen verbinding heeft, wordt na ongeveer een seconde automatisch gespeeld en krijgt geen
   slokken. Dat gebeurt ook met de klok uit.
 
@@ -44,6 +43,7 @@ Onder "Geavanceerd" stel je per kroeg de regels bij. Grenzen en standaard staan 
 
 - Niet instelbaar, omdat het niet in een kort bezoek om de beurt past: afslaan in Mexxen, bluffen en
   de bus zelf in Bussen.
+- Bepaalt de eerste het tempo, dan mag die (en alleen die) eerder stoppen; de rest gooit evenveel.
 - Een dubbele ridder drinkt ook in andere kroegen twee keer het aantal ogen.
 - Zonder Fuck the Dealer op de route is er geen deler, en de nachtwinkel verkoopt geen charms die op
   de gekozen route niets doen.
@@ -52,7 +52,7 @@ Onder "Geavanceerd" stel je per kroeg de regels bij. Grenzen en standaard staan 
 
 | Kroeg | Eén bezoek | Blijft bewaard | Anders dan los |
 | --- | --- | --- | --- |
-| Mexxen | Iedereen één beurt, laagste drinkt | De ridder | 2 worpen in plaats van 3. Is er nog geen ridder, dan maakt elke dubbel je ridder |
+| Mexxen | Iedereen één beurt, laagste drinkt | De ridder | 2 worpen in plaats van 3, en iedereen maakt ze vol: niet blijven staan en geen stenen vrijwillig vastleggen. Een verse 1 of 2 blijft wel één worp liggen; mex en 32 beëindigen de beurt. Is er nog geen ridder, dan maakt elke dubbel je ridder |
 | Kaputt Machen | Iedereen vult 1 glas | Slokken per glas | 1 vulling in plaats van 2 |
 | Vijveren | Iedereen één beurt | Waterstelsels | Je begint elke beurt met 1 punt |
 | Fuck the Dealer | Iedereen behalve de deler raadt 1 kaart (met z'n tweeën 2) | Stapel, open kaarten, deler, missers op rij | Deler drinkt 6 of 3 in plaats van 10 of 5. Lege stapel wordt opnieuw geschud |

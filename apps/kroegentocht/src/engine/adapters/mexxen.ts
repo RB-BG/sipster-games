@@ -6,6 +6,15 @@ import { DEFAULT_RULES, type Command, type GameState } from '@sipster/mexxen/eng
 import type { Fact, Move } from '../types'
 import type { Adapter, BaseSips } from './types'
 
+/**
+ * Iedereen maakt zijn worpen vol. Alleen met de tempo-regel mag de eerste eerder stoppen:
+ * daarmee bepaalt die het aantal worpen voor de rest.
+ */
+export function canStand({ rules, turn, players }: GameState): boolean {
+  if (!rules.tempo || !turn?.dice || turn.pending31 || players.some((p) => p.hasPlayedThisRound)) return false
+  return !is31(turn.dice[0].value, turn.dice[1].value)
+}
+
 export const mexxen: Adapter<'mexxen'> = {
   create(players, house, rng) {
     let state = createGame(players[0], {
@@ -45,7 +54,7 @@ export const mexxen: Adapter<'mexxen'> = {
 
   play(state, remaining, playerId, move, house, rng) {
     const command = toCommand(state, playerId, move)
-    if (!command) return 'INVALID_MOVE'
+    if (!command || (move.t === 'STAND' && !canStand(state))) return 'INVALID_MOVE'
     const result = reduce(state, command, rng)
     if (result.error) return 'INVALID_MOVE'
 
@@ -56,6 +65,9 @@ export const mexxen: Adapter<'mexxen'> = {
       if (event.t === 'TIEBREAK_ROLLED') {
         anim = { kind: 'dice' as const, dice: [{ value: event.value, rolled: true }], seed: event.animSeed }
         facts.push({ t: 'die', value: event.value, byId: playerId })
+      }
+      if (event.t === 'FLIPPED_65') {
+        anim = { kind: 'dice' as const, dice: event.values.map((value) => ({ value, rolled: true })), seed: rng.seed() }
       }
       if (event.t === 'DICE_ROLLED') {
         const dice = ([0, 1] as const).map((id) => {
@@ -100,8 +112,8 @@ export const mexxen: Adapter<'mexxen'> = {
       const others = state.players.filter((p) => p.id !== playerId)
       return { t: 'GIVE', targetId: (others.find((p) => p.connected) ?? others[0]).id }
     }
-    if (state.phase === 'tiebreak' || !turn?.dice) return { t: 'ROLL' }
-    return is31(turn.dice[0].value, turn.dice[1].value) ? { t: 'ROLL' } : { t: 'STAND' }
+    // Na de laatste worp ligt er alleen nog iets open als het een 65 is die om mag.
+    return turn && turn.throwsUsed >= turn.maxThrows ? { t: 'TURN65' } : { t: 'ROLL' }
   },
 
   setConnected: (state, playerId, connected, rng) =>
@@ -114,8 +126,6 @@ function toCommand(state: GameState, playerId: string, move: Move): Command | nu
   switch (move.t) {
     case 'ROLL':
       return { t: state.phase === 'tiebreak' ? 'TIEBREAK_ROLL' : 'ROLL', playerId }
-    case 'HOLD':
-      return { t: move.hold ? 'HOLD_DIE' : 'PICKUP_DIE', playerId, dieId: move.dieId }
     case 'STAND':
       return { t: 'END_TURN', playerId }
     case 'TURN65':

@@ -156,7 +156,10 @@ export default function GameScreen() {
         />
       )}
       {state.phase === 'playing' && (
-        <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto px-4 pt-3 pb-4">
+        <div
+          data-done={actorId === null || undefined}
+          className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto px-4 pt-3 pb-4"
+        >
           <Chips state={state} actorId={actorId} />
           {state.hint && canAct && (
             <p className="rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-glow-soft">

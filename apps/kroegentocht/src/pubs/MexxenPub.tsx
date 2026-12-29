@@ -1,46 +1,49 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
+import { useState } from 'react'
 import { rankLabel, scoreLabel } from '@sipster/mexxen/engine/score'
 import GiveGrid from '@/components/GiveGrid'
 import Dice from '@/dice/Dice'
+import { canStand } from '@/engine/adapters/mexxen'
+import type { Die } from '@/engine/types'
+import { cn } from '@/lib/utils'
 import { useStrings } from '@/store/localeStore'
 import { ACTIONS, PRIMARY, SECONDARY, type PubProps } from './types'
 
 export default function MexxenPub({ sub, anim, actorName, canAct, onMove }: PubProps<'mexxen'>) {
   const strings = useStrings()
+  // Alleen worpen uit dit bezoek; bij binnenkomst kan er nog een van de vorige kroeg liggen.
+  const [oldAnim] = useState(anim?.id)
   const { turn, tiebreak } = sub
   const dice = turn?.dice
+  const thrown = anim && anim.id !== oldAnim && anim.anim.kind === 'dice' ? anim.anim.dice.map((d) => d.value) : null
+  // Tot de volgende gooit, blijft de vorige worp liggen.
+  const values: Die[] = dice ? [dice[0].value, dice[1].value] : tiebreak ? [lastTiebreak(tiebreak)] : (thrown ?? [1, 2])
   const score = dice ? scoreLabel(dice[0].value, dice[1].value) : null
   const scored = sub.players.filter((p) => p.roundScore !== null)
+  const previous = scored.find((p) => p.id === sub.lastTurnSummary?.playerId)
+  const throwsLeft = !!turn && turn.throwsUsed < turn.maxThrows
 
   return (
     <>
       <div className="flex min-h-36 flex-col items-center justify-center gap-2">
-        {tiebreak ? (
-          <Dice key="kamp" values={[lastTiebreak(tiebreak)]} anim={anim} />
-        ) : (
+        <div className={cn('transition-opacity', !dice && !tiebreak && !thrown && 'opacity-35')}>
           <Dice
-            key={turn?.playerId ?? 'klaar'}
-            values={dice ? [dice[0].value, dice[1].value] : [1, 2]}
+            key={values.length}
+            values={values}
             anim={anim}
-            held={dice?.map((d) => d.onTable && d.vers !== 'stale')}
+            held={dice?.map((d) => d.onTable && d.vers === 'fresh')}
             dieLabel={strings.dieLabel}
-            onDieClick={
-              canAct && dice && !turn.pending31
-                ? (i) => {
-                    // Een verse 1 of 2 ligt verplicht vast; daar valt niets te kiezen.
-                    if (dice[i].vers === null) onMove({ t: 'HOLD', dieId: i, hold: !dice[i].onTable })
-                  }
-                : undefined
-            }
           />
-        )}
+        </div>
         <p className="min-h-7 text-xl font-bold text-glow-soft" aria-live="polite">
           {tiebreak
             ? strings.mexxen.tiebreak(sub.rules.tiebreakHoogsteVerliest)
-            : dice
-              ? strings.mexxen.score(score!, turn.throwsUsed, turn.maxThrows)
-              : ''}
+            : score
+              ? strings.mexxen.score(score, turn!.throwsUsed, turn!.maxThrows)
+              : previous && values.length === 2
+                ? strings.mexxen.previous(previous.name, rankLabel(previous.roundScore!))
+                : ''}
         </p>
       </div>
 
@@ -68,18 +71,12 @@ export default function MexxenPub({ sub, anim, actorName, canAct, onMove }: PubP
                   {strings.mexxen.turn65}
                 </button>
               )}
-              <button
-                type="button"
-                className={`${PRIMARY} flex-1`}
-                // Na de laatste worp blijft alleen een 65 nog liggen, om om te draaien.
-                disabled={
-                  !!dice && (turn.throwsUsed >= turn.maxThrows || dice.every((d) => d.onTable && d.vers !== 'stale'))
-                }
-                onClick={() => onMove({ t: 'ROLL' })}
-              >
-                {strings.roll}
-              </button>
-              {score !== null && score !== '31' && (
+              {(tiebreak || throwsLeft) && (
+                <button type="button" className={`${PRIMARY} flex-1`} onClick={() => onMove({ t: 'ROLL' })}>
+                  {strings.roll}
+                </button>
+              )}
+              {canStand(sub) && (
                 <button type="button" className={`${SECONDARY} flex-1`} onClick={() => onMove({ t: 'STAND' })}>
                   {strings.mexxen.stand}
                 </button>
