@@ -2,14 +2,16 @@
 
 import { createStorage } from '@sipster/core/storage'
 import { DEFAULT_RULES, type RuleConfig, type RunState } from '@/engine/types'
+import { completeRules } from '@/engine/validate'
 
 // De laad-/bewaarlogica leeft in @sipster/core; hier alleen de namespace + regels.
-export const { loadProfile, saveProfile, newPlayerId, loadRules, saveRules } =
-  createStorage<RuleConfig>({
-    profileKey: 'kroegentocht.profile',
-    rulesKey: 'kroegentocht.rules',
-    defaultRules: DEFAULT_RULES,
-  })
+const storage = createStorage<RuleConfig>({
+  profileKey: 'kroegentocht.profile',
+  rulesKey: 'kroegentocht.rules',
+  defaultRules: DEFAULT_RULES,
+})
+export const { loadProfile, saveProfile, newPlayerId, saveRules } = storage
+export const loadRules = (): RuleConfig => completeRules(storage.loadRules())
 
 const RUN_KEY = 'kroegentocht.run'
 /** Hoog dit op zodra RunState of een onderliggend spel van vorm verandert. */
@@ -33,7 +35,9 @@ export function loadRun(): RunState | null {
       schemaVersion: number
       state: RunState
     } | null
-    return parsed?.schemaVersion === SCHEMA_VERSION ? parsed.state : null
+    if (parsed?.schemaVersion !== SCHEMA_VERSION) return null
+    // Tochten van vóór de routekeuze hebben nog geen kroegen en huisregels; die speelden de standaard.
+    return { ...parsed.state, rules: completeRules(parsed.state.rules) }
   } catch {
     return null
   }

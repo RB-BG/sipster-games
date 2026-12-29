@@ -154,9 +154,38 @@
   --radius: 0.625rem;
 }
 
+/* Neonkleur per kroeg: voor het hele scherm, of voor één tegel op het keuzescherm. */
+html[data-game='mexxen'],
+[data-pub='mexxen'] {
+  --neon: #ffa94d;
+}
+html[data-game='kaputt'],
+[data-pub='kaputt'] {
+  --neon: #ff6b5e;
+}
+html[data-game='vijveren'],
+[data-pub='vijveren'] {
+  --neon: #6be8b4;
+}
+html[data-game='dealer'],
+[data-pub='dealer'] {
+  --neon: #b9d3ea;
+}
+html[data-game='kingsen'],
+[data-pub='kingsen'] {
+  --neon: #c08bff;
+}
+html[data-game='paardenrace'],
+[data-pub='paardenrace'] {
+  --neon: #ff86c8;
+}
+html[data-game='bussen'],
+[data-pub='bussen'] {
+  --neon: #7f9bff;
+}
+
 /* De kroegen: elk zijn eigen licht, zoals het losse spel. */
 html[data-game='mexxen'] {
-  --neon: #ffa94d;
   --pub-top: #573418;
   --pub-mid: #241509;
   --pub-low: #170e07;
@@ -165,7 +194,6 @@ html[data-game='mexxen'] {
   --pub-texture-opacity: 0.14;
 }
 html[data-game='kaputt'] {
-  --neon: #ff6b5e;
   --pub-top: #652426;
   --pub-mid: #260a0b;
   --pub-low: #140506;
@@ -174,7 +202,6 @@ html[data-game='kaputt'] {
   --pub-texture-opacity: 0.3;
 }
 html[data-game='vijveren'] {
-  --neon: #6be8b4;
   --pub-top: #2f5a35;
   --pub-mid: #14302a;
   --pub-low: #081a1c;
@@ -183,7 +210,6 @@ html[data-game='vijveren'] {
   --pub-texture-opacity: 0.45;
 }
 html[data-game='dealer'] {
-  --neon: #b9d3ea;
   --pub-top: #353e46;
   --pub-mid: #161a1d;
   --pub-low: #0b0d0f;
@@ -193,7 +219,6 @@ html[data-game='dealer'] {
 }
 
 html[data-game='kingsen'] {
-  --neon: #c08bff;
   --pub-top: #3a1c67;
   --pub-mid: #1a0b2e;
   --pub-low: #0d0618;
@@ -202,7 +227,6 @@ html[data-game='kingsen'] {
   --pub-texture-opacity: 0.08;
 }
 html[data-game='paardenrace'] {
-  --neon: #ff86c8;
   --pub-top: #5a2347;
   --pub-mid: #2b1022;
   --pub-low: #1c0a16;
@@ -211,7 +235,6 @@ html[data-game='paardenrace'] {
   --pub-texture-opacity: 0.12;
 }
 html[data-game='bussen'] {
-  --neon: #7f9bff;
   --pub-top: #222965;
   --pub-mid: #0e1030;
   --pub-low: #05060f;
@@ -243,6 +266,44 @@ html[data-game='winkel'] {
   box-shadow:
     0 0 18px color-mix(in srgb, var(--neon) 65%, transparent),
     inset 0 0 18px color-mix(in srgb, var(--neon) 45%, transparent);
+}
+
+/* Kroeg op het keuzescherm: het neon staat aan of uit. */
+.pub-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 4.25rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 1rem;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--muted-foreground);
+  text-align: left;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.pub-tile > span:first-child {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.pub-tile-on {
+  border-color: var(--neon);
+  color: color-mix(in srgb, var(--neon) 25%, #fff);
+  background: color-mix(in srgb, var(--neon) 14%, var(--card));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--neon) 40%, transparent);
+}
+.pub-tile-on > span:first-child {
+  filter: none;
+  opacity: 1;
+}
+.pub-rules {
+  border-radius: 1rem;
+  border-left: 4px solid var(--neon);
+  background: var(--card);
+}
+summary::-webkit-details-marker {
+  display: none;
 }
 
 /* Knoppen met dikte: ze zakken in als je drukt. */

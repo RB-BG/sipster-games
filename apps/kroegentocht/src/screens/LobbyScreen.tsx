@@ -1,13 +1,16 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
+import { useState } from 'react'
 import { LogOut, WifiOff } from 'lucide-react'
 import Coaster from '@/components/Coaster'
 import QrShare from '@/components/QrShare'
+import RouteCard from '@/components/RouteCard'
 import RulesEditor from '@/components/RulesEditor'
 import type { RuleConfig } from '@/engine/types'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { useStrings } from '@/store/localeStore'
 import { useNetStore } from '@/store/netStore'
+import RouteScreen from './RouteScreen'
 
 /** Wachtruimte: QR + code delen, spelers zien binnenkomen, regels instellen. */
 export default function LobbyScreen() {
@@ -25,11 +28,16 @@ export default function LobbyScreen() {
   // Schermvergrendeling doodt de verbinding; lobby open = scherm aan.
   useWakeLock()
 
+  const [choosingRoute, setChoosingRoute] = useState(false)
   const isHost = role === 'host'
   const rules = netState?.rules
 
   function patchRules(patch: Partial<RuleConfig>) {
     if (rules) setRules({ ...rules, ...patch })
+  }
+
+  if (choosingRoute && rules) {
+    return <RouteScreen rules={rules} disabled={!isHost} onChange={patchRules} onClose={() => setChoosingRoute(false)} />
   }
 
   return (
@@ -85,6 +93,7 @@ export default function LobbyScreen() {
         )}
       </Coaster>
 
+      {rules && <RouteCard rules={rules} onOpen={() => setChoosingRoute(true)} />}
       {rules && <RulesEditor rules={rules} disabled={!isHost} onChange={patchRules} />}
 
       {isHost ? (

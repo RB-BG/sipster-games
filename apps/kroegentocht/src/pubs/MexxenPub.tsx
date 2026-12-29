@@ -10,6 +10,7 @@ export default function MexxenPub({ sub, anim, actorName, canAct, onMove }: PubP
   const strings = useStrings()
   const { turn, tiebreak } = sub
   const dice = turn?.dice
+  const score = dice ? scoreLabel(dice[0].value, dice[1].value) : null
   const scored = sub.players.filter((p) => p.roundScore !== null)
 
   return (
@@ -36,9 +37,9 @@ export default function MexxenPub({ sub, anim, actorName, canAct, onMove }: PubP
         )}
         <p className="min-h-7 text-xl font-bold text-glow-soft" aria-live="polite">
           {tiebreak
-            ? strings.mexxen.tiebreak
+            ? strings.mexxen.tiebreak(sub.rules.tiebreakHoogsteVerliest)
             : dice
-              ? strings.mexxen.score(scoreLabel(dice[0].value, dice[1].value), turn.throwsUsed, turn.maxThrows)
+              ? strings.mexxen.score(score!, turn.throwsUsed, turn.maxThrows)
               : ''}
         </p>
       </div>
@@ -62,15 +63,23 @@ export default function MexxenPub({ sub, anim, actorName, canAct, onMove }: PubP
             <GiveGrid players={sub.players} giverId={turn.playerId} onGive={(targetId) => onMove({ t: 'GIVE', targetId })} />
           ) : (
             <div className="flex gap-2">
+              {score === '65' && sub.rules.omgekeerdeMex && (
+                <button type="button" className={`${PRIMARY} flex-1`} onClick={() => onMove({ t: 'TURN65' })}>
+                  {strings.mexxen.turn65}
+                </button>
+              )}
               <button
                 type="button"
                 className={`${PRIMARY} flex-1`}
-                disabled={!!dice && dice.every((d) => d.onTable && d.vers !== 'stale')}
+                // Na de laatste worp blijft alleen een 65 nog liggen, om om te draaien.
+                disabled={
+                  !!dice && (turn.throwsUsed >= turn.maxThrows || dice.every((d) => d.onTable && d.vers !== 'stale'))
+                }
                 onClick={() => onMove({ t: 'ROLL' })}
               >
                 {strings.roll}
               </button>
-              {dice && scoreLabel(dice[0].value, dice[1].value) !== '31' && (
+              {score !== null && score !== '31' && (
                 <button type="button" className={`${SECONDARY} flex-1`} onClick={() => onMove({ t: 'STAND' })}>
                   {strings.mexxen.stand}
                 </button>

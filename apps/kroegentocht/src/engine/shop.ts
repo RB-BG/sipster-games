@@ -4,7 +4,7 @@ import { CHARMS, CHARM_IDS, earn, has } from './charms'
 import { roundSips } from './effects'
 import type { RunSource } from './rng'
 import { ROUNDS_PER_STAGE } from './types'
-import type { CharmId, ErrorCode, PlayerState, RunState, ShopAction } from './types'
+import type { CharmId, ErrorCode, GameId, PlayerState, RuleConfig, RunState, ShopAction } from './types'
 
 export const START_COINS = 3
 export const CHARM_SLOTS = 4
@@ -43,8 +43,34 @@ export function closePub(draft: RunState, rng: RunSource): void {
   }
 }
 
+/** Een charm die op deze route nooit iets kan doen, ligt niet in de winkel. */
+function isUseful(charm: CharmId, { pubs, house, klok }: RuleConfig): boolean {
+  const visits = (...ids: GameId[]) => ids.some((id) => pubs.includes(id))
+  const ridder = visits('mexxen') && house.mexxen.ridder
+  switch (charm) {
+    case 'tijd':
+      return klok
+    case 'steen':
+      return visits('mexxen', 'kaputt', 'vijveren')
+    case 'spiek':
+      return visits('dealer', 'bussen')
+    case 'zwemband':
+    case 'duw':
+      return visits('vijveren')
+    case 'harnas':
+      return ridder
+    case 'barman':
+    case 'statiegeld':
+      return visits('kaputt')
+    case 'ketting':
+      return ridder || visits('vijveren', 'dealer', 'kingsen')
+    default:
+      return true
+  }
+}
+
 function drawOffer(draft: RunState, player: PlayerState, rng: RunSource): CharmId[] {
-  const pool = CHARM_IDS.filter((id) => !has(player, id) && (id !== 'tijd' || draft.rules.klok))
+  const pool = CHARM_IDS.filter((id) => !has(player, id) && isUseful(id, draft.rules))
   const offer: CharmId[] = []
   while (offer.length < OFFER_SIZE && pool.length > 0) offer.push(...pool.splice(rng.pick(pool.length), 1))
   return offer

@@ -2,6 +2,8 @@
 
 import { pubsUntilShop } from './shop'
 import { currentActor, isRunning } from './reducer'
+import { completeHouse, validHouse } from './house'
+import { DEFAULT_RULES, GAME_IDS, MIN_PUBS } from './types'
 import type { Command, ErrorCode, RuleConfig, RunState } from './types'
 
 /** Meer spelers maakt één bezoek te lang. */
@@ -13,8 +15,19 @@ function validRules(rules: RuleConfig): boolean {
     Number.isInteger(rules.plafond) &&
     rules.plafond >= PLAFOND.min &&
     rules.plafond <= PLAFOND.max &&
-    typeof rules.klok === 'boolean'
+    typeof rules.klok === 'boolean' &&
+    Array.isArray(rules.pubs) &&
+    rules.pubs.length >= MIN_PUBS &&
+    new Set(rules.pubs).size === rules.pubs.length &&
+    rules.pubs.every((id) => GAME_IDS.includes(id)) &&
+    validHouse(rules.house)
   )
+}
+
+/** Regels uit de opslag, mogelijk van een oudere versie zonder route of huisregels. */
+export function completeRules(raw: Partial<RuleConfig>): RuleConfig {
+  const rules = { ...DEFAULT_RULES, ...raw, house: completeHouse(raw.house) }
+  return validRules(rules) ? rules : DEFAULT_RULES
 }
 
 /**

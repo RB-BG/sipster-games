@@ -8,6 +8,7 @@ import type { GameState as KingsenGame } from '@sipster/kingsen/engine/types'
 import type { Die, GameState as MexxenState } from '@sipster/mexxen/engine/types'
 import type { GameState as PaardenraceState } from '@sipster/paardenrace/engine/types'
 import type { GameState as VijverenState } from '@sipster/vijveren/engine/types'
+import { DEFAULT_HOUSE, type HouseRules } from './house'
 
 export type { Card, Rank, Suit } from '@sipster/core/cards/types'
 export type { Die, DieId } from '@sipster/mexxen/engine/types'
@@ -44,9 +45,15 @@ export interface RuleConfig {
   plafond: number
   /** Uit = geen tijdsdruk; alleen wie weg is, wordt automatisch gespeeld. */
   klok: boolean
+  /** De kroegen op de route; minstens MIN_PUBS. */
+  pubs: GameId[]
+  house: HouseRules
 }
 
-export const DEFAULT_RULES: RuleConfig = { plafond: 8, klok: true }
+/** Met één kroeg kan er niets doorsijpelen. */
+export const MIN_PUBS = 2
+
+export const DEFAULT_RULES: RuleConfig = { plafond: 8, klok: true, pubs: GAME_IDS, house: DEFAULT_HOUSE }
 
 /** Na zoveel rondes gaat de klok een tandje sneller. */
 export const ROUNDS_PER_STAGE = 5
@@ -205,6 +212,8 @@ export type Move =
   | { t: 'ROLL' }
   | { t: 'HOLD'; dieId: 0 | 1; hold: boolean }
   | { t: 'STAND' }
+  /** Mexxen: 65 omdraaien naar 21. */
+  | { t: 'TURN65' }
   | { t: 'GIVE'; targetId: string }
   | { t: 'FILL'; amount: number }
   | { t: 'DRINK' }

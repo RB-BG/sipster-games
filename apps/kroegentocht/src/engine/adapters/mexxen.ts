@@ -6,27 +6,31 @@ import { DEFAULT_RULES, type Command, type GameState } from '@sipster/mexxen/eng
 import type { Fact, Move } from '../types'
 import type { Adapter, BaseSips } from './types'
 
-/** Kortere beurten dan het losse spel (3), voor het tempo. */
-const MAX_THROWS = 2
-const RULES = { ...DEFAULT_RULES, ridder: true }
-
-export const mexxen: Adapter<GameState> = {
-  create(players, rng) {
-    let state = createGame(players[0], RULES)
+export const mexxen: Adapter<'mexxen'> = {
+  create(players, house, rng) {
+    let state = createGame(players[0], {
+      ...DEFAULT_RULES,
+      standaardSlokken: house.slokken,
+      tempo: house.tempo,
+      omgekeerdeMex: house.omgekeerdeMex,
+      ridder: house.ridder,
+      dubbeleRidder: house.dubbeleRidder,
+      tiebreakHoogsteVerliest: house.kampHoogste,
+    })
     for (const profile of players.slice(1)) state = reduce(state, { t: 'ADD_PLAYER', profile }, rng).state
     return state
   },
 
-  beginVisit(state, order, rng) {
+  beginVisit(state, order, house, rng) {
     const next = structuredClone(
       reduce(state, { t: state.phase === 'lobby' ? 'START_GAME' : 'NEXT_ROUND' }, rng).state,
     )
     // De verliezer begint, behalve als die weg is.
     const starter = next.players.find((p) => p.id === next.turn!.playerId)
     if (!starter?.connected) next.turn!.playerId = order[0]
-    // De tempo-limiet van het spel zelf houdt alle beurten kort.
-    next.round.tempoLimit = MAX_THROWS
-    next.turn!.maxThrows = MAX_THROWS
+    // De tempo-limiet van het spel zelf houdt alle beurten kort; met de tempo-regel zet de eerste hem.
+    if (!house.tempo) next.round.tempoLimit = house.worpen
+    next.turn!.maxThrows = house.worpen
     return { state: next, remaining: [] }
   },
 
@@ -39,7 +43,7 @@ export const mexxen: Adapter<GameState> = {
     return null
   },
 
-  play(state, remaining, playerId, move, rng) {
+  play(state, remaining, playerId, move, house, rng) {
     const command = toCommand(state, playerId, move)
     if (!command) return 'INVALID_MOVE'
     const result = reduce(state, command, rng)
@@ -65,15 +69,17 @@ export const mexxen: Adapter<GameState> = {
         if (dice[0].value === dice[1].value) {
           facts.push({ t: 'double', value: dice[0].value, byId: playerId })
           // Dubbel 1 is te zeldzaam voor zulke korte bezoeken: zonder ridder telt elke dubbel.
-          if (next.ridderId === null) next = { ...next, ridderId: playerId }
+          if (house.ridder && next.ridderId === null) next = { ...next, ridderId: playerId }
         }
       }
     }
 
+    // Een dubbele ridder drinkt twee keer het aantal ogen.
+    const eyes = facts.find((f) => f.t === 'double')?.value
     const sips: BaseSips[] = next.sipsLog.slice(state.sipsLog.length).map((entry) => {
       const isRidder = entry.reason === 'ridder'
       const byId = isRidder || entry.reason === 'gekregen31' ? playerId : null
-      return { playerId: entry.playerId, amount: entry.amount, byId, ...(isRidder && { ridder: entry.amount }) }
+      return { playerId: entry.playerId, amount: entry.amount, byId, ...(isRidder && { ridder: eyes ?? entry.amount }) }
     })
     // Het logboek groeit anders een hele avond door, en gaat bij elke zet over de lijn.
     if (next.phase === 'roundEnd') next = { ...next, sipsLog: [] }
@@ -83,8 +89,7 @@ export const mexxen: Adapter<GameState> = {
   luck(before, { anim }) {
     if (anim?.kind !== 'dice') return 0
     const [a, b] = anim.dice.map((d) => d.value)
-    // In de kamp drinkt de hoogste.
-    if (before.phase === 'tiebreak') return -a
+    if (before.phase === 'tiebreak') return before.rules.tiebreakHoogsteVerliest ? -a : a
     // 31 is slokken uitdelen en nog eens gooien; alleen mex is beter.
     return is31(a, b) ? 900 : scoreRank(a, b)
   },
@@ -113,6 +118,8 @@ function toCommand(state: GameState, playerId: string, move: Move): Command | nu
       return { t: move.hold ? 'HOLD_DIE' : 'PICKUP_DIE', playerId, dieId: move.dieId }
     case 'STAND':
       return { t: 'END_TURN', playerId }
+    case 'TURN65':
+      return { t: 'FLIP_65', playerId }
     case 'GIVE':
       return { t: 'GIVE_SIPS_31', playerId, targetPlayerId: move.targetId }
     default:

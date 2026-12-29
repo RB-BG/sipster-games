@@ -1,5 +1,6 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
+import type { HouseRules } from '@/engine/house'
 import type { AnswerChoice, Cause, CharmId, GameId, Rank, Suit } from '@/engine/types'
 
 /** Kaartnamen zoals je ze hardop zegt; cijfers blijven cijfers. */
@@ -60,48 +61,54 @@ export const nl = {
       pub: 'Mexxen',
       icon: '🎲',
       command: 'Gooi hoog!',
-      explain: 'Twee worpen. 21 is het hoogst, de laagste drinkt.',
+      explain: ({ mexxen: h }) =>
+        `${h.worpen === 1 ? 'Eén worp' : h.tempo ? `Hooguit ${h.worpen} worpen, de eerste bepaalt het tempo` : `${h.worpen} worpen`}. 21 is het hoogst, de laagste drinkt.${h.omgekeerdeMex ? ' Een 65 mag je omdraaien naar 21.' : ''}`,
     },
     kaputt: {
       pub: 'Kaputt Machen',
       icon: '🍺',
       command: 'Ontwijk de volle!',
-      explain: 'Leeg glas: vullen. Vol glas: leegdrinken en nog eens gooien.',
+      explain: ({ kaputt: h }) =>
+        `Leeg glas: vullen. Vol glas: leegdrinken en nog eens gooien.${h.vullingen > 1 ? ` Je vult er ${h.vullingen} per beurt.` : ''}`,
     },
     vijveren: {
       pub: 'Vijveren',
       icon: '🌊',
       command: 'Gooi een vijf!',
-      explain: 'Een 5 of samen 5 is raak. Je begint met 1 punt, bij 3 ga je dieper het water in.',
+      explain: ({ vijveren: h }) =>
+        `Een 5 of samen 5 is raak. Je begint met ${h.voorsprong === 1 ? '1 punt' : `${h.voorsprong} punten`}, bij 3 ga je dieper het water in.`,
     },
     dealer: {
       pub: 'Fuck the Dealer',
       icon: '🎩',
       command: 'Raad de kaart!',
-      explain: 'In één keer goed: de deler drinkt 6. Twee keer mis: jij drinkt het verschil.',
+      explain: ({ dealer: h }) =>
+        `In één keer goed: de deler drinkt ${h.eersteGok}, in twee keer ${h.tweedeGok}. Twee keer mis: jij drinkt het verschil.`,
     },
     kingsen: {
       pub: 'Kingsen',
       icon: '👑',
       command: 'Doe wat de kaart zegt!',
-      explain: 'Iedereen draait één kaart. Regels en rollen gelden daarna in elke kroeg.',
+      explain: () => 'Iedereen draait één kaart. Regels en rollen gelden daarna in elke kroeg.',
     },
     paardenrace: {
       pub: 'Paardenrace',
       icon: '🏇',
       command: 'Naar de finish!',
-      explain: 'Draai tot er een baankaart omgaat: is dat jouw paard, dan drink je 1. Bij de finish deelt de winnaar het dubbele uit en drinkt de rest zijn inzet.',
+      explain: ({ paardenrace: h }) =>
+        `Draai tot er een baankaart omgaat${h.baankaart > 0 ? `: is dat jouw paard, dan drink je ${h.baankaart}` : ''}. Bij de finish deelt de winnaar het dubbele uit en drinkt de rest zijn inzet.`,
     },
     bussen: {
       pub: 'Bussen',
       icon: '🚌',
       command: 'Goed gokken!',
-      explain: 'Goed geraden is uitdelen, fout is zelf drinken. In de piramide deel je uit als jouw kaart omgaat.',
+      explain: () =>
+        'Goed geraden is uitdelen, fout is zelf drinken. In de piramide deel je uit als jouw kaart omgaat.',
     },
-  } as Record<GameId, { pub: string; icon: string; command: string; explain: string }>,
+  } as Record<GameId, { pub: string; icon: string; command: string; explain: (house: HouseRules) => string }>,
   memory: {
-    mexxen: (ridder: string | null) =>
-      ridder ? `${ridder} is nog steeds de ridder.` : 'Nog geen ridder: wie als eerste dubbel gooit, is het.',
+    mexxen: (ridder: string | null, enabled: boolean) =>
+      !enabled ? 'Vandaag zonder ridder.' : ridder ? `${ridder} is nog steeds de ridder.` : 'Nog geen ridder: wie als eerste dubbel gooit, is het.',
     kaputt: (n: number, sips: string) =>
       n === 0 ? 'Alle glazen zijn leeg.' : `Er ${n === 1 ? 'staat' : 'staan'} nog ${n} van de 6 vol, samen ${sips}.`,
     vijveren: (names: string[]) =>
@@ -155,7 +162,8 @@ export const nl = {
 
   mexxen: {
     score: (score: string, used: number, max: number) => `${score} · worp ${used} van ${max}`,
-    tiebreak: 'Gelijk! Eén steen, de hoogste drinkt',
+    tiebreak: (highest: boolean) => `Gelijk! Eén steen, de ${highest ? 'hoogste' : 'laagste'} drinkt`,
+    turn65: 'Draai om!',
     give: (name: string) => `31! ${name}, wie drinkt er?`,
     stand: 'Blijf staan',
   },
@@ -187,26 +195,28 @@ export const nl = {
   },
 
   kingsen: {
-    cards: {
-      2: ['Jij', 'Wijs iemand aan: 2 slokken.'],
-      3: ['Ik', 'Je drinkt zelf 2 slokken.'],
-      4: ['Vrouwen', 'Alle vrouwen drinken 2. Tik aan wie.'],
+    /** Titel en opdracht; `sips` = wat een opdracht kost. */
+    card: (rank: Rank, sips: string): [string, string] => ({
+      2: ['Jij', `Wijs iemand aan: ${sips}.`],
+      3: ['Ik', `Je drinkt zelf ${sips}.`],
+      4: ['Vrouwen', `Alle vrouwen drinken ${sips}. Tik aan wie.`],
       5: ['Nieuwe regel', 'Verzin een regel. Hij geldt vanaf nu in elke kroeg.'],
-      6: ['Mannen', 'Alle mannen drinken 2. Tik aan wie.'],
-      7: ['Hemel', 'Iedereen steekt een hand omhoog. De laatste drinkt 2.'],
+      6: ['Mannen', `Alle mannen drinken ${sips}. Tik aan wie.`],
+      7: ['Hemel', `Iedereen steekt een hand omhoog. De laatste drinkt ${sips}.`],
       8: ['Maatje', 'Kies wie voortaan 1 slok meedrinkt als jij drinkt, tot de volgende 8.'],
-      9: ['Rijmen', 'Zeg een woord en rijm om de beurt. Wie faalt, drinkt 2.'],
-      10: ['Categorie', 'Noem een categorie en om de beurt een voorbeeld. Wie faalt, drinkt 2.'],
+      9: ['Rijmen', `Zeg een woord en rijm om de beurt. Wie faalt, drinkt ${sips}.`],
+      10: ['Categorie', `Noem een categorie en om de beurt een voorbeeld. Wie faalt, drinkt ${sips}.`],
       11: ['Duimmeester', 'Leg in elke kroeg wanneer je wilt je duim op tafel. De laatste die volgt, is de klos.'],
       12: ['Vraagmeester', 'Wie in welke kroeg dan ook antwoord geeft op jouw vraag, is de klos.'],
       13: ['Koning', 'Schenk slokken in het glas. De vierde koning drinkt het leeg.'],
       14: ['Waterval', 'Iedereen drinkt 1 slok.'],
-    } as Record<Rank, [string, string]>,
+    } as Record<Rank, [string, string]>)[rank],
     lastKing: (sips: string) => `De vierde koning! Drink het glas leeg: ${sips}.`,
     role: (rank: Rank, name: string) => `${rank === 11 ? 'duimmeester' : 'vraagmeester'} ${name}`,
     cup: (sips: string, kings: number) => `glas met ${sips}, ${kings} van 4 koningen`,
     done: 'Gedaan',
-    losers: (n: number) => (n === 0 ? 'Niemand drinkt' : n === 1 ? '1 persoon drinkt 2' : `${n} personen drinken 2`),
+    losers: (n: number, sips: string) =>
+      n === 0 ? 'Niemand drinkt' : n === 1 ? `1 persoon drinkt ${sips}` : `${n} personen drinken ${sips}`,
     rulePlaceholder: 'Bv. niet vloeken',
     noRule: 'Geen regel',
     saveRule: 'Vastleggen',
@@ -334,11 +344,45 @@ export const nl = {
   joinNow: 'Doe mee',
   connecting: 'Verbinden…',
   rulesTitle: 'Regels',
+  route: {
+    title: 'Kies je kroegen',
+    count: (n: number) => `${n} kroegen`,
+    customRules: 'eigen huisregels',
+    presets: { all: 'Alles', dice: 'Dobbelen', cards: 'Kaarten' },
+    hint: 'Tik een kroeg aan om hem op de route te zetten of over te slaan.',
+    minimum: (n: number) => `Minstens ${n} kroegen. Zet er eerst een andere bij als je deze wilt overslaan.`,
+    advanced: 'Geavanceerd: huisregels per spel',
+    advancedHint: 'Alleen voor de kroegen op je route. Twijfel je? De standaard is prima.',
+    custom: 'aangepast',
+    reset: 'Terug naar standaard',
+    done: 'Klaar',
+  },
+  house: {
+    mexxen: {
+      slokken: 'Slokken voor de verliezer',
+      worpen: 'Worpen per beurt',
+      tempo: 'Eerste bepaalt het tempo',
+      omgekeerdeMex: 'Omgekeerde mex (65 → 21)',
+      ridder: 'Ridder',
+      dubbeleRidder: 'Dubbele ridder',
+      kampHoogste: 'Kamp: hoogste verliest',
+    },
+    kaputt: { vullingen: 'Glazen vullen per beurt', maxSlokken: 'Maximaal slokken per glas' },
+    vijveren: { voorsprong: 'Punten waarmee je beurt begint', zelfMeedrinken: 'Zelf drinken bij eigen punten' },
+    dealer: {
+      eersteGok: 'In één keer goed: deler drinkt',
+      tweedeGok: 'In twee keer goed: deler drinkt',
+      missers: 'Missers op rij tot nieuwe deler',
+    },
+    kingsen: { slokken: 'Slokken per opdracht', schenken: 'Maximaal schenken per koning' },
+    paardenrace: { maxInzet: 'Hoogste inzet', baankaart: 'Slokken als jouw paard terugvalt' },
+    bussen: { slokken: 'Slokken keer' },
+  } as { [G in GameId]: Record<keyof HouseRules[G], string> },
   rulesExplainTitle: 'Hoe werkt Kroegentocht?',
   rulesExplain: [
     [
       'De tocht',
-      'Je trekt van kroeg naar kroeg. In elke kroeg speel je één korte ronde van een ander spel: Mexxen, Kaputt Machen, Vijveren, Fuck the Dealer, Kingsen, Paardenrace of Bussen.',
+      'Je trekt van kroeg naar kroeg. In elke kroeg speel je één korte ronde van een ander spel. Welke kroegen er op de route liggen en met welke huisregels, kies je vooraf.',
     ],
     [
       'Alles blijft staan',
@@ -438,48 +482,53 @@ const en: Strings = {
       pub: 'Mexxen',
       icon: '🎲',
       command: 'Roll high!',
-      explain: 'Two throws. 21 is the best, the lowest drinks.',
+      explain: ({ mexxen: h }) =>
+        `${h.worpen === 1 ? 'One throw' : h.tempo ? `At most ${h.worpen} throws, the first player sets the pace` : `${h.worpen} throws`}. 21 is the best, the lowest drinks.${h.omgekeerdeMex ? ' You may flip a 65 into 21.' : ''}`,
     },
     kaputt: {
       pub: 'Kaputt Machen',
       icon: '🍺',
       command: 'Dodge the full ones!',
-      explain: 'Empty glass: fill it. Full glass: drink it and roll again.',
+      explain: ({ kaputt: h }) =>
+        `Empty glass: fill it. Full glass: drink it and roll again.${h.vullingen > 1 ? ` You fill ${h.vullingen} per turn.` : ''}`,
     },
     vijveren: {
       pub: 'Vijveren',
       icon: '🌊',
       command: 'Roll a five!',
-      explain: 'A 5 or a total of 5 scores. You start with 1 point, at 3 you go deeper into the water.',
+      explain: ({ vijveren: h }) =>
+        `A 5 or a total of 5 scores. You start with ${h.voorsprong === 1 ? '1 point' : `${h.voorsprong} points`}, at 3 you go deeper into the water.`,
     },
     dealer: {
       pub: 'Fuck the Dealer',
       icon: '🎩',
       command: 'Guess the card!',
-      explain: 'Right first time: the dealer drinks 6. Wrong twice: you drink the difference.',
+      explain: ({ dealer: h }) =>
+        `Right first time: the dealer drinks ${h.eersteGok}, second time ${h.tweedeGok}. Wrong twice: you drink the difference.`,
     },
     kingsen: {
       pub: 'Kingsen',
       icon: '👑',
       command: 'Do what the card says!',
-      explain: 'Everyone flips one card. Rules and roles then apply in every pub.',
+      explain: () => 'Everyone flips one card. Rules and roles then apply in every pub.',
     },
     paardenrace: {
       pub: 'Horse race',
       icon: '🏇',
       command: 'To the finish!',
-      explain: 'Flip until a track card turns: if it is your horse, you drink 1. At the finish the winner hands out double and the rest drink their bet.',
+      explain: ({ paardenrace: h }) =>
+        `Flip until a track card turns${h.baankaart > 0 ? `: if it is your horse, you drink ${h.baankaart}` : ''}. At the finish the winner hands out double and the rest drink their bet.`,
     },
     bussen: {
       pub: 'Ride the Bus',
       icon: '🚌',
       command: 'Guess right!',
-      explain: 'Right means handing out, wrong means drinking. In the pyramid you hand out when your card is flipped.',
+      explain: () => 'Right means handing out, wrong means drinking. In the pyramid you hand out when your card is flipped.',
     },
   },
   memory: {
-    mexxen: (ridder) =>
-      ridder ? `${ridder} is still the knight.` : 'No knight yet: the first to roll a double becomes one.',
+    mexxen: (ridder, enabled) =>
+      !enabled ? 'No knight today.' : ridder ? `${ridder} is still the knight.` : 'No knight yet: the first to roll a double becomes one.',
     kaputt: (n, sips) =>
       n === 0 ? 'All glasses are empty.' : `${n} of the 6 ${n === 1 ? 'is' : 'are'} still full, ${sips} in total.`,
     vijveren: (names) =>
@@ -532,7 +581,8 @@ const en: Strings = {
 
   mexxen: {
     score: (score, used, max) => `${score} · throw ${used} of ${max}`,
-    tiebreak: 'Tie! One die, the highest drinks',
+    tiebreak: (highest) => `Tie! One die, the ${highest ? 'highest' : 'lowest'} drinks`,
+    turn65: 'Flip it!',
     give: (name) => `31! ${name}, who drinks?`,
     stand: 'Stand',
   },
@@ -563,26 +613,27 @@ const en: Strings = {
   },
 
   kingsen: {
-    cards: {
-      2: ['You', 'Point at someone: 2 sips.'],
-      3: ['Me', 'You drink 2 sips.'],
-      4: ['Women', 'All women drink 2. Tap who.'],
+    card: (rank, sips) => ({
+      2: ['You', `Point at someone: ${sips}.`],
+      3: ['Me', `You drink ${sips}.`],
+      4: ['Women', `All women drink ${sips}. Tap who.`],
       5: ['New rule', 'Make up a rule. It applies in every pub from now on.'],
-      6: ['Men', 'All men drink 2. Tap who.'],
-      7: ['Heaven', 'Everyone raises a hand. The last one drinks 2.'],
+      6: ['Men', `All men drink ${sips}. Tap who.`],
+      7: ['Heaven', `Everyone raises a hand. The last one drinks ${sips}.`],
       8: ['Mate', 'Pick who drinks 1 sip along whenever you drink, until the next 8.'],
-      9: ['Rhyme', 'Say a word and take turns rhyming. Whoever fails drinks 2.'],
-      10: ['Category', 'Name a category and take turns giving examples. Whoever fails drinks 2.'],
+      9: ['Rhyme', `Say a word and take turns rhyming. Whoever fails drinks ${sips}.`],
+      10: ['Category', `Name a category and take turns giving examples. Whoever fails drinks ${sips}.`],
       11: ['Thumb master', 'In any pub, put your thumb on the table whenever you like. The last to follow is it.'],
       12: ['Question master', 'Whoever answers one of your questions, in any pub, is it.'],
       13: ['King', 'Pour sips into the glass. The fourth king drinks it all.'],
       14: ['Waterfall', 'Everyone drinks 1 sip.'],
-    },
+    } as Record<Rank, [string, string]>)[rank],
     lastKing: (sips) => `The fourth king! Empty the glass: ${sips}.`,
     role: (rank, name) => `${rank === 11 ? 'thumb master' : 'question master'} ${name}`,
     cup: (sips, kings) => `glass with ${sips}, ${kings} of 4 kings`,
     done: 'Done',
-    losers: (n) => (n === 0 ? 'Nobody drinks' : n === 1 ? '1 person drinks 2' : `${n} people drink 2`),
+    losers: (n, sips) =>
+      n === 0 ? 'Nobody drinks' : n === 1 ? `1 person drinks ${sips}` : `${n} people drink ${sips}`,
     rulePlaceholder: 'E.g. no swearing',
     noRule: 'No rule',
     saveRule: 'Set rule',
@@ -707,11 +758,45 @@ const en: Strings = {
   joinNow: 'Join',
   connecting: 'Connecting…',
   rulesTitle: 'Rules',
+  route: {
+    title: 'Pick your pubs',
+    count: (n) => `${n} pubs`,
+    customRules: 'custom house rules',
+    presets: { all: 'All', dice: 'Dice only', cards: 'Cards only' },
+    hint: 'Tap a pub to add it to the route or drop it.',
+    minimum: (n) => `You need at least ${n} pubs. Turn on another one before dropping this one.`,
+    advanced: 'Advanced: house rules per game',
+    advancedHint: 'Only for the pubs on your route. Not sure? The defaults are fine.',
+    custom: 'custom',
+    reset: 'Back to default',
+    done: 'Done',
+  },
+  house: {
+    mexxen: {
+      slokken: 'Sips for the loser',
+      worpen: 'Throws per turn',
+      tempo: 'First player sets the pace',
+      omgekeerdeMex: 'Reverse mex (65 → 21)',
+      ridder: 'Knight',
+      dubbeleRidder: 'Double knight',
+      kampHoogste: 'Tiebreak: highest loses',
+    },
+    kaputt: { vullingen: 'Glasses to fill per turn', maxSlokken: 'Maximum sips per glass' },
+    vijveren: { voorsprong: 'Points you start your turn with', zelfMeedrinken: 'Drink on your own points' },
+    dealer: {
+      eersteGok: 'Right first time: dealer drinks',
+      tweedeGok: 'Right second time: dealer drinks',
+      missers: 'Misses in a row until new dealer',
+    },
+    kingsen: { slokken: 'Sips per task', schenken: 'Maximum pour per king' },
+    paardenrace: { maxInzet: 'Highest bet', baankaart: 'Sips when your horse drops back' },
+    bussen: { slokken: 'Sip multiplier' },
+  },
   rulesExplainTitle: 'How does Kroegentocht work?',
   rulesExplain: [
     [
       'The crawl',
-      'You go from pub to pub. In each one you play a single short round of a different game: Mexxen, Kaputt Machen, Vijveren, Fuck the Dealer, Kingsen, Horse race or Ride the Bus.',
+      'You go from pub to pub. In each one you play a single short round of a different game. You pick the pubs on the route and their house rules beforehand.',
     ],
     [
       'Everything stays put',

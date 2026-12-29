@@ -123,7 +123,7 @@ export function reduce(state: RunState, cmd: Command, rng: RunSource): ReduceRes
       const profiles = draft.players.map(({ id, name, emoji }) => ({ id, name, emoji }))
       draft.hotseat = cmd.hotseat
       draft.games = Object.fromEntries(
-        GAME_IDS.map((id) => [id, adapterFor(id).create(profiles, rng)]),
+        GAME_IDS.map((id) => [id, adapterFor(id).create(profiles, draft.rules.house[id], rng)]),
       ) as unknown as SubStates
       nextPub(draft, rng)
       break
@@ -210,10 +210,10 @@ function setSub(games: SubStates, id: GameId, sub: SubStates[GameId]): void {
   ;(games as Record<GameId, SubStates[GameId]>)[id] = sub
 }
 
-/** Alle kroegen in willekeurige volgorde, nooit beginnend met de vorige. */
-function fillBag(previous: GameId | null, rng: RunSource): GameId[] {
+/** De gekozen kroegen in willekeurige volgorde, nooit beginnend met de vorige. */
+function fillBag(pubs: GameId[], previous: GameId | null, rng: RunSource): GameId[] {
   const bag: GameId[] = []
-  const pool = [...GAME_IDS]
+  const pool = [...pubs]
   while (pool.length > 0) {
     const options = bag.length === 0 ? pool.filter((id) => id !== previous) : pool
     const id = options[rng.pick(options.length)]
@@ -223,15 +223,17 @@ function fillBag(previous: GameId | null, rng: RunSource): GameId[] {
   // Een race duurt gemiddeld vier bezoeken, dus die kroeg zit er twee keer in, met minstens
   // twee andere ertussen. Anders zie je op een avond geen finish.
   const first = bag.indexOf('paardenrace')
+  if (first < 0) return bag
   const spots = Array.from({ length: bag.length + 1 }, (_, i) => i).filter(
     (i) => (i <= first ? first - i : i - first - 1) >= 2 && !(i === 0 && previous === 'paardenrace'),
   )
-  bag.splice(spots[rng.pick(spots.length)], 0, 'paardenrace')
+  // Op een korte route is er niet altijd plek; daar kom je er vanzelf vaak genoeg.
+  if (spots.length > 0) bag.splice(spots[rng.pick(spots.length)], 0, 'paardenrace')
   return bag
 }
 
 function nextPub(draft: RunState, rng: RunSource): void {
-  if (draft.bag.length === 0) draft.bag = fillBag(draft.current, rng)
+  if (draft.bag.length === 0) draft.bag = fillBag(draft.rules.pubs, draft.current, rng)
   draft.current = draft.bag.shift()!
   draft.round++
   draft.sips = []
@@ -246,7 +248,7 @@ function enterPub(draft: RunState, rng: RunSource): void {
   const seats = [...draft.players.slice(start), ...draft.players.slice(0, start)]
   const order = seats.filter((p) => p.connected).map((p) => p.id)
   const id = draft.current!
-  const visit = adapterFor(id).beginVisit(draft.games![id], order, rng)
+  const visit = adapterFor(id).beginVisit(draft.games![id], order, draft.rules.house[id], rng)
   setSub(draft.games!, id, visit.state)
   draft.remaining = visit.remaining
   draft.phase = 'playing'
@@ -258,7 +260,7 @@ function play(draft: RunState, playerId: string, move: Move, rng: RunSource): En
   const id = draft.current!
   const adapter = adapterFor(id)
   const before = draft.games![id]
-  const attempt = () => adapter.play(before, draft.remaining, playerId, move, rng)
+  const attempt = () => adapter.play(before, draft.remaining, playerId, move, draft.rules.house[id], rng)
   let result = attempt()
   if (typeof result === 'string') return result
 

@@ -101,11 +101,13 @@ function BetPanel({ max, onMove }: { max: number; onMove: (move: Move) => void }
           <button
             key={n}
             type="button"
+            aria-label={strings.sips(n)}
             aria-pressed={sips === n}
             onClick={() => setSips(n)}
             className={cn('flex-1 rounded-lg py-2.5 font-bold', sips === n ? 'bg-beer text-night-950' : 'bg-secondary text-ivory')}
           >
-            {strings.sips(n)}
+            {/* Vanaf vier knoppen naast elkaar past het woord er niet meer bij. */}
+            {max > 3 ? n : strings.sips(n)}
           </button>
         ))}
       </div>

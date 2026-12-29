@@ -40,8 +40,8 @@ export function momentOf(before: RunState, after: RunState, anim: Anim | null): 
   if (worst && worst[1] >= HEAVY) return { kind: 'heavy', playerId: worst[0], amount: worst[1] }
 
   for (const { id } of after.players) {
-    const was = statusesOf(before.games, id)
-    const is = statusesOf(after.games, id)
+    const was = statusesOf(before, id)
+    const is = statusesOf(after, id)
     if (is.ridder && !was.ridder) return { kind: 'ridder', playerId: id }
     if (is.water > was.water) return { kind: 'water', playerId: id, level: is.water }
   }

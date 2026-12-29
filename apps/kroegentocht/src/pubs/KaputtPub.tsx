@@ -8,9 +8,9 @@ import { ACTIONS, PRIMARY, type PubProps } from './types'
 
 export default function KaputtPub({ sub, anim, actorName, canAct, onMove }: PubProps<'kaputt'>) {
   const strings = useStrings()
-  const [amount, setAmount] = useState(3)
   const { pending } = sub
   const max = sub.rules.maxSlokken
+  const [amount, setAmount] = useState(Math.min(3, max))
 
   return (
     <>
@@ -50,7 +50,7 @@ export default function KaputtPub({ sub, anim, actorName, canAct, onMove }: PubP
         )}
         {canAct && pending?.kind === 'fill' && (
           <>
-            <div className="flex gap-2">
+            <div className="flex gap-1.5">
               {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
                 <button
                   key={n}

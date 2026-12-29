@@ -32,7 +32,9 @@ function wellFormed(intent: Intent): boolean {
         typeof intent.rules === 'object' &&
         intent.rules !== null &&
         Number.isInteger(intent.rules.plafond) &&
-        typeof intent.rules.klok === 'boolean'
+        typeof intent.rules.klok === 'boolean' &&
+        Array.isArray(intent.rules.pubs) &&
+        typeof intent.rules.house === 'object'
       )
     case 'PLAY':
       return Number.isInteger(intent.step) && wellFormedMove(intent.move)
@@ -61,6 +63,7 @@ function wellFormedMove(move: Move): boolean {
   switch (move.t) {
     case 'ROLL':
     case 'STAND':
+    case 'TURN65':
     case 'DRINK':
     case 'FLIP':
       return true

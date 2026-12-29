@@ -8,7 +8,7 @@ import type { Card, Fact } from '../types'
 import { randomTarget, sipDiff, type Adapter } from './types'
 
 /** Alleen het voorspel. Zonder bluffen, want anders moet bij elke kaart iedereen kiezen. */
-const RULES = { standaardSlokken: 1, bluffen: false, metBus: false, busLengte: 5 }
+const RULES = { bluffen: false, metBus: false, busLengte: 5 }
 /** Twee vragen of een half stuk piramide per bezoek: vier bezoeken voor een heel potje. */
 const QUESTIONS_PER_VISIT = 2
 const FIRST_PYRAMID_VISIT = PYRAMID_ROW_SIZES[0] + PYRAMID_ROW_SIZES[1]
@@ -38,14 +38,14 @@ function skipAway(state: GameState, remaining: string[], rng: RunSource) {
   return { state, remaining: left }
 }
 
-export const bussen: Adapter<GameState> = {
-  create(players, rng) {
-    let state = createGame(players[0], RULES)
+export const bussen: Adapter<'bussen'> = {
+  create(players, house, rng) {
+    let state = createGame(players[0], { ...RULES, standaardSlokken: house.slokken })
     for (const profile of players.slice(1)) state = reduce(state, { t: 'ADD_PLAYER', profile }, rng).state
     return reduce(state, { t: 'START_GAME' }, rng).state
   },
 
-  beginVisit(state, order, rng) {
+  beginVisit(state, order, _house, rng) {
     let next = structuredClone(state)
     if (next.pyramid && next.pyramid.flipIndex >= PYRAMID_SIZE) {
       next = reduce({ ...next, phase: 'lobby', pyramid: null }, { t: 'START_GAME' }, rng).state
@@ -68,7 +68,7 @@ export const bussen: Adapter<GameState> = {
   actor: (state, remaining) =>
     state.pendingGive?.playerId ?? claimant(state)?.id ?? remaining[0] ?? null,
 
-  play(state, remaining, playerId, move, rng) {
+  play(state, remaining, playerId, move, _house, rng) {
     let result: ReduceResult
     let card: Card | null = null
     let seed = 0
