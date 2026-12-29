@@ -13,7 +13,7 @@ export default function BussenPub({ sub, anim, actorName, canAct, onMove }: PubP
   const flip = useCardFlip(anim)
   const { turn, pyramid } = sub
   const owner = claimant(sub)
-  const giver = sub.pendingGive ?? (owner && { playerId: owner.id, amount: pyramid!.currentRowValue })
+  const giver = sub.pendingGive ?? (owner && { playerId: owner.id, amount: pyramid!.currentRowValue * sub.rules.standaardSlokken })
   const player = sub.players.find((p) => p.id === turn?.playerId)
 
   return (
