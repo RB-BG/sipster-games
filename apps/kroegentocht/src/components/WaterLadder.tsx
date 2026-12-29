@@ -1,6 +1,8 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
+import { motion, useReducedMotion } from 'framer-motion'
 import type { VijverenState } from '@/engine/types'
+import WaterScene from './WaterScene'
 import { useStrings } from '@/store/localeStore'
 import { cn } from '@/lib/utils'
 
@@ -17,10 +19,11 @@ interface WaterLadderProps {
 export default function WaterLadder({ players, activeId }: WaterLadderProps) {
   const strings = useStrings()
   return (
-    <ol className="flex w-full max-w-md shrink-0 flex-col overflow-hidden rounded-2xl shadow-lg">
-      <li className="shore-band flex min-h-9 items-center gap-2 px-3 py-1" data-level={0}>
-        <span className="w-14 shrink-0 text-sm font-bold text-ivory">{strings.levels[0]}</span>
-        <div className="flex min-w-0 flex-1 flex-wrap justify-end gap-1.5">
+    <ol className="water relative flex w-full max-w-md shrink-0 flex-col overflow-hidden rounded-2xl">
+      <li className="shore-band relative flex min-h-9 items-center gap-2 px-3 py-1" data-level={0}>
+        <WaterScene level={0} />
+        <span className="relative z-10 w-14 shrink-0 text-sm font-bold text-ivory">{strings.levels[0]}</span>
+        <div className="relative z-10 flex min-w-0 flex-1 flex-wrap justify-end gap-1.5">
           {players
             .filter((p) => p.level === 0)
             .map((p) => (
@@ -36,7 +39,8 @@ export default function WaterLadder({ players, activeId }: WaterLadderProps) {
             data-level={level}
             className="water-band relative flex min-h-9 items-center gap-2 px-3 py-1"
           >
-            <div className="flex min-w-0 flex-1 items-baseline gap-2">
+            <WaterScene level={level} />
+            <div className="water-text relative z-10 flex min-w-0 flex-1 items-baseline gap-2">
               <p className="text-sm font-bold leading-tight text-ivory">{strings.levels[level]}</p>
               <p className="text-[11px] leading-tight text-ivory/75">{strings.sipsPerPoint(level)}</p>
             </div>
@@ -48,18 +52,29 @@ export default function WaterLadder({ players, activeId }: WaterLadderProps) {
   )
 }
 
+/** Drijft naar zijn nieuwe laag: dezelfde layoutId verhuist mee van regel naar regel. */
 function Swimmer({ player, active }: { player: PlayerState; active: boolean }) {
+  const reduced = useReducedMotion() ?? false
+  const wet = player.level > 0
   return (
-    <span
-      className={cn(
-        'flex max-w-40 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs',
-        active ? 'bg-primary text-primary-foreground' : 'bg-night-950/60 text-ivory',
-        !player.connected && 'opacity-40 grayscale',
-      )}
+    <motion.span
+      layoutId={`swimmer-${player.id}`}
+      transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 170, damping: 19 }}
+      className="relative z-10 min-w-0"
     >
-      <span className="text-base leading-none">{player.emoji}</span>
-      <span className="truncate font-semibold">{player.name}</span>
-     
-    </span>
+      {wet && <span className="splash" />}
+      <span
+        className={cn(
+          'flex max-w-40 items-center gap-1.5 rounded-full py-0.5 pr-2.5 text-xs shadow-md',
+          wet ? 'bob pl-0.5' : 'pl-2',
+          active ? 'bg-primary text-primary-foreground' : 'bg-night-950/75 text-ivory',
+          !player.connected && 'opacity-40 grayscale',
+        )}
+        style={{ animationDelay: `${-player.level * 0.7}s` }}
+      >
+        <span className={cn('leading-none', wet ? 'swim-ring text-sm' : 'py-px text-base')}>{player.emoji}</span>
+        <span className="truncate font-semibold">{player.name}</span>
+      </span>
+    </motion.span>
   )
 }

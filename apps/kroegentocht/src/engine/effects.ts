@@ -18,11 +18,12 @@ export interface Statuses {
 const THUMB = 11
 const QUESTION = 12
 
-export function statusesOf(games: SubStates | null, playerId: string): Statuses {
+export function statusesOf({ games, rules }: Pick<RunState, 'games' | 'rules'>, playerId: string): Statuses {
   return {
     water: games?.vijveren.players.find((p) => p.id === playerId)?.level ?? 0,
     ridder: games?.mexxen.ridderId === playerId,
-    deler: games?.dealer.dealerId === playerId,
+    // Fuck the Dealer wijst bij de start al een deler aan, ook als je er nooit komt.
+    deler: rules.pubs.includes('dealer') && games?.dealer.dealerId === playerId,
     maatjeVan: games?.kingsen.mate?.mateId === playerId ? games.kingsen.mate.withId : null,
     duim: hasRole(games, playerId, THUMB),
     vraag: hasRole(games, playerId, QUESTION),
@@ -48,7 +49,7 @@ interface EffectSips {
 export function effectsFor(run: RunState, game: GameId, facts: Fact[]): EffectSips[] {
   return facts.flatMap((fact) =>
     run.players.flatMap((player) => {
-      const status = statusesOf(run.games, player.id)
+      const status = statusesOf(run, player.id)
       const hits: EffectSips[] = []
       const add = (amount: number, cause: Cause) =>
         hits.push({ playerId: player.id, amount, cause, byId: fact.byId })
@@ -59,7 +60,7 @@ export function effectsFor(run: RunState, game: GameId, facts: Fact[]): EffectSi
         add(status.water, { kind: 'water', level: status.water })
       }
       if (game !== 'mexxen' && status.ridder && fact.t === 'double') {
-        add(fact.value, { kind: 'ridder', value: fact.value })
+        add(fact.value * (run.games!.mexxen.ridderDubbel ? 2 : 1), { kind: 'ridder', value: fact.value })
       }
       const isAce = (fact.t === 'die' && value === 1) || (fact.t === 'card' && value === 14)
       if (game !== 'dealer' && status.deler && isAce) add(1, { kind: 'deler' })

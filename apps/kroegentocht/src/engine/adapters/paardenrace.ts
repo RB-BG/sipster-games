@@ -7,20 +7,17 @@ import type { Command, GameState } from '@sipster/paardenrace/engine/types'
 import type { Move } from '../types'
 import { afterTurn, randomTarget, sipDiff, type Adapter } from './types'
 
-const RULES = { maxInzet: 3 }
 /** Ruim genoeg voor elk bezoek: dat stopt bij een baankaart of de finish, niet bij een aantal. */
 const MAX_FLIPS = 48
-/** Voor wie inzette op het paard dat door de baankaart achteruit gaat. */
-const SETBACK_SIPS = 1
 
-export const paardenrace: Adapter<GameState> = {
-  create(players, rng) {
-    let state = createGame(players[0], RULES)
+export const paardenrace: Adapter<'paardenrace'> = {
+  create(players, house, rng) {
+    let state = createGame(players[0], { maxInzet: house.maxInzet })
     for (const profile of players.slice(1)) state = reduce(state, { t: 'ADD_PLAYER', profile }, rng).state
     return reduce(state, { t: 'START_GAME' }, rng).state
   },
 
-  beginVisit(state, order, rng) {
+  beginVisit(state, order, _house, rng) {
     let next = state.phase === 'payout' ? reduce(state, { t: 'NEXT_RACE' }, rng).state : state
     if (next.phase === 'betting') {
       // Wie er nu niet is, wedt deze race niet mee.
@@ -35,7 +32,7 @@ export const paardenrace: Adapter<GameState> = {
     state.players.find((p) => isWaitingFor(state, p))?.id ??
     (state.phase === 'racing' ? (remaining[0] ?? null) : null),
 
-  play(state, remaining, playerId, move, rng) {
+  play(state, remaining, playerId, move, house, rng) {
     const command = toCommand(state, playerId, move)
     if (!command) return 'INVALID_MOVE'
     const result = reduce(state, command, rng)
@@ -46,10 +43,11 @@ export const paardenrace: Adapter<GameState> = {
     // De omgedraaide baankaart is het einde van dit bezoek.
     const isSideCard = next.side.length > state.side.length
     const byId = move.t === 'GIVE' ? playerId : null
-    const setback = isSideCard
+    // Wie inzette op het paard dat door de baankaart achteruit gaat.
+    const setback = isSideCard && house.baankaart > 0
       ? state.players
           .filter((p) => p.bet?.suit === flipped!.card.suit)
-          .map((p) => ({ playerId: p.id, amount: SETBACK_SIPS, byId: playerId }))
+          .map((p) => ({ playerId: p.id, amount: house.baankaart, byId: playerId }))
       : []
     return {
       state: next,

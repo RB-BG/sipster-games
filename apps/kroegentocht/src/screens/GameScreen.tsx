@@ -156,7 +156,10 @@ export default function GameScreen() {
         />
       )}
       {state.phase === 'playing' && (
-        <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto px-4 pt-3 pb-4">
+        <div
+          data-done={actorId === null || undefined}
+          className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto px-4 pt-3 pb-4"
+        >
           <Chips state={state} actorId={actorId} />
           {state.hint && canAct && (
             <p className="rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-glow-soft">
@@ -262,7 +265,7 @@ function Pub({
     case 'dealer':
       return <DealerPub sub={games.dealer} {...props} />
     case 'kingsen':
-      return <KingsenPub sub={games.kingsen} {...props} />
+      return <KingsenPub sub={games.kingsen} house={state.rules.house.kingsen} {...props} />
     case 'paardenrace':
       return <PaardenracePub sub={games.paardenrace} {...props} />
     case 'bussen':
@@ -277,7 +280,7 @@ function Chips({ state, actorId }: { state: RunState; actorId: string | null }) 
         <PlayerChip
           key={player.id}
           player={player}
-          statuses={statusesOf(state.games, player.id)}
+          statuses={statusesOf(state, player.id)}
           active={player.id === actorId}
           roundSips={roundSips(state.sips, player.id)}
           compact={state.players.length > 4}
@@ -316,7 +319,7 @@ function Intro({ state, isHost, onGo }: { state: RunState; isHost: boolean; onGo
       >
         {text.command}
       </motion.h2>
-      <p className="text-ivory/85">{text.explain}</p>
+      <p className="text-ivory/85">{text.explain(state.rules.house)}</p>
       <Coaster className="w-full max-w-sm text-sm text-glow-soft">
         <Memory state={state} />
       </Coaster>
@@ -339,7 +342,7 @@ function Memory({ state }: { state: RunState }) {
   const nameOf = (id: string | null) => state.players.find((p) => p.id === id)?.name ?? ''
   switch (state.current!) {
     case 'mexxen':
-      return strings.memory.mexxen(mexxen.ridderId ? nameOf(mexxen.ridderId) : null)
+      return strings.memory.mexxen(mexxen.ridderId ? nameOf(mexxen.ridderId) : null, mexxen.rules.ridder)
     case 'kaputt':
       return strings.memory.kaputt(
         kaputt.glasses.filter((g) => g > 0).length,

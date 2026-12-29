@@ -154,9 +154,38 @@
   --radius: 0.625rem;
 }
 
+/* Neonkleur per kroeg: voor het hele scherm, of voor één tegel op het keuzescherm. */
+html[data-game='mexxen'],
+[data-pub='mexxen'] {
+  --neon: #ffa94d;
+}
+html[data-game='kaputt'],
+[data-pub='kaputt'] {
+  --neon: #ff6b5e;
+}
+html[data-game='vijveren'],
+[data-pub='vijveren'] {
+  --neon: #6be8b4;
+}
+html[data-game='dealer'],
+[data-pub='dealer'] {
+  --neon: #b9d3ea;
+}
+html[data-game='kingsen'],
+[data-pub='kingsen'] {
+  --neon: #c08bff;
+}
+html[data-game='paardenrace'],
+[data-pub='paardenrace'] {
+  --neon: #ff86c8;
+}
+html[data-game='bussen'],
+[data-pub='bussen'] {
+  --neon: #7f9bff;
+}
+
 /* De kroegen: elk zijn eigen licht, zoals het losse spel. */
 html[data-game='mexxen'] {
-  --neon: #ffa94d;
   --pub-top: #573418;
   --pub-mid: #241509;
   --pub-low: #170e07;
@@ -165,7 +194,6 @@ html[data-game='mexxen'] {
   --pub-texture-opacity: 0.14;
 }
 html[data-game='kaputt'] {
-  --neon: #ff6b5e;
   --pub-top: #652426;
   --pub-mid: #260a0b;
   --pub-low: #140506;
@@ -174,7 +202,6 @@ html[data-game='kaputt'] {
   --pub-texture-opacity: 0.3;
 }
 html[data-game='vijveren'] {
-  --neon: #6be8b4;
   --pub-top: #2f5a35;
   --pub-mid: #14302a;
   --pub-low: #081a1c;
@@ -183,7 +210,6 @@ html[data-game='vijveren'] {
   --pub-texture-opacity: 0.45;
 }
 html[data-game='dealer'] {
-  --neon: #b9d3ea;
   --pub-top: #353e46;
   --pub-mid: #161a1d;
   --pub-low: #0b0d0f;
@@ -193,7 +219,6 @@ html[data-game='dealer'] {
 }
 
 html[data-game='kingsen'] {
-  --neon: #c08bff;
   --pub-top: #3a1c67;
   --pub-mid: #1a0b2e;
   --pub-low: #0d0618;
@@ -202,7 +227,6 @@ html[data-game='kingsen'] {
   --pub-texture-opacity: 0.08;
 }
 html[data-game='paardenrace'] {
-  --neon: #ff86c8;
   --pub-top: #5a2347;
   --pub-mid: #2b1022;
   --pub-low: #1c0a16;
@@ -211,7 +235,6 @@ html[data-game='paardenrace'] {
   --pub-texture-opacity: 0.12;
 }
 html[data-game='bussen'] {
-  --neon: #7f9bff;
   --pub-top: #222965;
   --pub-mid: #0e1030;
   --pub-low: #05060f;
@@ -243,6 +266,49 @@ html[data-game='winkel'] {
   box-shadow:
     0 0 18px color-mix(in srgb, var(--neon) 65%, transparent),
     inset 0 0 18px color-mix(in srgb, var(--neon) 45%, transparent);
+}
+
+/* De kroeg is klaar, de laatste worp ligt nog even op tafel: er is niemand meer aan zet. */
+[data-done] .pub-actions {
+  visibility: hidden;
+}
+
+/* Kroeg op het keuzescherm: het neon staat aan of uit. */
+.pub-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 4.25rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 1rem;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--muted-foreground);
+  text-align: left;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.pub-tile > span:first-child {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.pub-tile-on {
+  border-color: var(--neon);
+  color: color-mix(in srgb, var(--neon) 25%, #fff);
+  background: color-mix(in srgb, var(--neon) 14%, var(--card));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--neon) 40%, transparent);
+}
+.pub-tile-on > span:first-child {
+  filter: none;
+  opacity: 1;
+}
+.pub-rules {
+  border-radius: 1rem;
+  border-left: 4px solid var(--neon);
+  background: var(--card);
+}
+summary::-webkit-details-marker {
+  display: none;
 }
 
 /* Knoppen met dikte: ze zakken in als je drukt. */
@@ -596,29 +662,235 @@ html[data-game='paardenrace'] .mote {
   mask-repeat: no-repeat;
 }
 
-/* De waterlagen in het speelscherm: van helder ondiep naar donker diep. */
+/*
+ * Het water als één doorsnede: elke laag loopt over in de kleur van de volgende en golft
+ * over de rand van de laag erboven. Alles beweegt met transform, dus zonder herschilderen.
+ */
+.water {
+  box-shadow:
+    0 10px 30px #00000059,
+    inset 0 0 0 1px #ffffff1f;
+}
+.water::after {
+  /* Lichtstralen van boven, die in de diepte uitdoven. */
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(105deg, transparent 0 46px, #ffffff12 58px 74px, transparent 92px 130px);
+  -webkit-mask-image: linear-gradient(#000 15%, transparent 80%);
+  mask-image: linear-gradient(#000 15%, transparent 80%);
+}
 .shore-band {
-  background: linear-gradient(180deg, #7a6a35 0%, #5d5a2c 100%);
+  background: linear-gradient(180deg, #46622f 0%, #6d6a35 60%, #93793f 100%);
 }
 .water-band {
-  border-top: 1px solid #ffffff26;
+  background: linear-gradient(180deg, var(--band) 25%, var(--next) 100%);
+}
+.water-band::before,
+.water-band::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: calc(100% + 80px);
+  height: 8px;
   background: var(--band);
-  transition: background-color 0.4s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q20 -4 40 5T80 5V10H0Z'/%3E%3C/svg%3E") 0 0 / 80px 100% repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q20 -4 40 5T80 5V10H0Z'/%3E%3C/svg%3E") 0 0 / 80px 100% repeat-x;
+  animation: wave 7s linear infinite;
+}
+/* De lichte kruin erachter loopt de andere kant op. */
+.water-band::before {
+  top: -8px;
+  background: color-mix(in srgb, var(--band) 62%, #fff);
+  animation: wave 10s linear infinite reverse;
+}
+.water-band::after {
+  top: -6.5px;
+}
+@keyframes wave {
+  to {
+    transform: translateX(-80px);
+  }
 }
 .water-band[data-level='1'] {
-  --band: #3b7d4f;
+  --band: #3b8557;
+  --next: #2a7a72;
 }
 .water-band[data-level='2'] {
-  --band: #24757c;
+  --band: #24797f;
+  --next: #1f6b90;
 }
 .water-band[data-level='3'] {
   --band: #1f6397;
+  --next: #1c5096;
 }
 .water-band[data-level='4'] {
   --band: #1b4792;
+  --next: #172f78;
 }
 .water-band[data-level='5'] {
   --band: #131f5c;
+  --next: #050a2a;
+}
+
+.water-text,
+.shore-band > span {
+  text-shadow: 0 1px 3px #00000080;
+}
+.sway {
+  transform-origin: 50% 100%;
+  animation: sway 4s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    transform: skewX(-5deg);
+  }
+  to {
+    transform: skewX(5deg);
+  }
+}
+.drift {
+  animation: drift 5s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from {
+    transform: translate(-3px, 1px);
+  }
+  to {
+    transform: translate(4px, -1px);
+  }
+}
+/* Wat voorbijzwemt lost op voordat het de tekst links raakt. */
+.swim-lane {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 46%, #000 62%);
+  mask-image: linear-gradient(90deg, transparent 46%, #000 62%);
+}
+/* De baan is zo breed als de laag; het visje zelf zwemt van rechts naar links. */
+.fish {
+  position: absolute;
+  left: 100%;
+  opacity: 0.75;
+  animation: swim 17s linear -6s infinite;
+}
+.fish-2 {
+  animation-duration: 23s;
+  animation-delay: -11s;
+}
+.fish-3 {
+  animation-duration: 20s;
+  animation-delay: -8s;
+}
+@keyframes swim {
+  50% {
+    transform: translate(-240px, 4px);
+  }
+  to {
+    transform: translate(-480px, 0);
+  }
+}
+.stream {
+  position: absolute;
+  left: 100%;
+  width: 70px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ffffff80, transparent);
+  animation: swim 5s linear infinite;
+}
+.stream-2 {
+  width: 110px;
+  animation-duration: 6.5s;
+  animation-delay: -2s;
+}
+.stream-3 {
+  width: 50px;
+  animation-duration: 4.4s;
+  animation-delay: -3s;
+}
+.bubble {
+  position: absolute;
+  bottom: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid #cfe0ff99;
+  animation: bubble 5s linear infinite;
+}
+@keyframes bubble {
+  from {
+    opacity: 0.8;
+  }
+  to {
+    transform: translate(6px, -36px);
+    opacity: 0;
+  }
+}
+.angler {
+  opacity: 0.85;
+}
+.lure {
+  filter: drop-shadow(0 0 5px #ffe66b);
+  animation: lure 2.4s ease-in-out infinite alternate;
+}
+@keyframes lure {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* Spelers: droog op de kant, dobberend in een zwemband in het water. */
+.swim-ring {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #0b2545 0 56%, transparent 58%),
+    repeating-conic-gradient(#ff5d5d 0 45deg, #fff 45deg 90deg);
+}
+.bob {
+  animation: bob 2.6s ease-in-out infinite alternate;
+}
+@keyframes bob {
+  from {
+    transform: translateY(-1px) rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(1.5px) rotate(1.5deg);
+  }
+}
+.splash {
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  opacity: 0;
+  animation: splash 0.8s ease-out 0.4s;
+}
+@keyframes splash {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.15, 1.4);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .water *,
+  .water *::before,
+  .water *::after {
+    animation: none;
+  }
+  .fish,
+  .stream,
+  .bubble {
+    display: none;
+  }
 }
 
 /* 2.5D dobbelstenen: CSS-3D-kubussen, geen WebGL. */

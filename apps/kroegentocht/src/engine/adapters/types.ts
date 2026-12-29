@@ -1,7 +1,8 @@
 // Copyright © 2026 Kroegentocht. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
 import type { RunSource } from '../rng'
-import type { Anim, Card, ErrorCode, Fact, Move, PlayerProfile } from '../types'
+import type { HouseRules } from '../house'
+import type { Anim, Card, ErrorCode, Fact, GameId, Move, PlayerProfile, SubStates } from '../types'
 
 /** Slokken die het spel zelf uitdeelt, nog zonder plafond. */
 export interface BaseSips {
@@ -23,14 +24,22 @@ export interface PlayResult<S> {
 /**
  * Speelt een echt spel in korte bezoeken. Draait altijd de originele reducer: een
  * adapter mag de sub-state alleen tussen beurten bijstellen, nooit regels nabouwen.
+ * `house` = de huisregels van deze kroeg.
  */
-export interface Adapter<S> {
-  create(players: PlayerProfile[], rng: RunSource): S
+export interface Adapter<G extends GameId, S = SubStates[G]> {
+  create(players: PlayerProfile[], house: HouseRules[G], rng: RunSource): S
   /** `order` = verbonden spelers, vanaf wie deze ronde begint. */
-  beginVisit(state: S, order: string[], rng: RunSource): { state: S; remaining: string[] }
+  beginVisit(state: S, order: string[], house: HouseRules[G], rng: RunSource): { state: S; remaining: string[] }
   /** Wie nu moet; null = het bezoek is klaar. */
   actor(state: S, remaining: string[]): string | null
-  play(state: S, remaining: string[], playerId: string, move: Move, rng: RunSource): PlayResult<S> | ErrorCode
+  play(
+    state: S,
+    remaining: string[],
+    playerId: string,
+    move: Move,
+    house: HouseRules[G],
+    rng: RunSource,
+  ): PlayResult<S> | ErrorCode
   /** Geldige zet voor wie de klok liet aflopen. */
   autoMove(state: S, playerId: string, rng: RunSource): Move
   /** Hoe goed een worp uitpakt voor de gooier, om twee worpen te vergelijken (geladen steen). */

@@ -2,22 +2,18 @@
 
 import { RANKS } from '@sipster/core/cards/deck'
 import { createGame, reduce, viewFor } from '@sipster/dealer/engine/reducer'
-import type { GameState } from '@sipster/dealer/engine/types'
 import { fitsHint } from '@sipster/dealer/engine/validate'
 import type { Adapter } from './types'
 import { afterTurn, sipDiff } from './types'
 
-/** Milder dan los (10 en 5): daar is een potje 52 kaarten, hier drink je ook elders. */
-const RULES = { eersteGok: 6, tweedeGok: 3, missers: 3 }
-
-export const dealer: Adapter<GameState> = {
-  create(players, rng) {
-    let state = createGame(players[0], RULES)
+export const dealer: Adapter<'dealer'> = {
+  create(players, house, rng) {
+    let state = createGame(players[0], house)
     for (const profile of players.slice(1)) state = reduce(state, { t: 'ADD_PLAYER', profile }, rng).state
     return reduce(state, { t: 'START_GAME' }, rng).state
   },
 
-  beginVisit(state, order, rng) {
+  beginVisit(state, order, _house, rng) {
     const next = structuredClone(state)
     if (next.phase === 'ended') {
       // Stapel op: opnieuw schudden, de deler blijft.
@@ -38,7 +34,7 @@ export const dealer: Adapter<GameState> = {
   actor: (state, remaining) =>
     state.phase === 'guessing' && remaining.length > 0 ? state.guesserId : null,
 
-  play(state, remaining, playerId, move, rng) {
+  play(state, remaining, playerId, move, _house, rng) {
     if (move.t !== 'GUESS') return 'INVALID_MOVE'
     const command = { t: 'GUESS' as const, playerId, rank: move.rank, turn: state.table.length }
     const result = reduce(state, command, rng)

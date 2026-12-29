@@ -3,12 +3,14 @@
 import { useState } from 'react'
 import { ArrowLeft, Beer } from 'lucide-react'
 import Coaster from '@/components/Coaster'
+import RouteCard from '@/components/RouteCard'
 import RulesEditor from '@/components/RulesEditor'
 import type { PlayerProfile, RuleConfig } from '@/engine/types'
 import { MAX_PLAYERS } from '@/engine/validate'
 import { useStrings } from '@/store/localeStore'
 import { loadProfile, loadRules, newPlayerId, saveProfile, saveRules } from '@/lib/storage'
 import { useGameStore } from '@/store/gameStore'
+import RouteScreen from './RouteScreen'
 
 const EMOJI = ['🃏', '🍺', '😎', '🦊', '🐙', '🍀', '🌶️', '🫠']
 
@@ -30,6 +32,8 @@ export default function HotseatSetupScreen() {
   })
   // Huisregels van het vorige potje als startpunt.
   const [rules, setRules] = useState<RuleConfig>(() => loadRules())
+  const [choosingRoute, setChoosingRoute] = useState(false)
+  const patchRules = (patch: Partial<RuleConfig>) => setRules((prev) => ({ ...prev, ...patch }))
 
   function updateDraft(index: number, patch: Partial<Draft>) {
     setDrafts((prev) => prev.map((d, i) => (i === index ? { ...d, ...patch } : d)))
@@ -46,6 +50,10 @@ export default function HotseatSetupScreen() {
     saveProfile({ id: stored?.id ?? newPlayerId(), name: profiles[0].name, emoji: profiles[0].emoji })
     saveRules(rules)
     startHotseat(profiles, rules)
+  }
+
+  if (choosingRoute) {
+    return <RouteScreen rules={rules} onChange={patchRules} onClose={() => setChoosingRoute(false)} />
   }
 
   return (
@@ -101,7 +109,8 @@ export default function HotseatSetupScreen() {
         )}
       </Coaster>
 
-      <RulesEditor rules={rules} onChange={(patch) => setRules((prev) => ({ ...prev, ...patch }))} />
+      <RouteCard rules={rules} onOpen={() => setChoosingRoute(true)} />
+      <RulesEditor rules={rules} onChange={patchRules} />
 
       <button
         type="button"

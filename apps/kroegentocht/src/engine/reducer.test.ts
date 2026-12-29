@@ -143,23 +143,30 @@ describe('verloop', () => {
 })
 
 describe('eigen draai per spel', () => {
-  it('Mexxen: hooguit twee worpen, en zonder ridder maakt elke dubbel je ridder', () => {
-    const rng = testSource(1, [4, 4, 6, 3])
+  it('Mexxen: hooguit twee worpen, en alleen dubbel 1 maakt je ridder', () => {
+    const rng = testSource(1, [4, 4, 6, 3, 1, 1])
     let state = enter(start(2, rng), 'mexxen', rng)
     const first = currentActor(state)!
     state = act(state, { t: 'ROLL' }, rng)
-    expect(state.games!.mexxen.ridderId).toBe(first)
-    expect(state.sips).toEqual([])
+    expect(state.games!.mexxen.ridderId).toBeNull()
     state = act(state, { t: 'ROLL' }, rng)
-    expect(currentActor(state)).not.toBe(first)
+    const second = currentActor(state)!
+    expect(second).not.toBe(first)
+    state = act(state, { t: 'ROLL' }, rng)
+    expect(state.games!.mexxen.ridderId).toBe(second)
+    // Alleen de deler drinkt, van de twee enen.
+    expect(state.sips.map((s) => s.cause.kind)).toEqual(['deler', 'deler'])
   })
 
-  it('Mexxen: een steen vastzetten laat de klok doorlopen', () => {
-    const rng = testSource(1, [6, 3])
-    const state = act(enter(start(2, rng), 'mexxen', rng), { t: 'ROLL' }, rng)
-    const held = act(state, { t: 'HOLD', dieId: 0, hold: true }, rng)
-    expect(held.step).toBe(state.step)
-    expect(held.games!.mexxen.turn!.dice![0].onTable).toBe(true)
+  it('Mexxen: je maakt je worpen vol, ook als de klok afloopt', () => {
+    const rng = testSource(1, [6, 3, 5, 4])
+    let state = act(enter(start(2, rng), 'mexxen', rng), { t: 'ROLL' }, rng)
+    const first = currentActor(state)!
+    const stand = { t: 'PLAY', playerId: first, step: state.step, move: { t: 'STAND' } } as const
+    expect(reduce(state, stand, rng).error).toBe('INVALID_MOVE')
+    state = timeout(state, rng)
+    expect(state.games!.mexxen.players.find((p) => p.id === first)!.roundScore).toBe(54)
+    expect(currentActor(state)).not.toBe(first)
   })
 
   it('Vijveren: twee punten is genoeg voor een stelsel, dankzij de voorsprong', () => {

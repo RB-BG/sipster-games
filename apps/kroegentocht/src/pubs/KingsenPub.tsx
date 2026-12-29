@@ -5,7 +5,8 @@ import Card from '@/cards/Card'
 import CupMeter from '@/components/CupMeter'
 import GiveGrid from '@/components/GiveGrid'
 import TableRules from '@/components/TableRules'
-import { MAX_POUR, taskKind } from '@/engine/adapters/kingsen'
+import { taskKind } from '@/engine/adapters/kingsen'
+import type { HouseRules } from '@/engine/house'
 import type { Move, PlayerProfile } from '@/engine/types'
 import { cn } from '@/lib/utils'
 import { useStrings } from '@/store/localeStore'
@@ -13,8 +14,13 @@ import { MAX_RULE_LENGTH } from '@sipster/kingsen/engine/validate'
 import { ACTIONS, PRIMARY, SECONDARY, type PubProps } from './types'
 import { useCardFlip } from './useCardFlip'
 
-export default function KingsenPub({ sub, anim, actorName, canAct, onMove }: PubProps<'kingsen'>) {
+interface KingsenPubProps extends PubProps<'kingsen'> {
+  house: HouseRules['kingsen']
+}
+
+export default function KingsenPub({ sub, house, anim, actorName, canAct, onMove }: KingsenPubProps) {
   const strings = useStrings()
+  const taskSips = strings.sips(house.slokken)
   const flip = useCardFlip(anim)
   const { game, task } = sub
   // De tekst hoort bij de kaart die er nu ligt; bij de volgende beurt mag hij weg.
@@ -30,9 +36,9 @@ export default function KingsenPub({ sub, anim, actorName, canAct, onMove }: Pub
       <div className="min-h-16 max-w-sm text-center" aria-live="polite">
         {rank && (
           <>
-            <p className="text-xl font-black text-glow-soft">{strings.kingsen.cards[rank][0]}</p>
+            <p className="text-xl font-black text-glow-soft">{strings.kingsen.card(rank, taskSips)[0]}</p>
             <p className="text-sm text-ivory">
-              {rank === 13 && task ? strings.kingsen.lastKing(strings.sips(game.cup)) : strings.kingsen.cards[rank][1]}
+              {rank === 13 && task ? strings.kingsen.lastKing(strings.sips(game.cup)) : strings.kingsen.card(rank, taskSips)[1]}
             </p>
           </>
         )}
@@ -54,10 +60,10 @@ export default function KingsenPub({ sub, anim, actorName, canAct, onMove }: Pub
         {canAct && task && (kind === 'target' || kind === 'mate') && (
           <GiveGrid players={game.players} giverId={task.playerId} onGive={(targetId) => onMove({ t: 'GIVE', targetId })} />
         )}
-        {canAct && kind === 'table' && <Losers key={game.drawIndex} players={game.players} onMove={onMove} />}
+        {canAct && kind === 'table' && <Losers key={game.drawIndex} taskSips={taskSips} players={game.players} onMove={onMove} />}
         {canAct && game.pending?.kind === 'cup' && (
           <div className="flex gap-2">
-            {Array.from({ length: MAX_POUR }, (_, i) => i + 1).map((amount) => (
+            {Array.from({ length: house.schenken }, (_, i) => i + 1).map((amount) => (
               <button
                 key={amount}
                 type="button"
@@ -77,7 +83,15 @@ export default function KingsenPub({ sub, anim, actorName, canAct, onMove }: Pub
 }
 
 /** De tafel speelt de opdracht in het echt; hier tik je aan wie drinkt. */
-function Losers({ players, onMove }: { players: PlayerProfile[]; onMove: (move: Move) => void }) {
+function Losers({
+  players,
+  taskSips,
+  onMove,
+}: {
+  players: PlayerProfile[]
+  taskSips: string
+  onMove: (move: Move) => void
+}) {
   const strings = useStrings()
   const [ids, setIds] = useState<string[]>([])
   return (
@@ -99,7 +113,7 @@ function Losers({ players, onMove }: { players: PlayerProfile[]; onMove: (move: 
         })}
       </div>
       <button type="button" className={PRIMARY} onClick={() => onMove({ t: 'LOSERS', ids })}>
-        {strings.kingsen.losers(ids.length)}
+        {strings.kingsen.losers(ids.length, taskSips)}
       </button>
     </>
   )
@@ -119,7 +133,7 @@ function NewRule({ onMove }: { onMove: (move: Move) => void }) {
       <input
         value={text}
         onChange={(e) => setText(e.target.value)}
-        aria-label={strings.kingsen.cards[5][0]}
+        aria-label={strings.kingsen.card(5, '')[0]}
         placeholder={strings.kingsen.rulePlaceholder}
         maxLength={MAX_RULE_LENGTH}
         className="rounded-lg border border-input bg-night-950/40 px-3 py-3 text-base text-ivory placeholder:text-muted-foreground"

@@ -17,9 +17,8 @@ interface DiceProps {
   values: Die[]
   anim: AnimRequest | null
   size?: number
-  /** Vastliggende stenen (Mexxen). */
+  /** Een verse 1 of 2 die één worp blijft liggen (Mexxen). */
   held?: boolean[]
-  onDieClick?: (index: 0 | 1) => void
   dieLabel?: (value: Die, held: boolean) => string
 }
 
@@ -27,25 +26,19 @@ interface DiceProps {
  * Eén of twee 2.5D-dobbelstenen. De tuimeling is cosmetisch en landt altijd op de
  * uitkomst van de host; de store bepaalt wanneer die uitkomst bekend is.
  */
-export default function Dice({ values, anim, size = 68, held = [], onDieClick, dieLabel }: DiceProps) {
+export default function Dice({ values, anim, size = 68, held = [], dieLabel }: DiceProps) {
   return (
-    <div className="flex justify-center gap-6">
-      {values.map((value, i) => {
-        const cube = <Cube index={i} value={value} anim={anim} size={size} />
-        if (!onDieClick) return <div key={i}>{cube}</div>
-        return (
-          <button
-            key={i}
-            type="button"
-            aria-pressed={held[i] ?? false}
-            aria-label={dieLabel?.(value, held[i] ?? false)}
-            onClick={() => onDieClick(i as 0 | 1)}
-            className={cn('rounded-2xl p-2 transition-colors', held[i] && 'bg-glow/25 ring-2 ring-glow')}
-          >
-            {cube}
-          </button>
-        )
-      })}
+    <div className="flex justify-center gap-2">
+      {values.map((value, i) => (
+        <div
+          key={i}
+          role={dieLabel && 'img'}
+          aria-label={dieLabel?.(value, held[i] ?? false)}
+          className={cn('rounded-2xl p-2 transition-colors', held[i] && 'bg-glow/25 ring-2 ring-glow')}
+        >
+          <Cube index={i} value={value} anim={anim} size={size} />
+        </div>
+      ))}
     </div>
   )
 }

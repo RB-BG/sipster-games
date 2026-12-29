@@ -5,10 +5,7 @@ import { DEFAULT_RULES, type Command, type GameState } from '@sipster/kingsen/en
 import type { KingsenState, Rank } from '../types'
 import { afterTurn, randomTarget, type Adapter, type BaseSips } from './types'
 
-const TASK_SIPS = 2
 const WATERFALL_SIPS = 1
-/** Meer dan dit schenk je niet in één keer: los mag je tot 50. */
-export const MAX_POUR = 5
 /** Schenkt wie te laat is. */
 const AUTO_POUR = 2
 
@@ -29,9 +26,9 @@ export function taskKind(rank: Rank): KingsenTask {
 }
 
 /** Wat de kaart kost als je hem zelf afhandelt; boer en vrouw kosten niets. */
-function drinkers(state: KingsenState, playerId: string): BaseSips[] {
+function drinkers(state: KingsenState, playerId: string, taskSips: number): BaseSips[] {
   const { rank } = state.task!
-  if (rank === ME) return [{ playerId, amount: TASK_SIPS, byId: null }]
+  if (rank === ME) return [{ playerId, amount: taskSips, byId: null }]
   if (rank === ACE) {
     return state.game.players.map((p) => ({ playerId: p.id, amount: WATERFALL_SIPS, byId: playerId }))
   }
@@ -39,14 +36,14 @@ function drinkers(state: KingsenState, playerId: string): BaseSips[] {
   return []
 }
 
-export const kingsen: Adapter<KingsenState> = {
-  create(players, rng) {
+export const kingsen: Adapter<'kingsen'> = {
+  create(players, _house, rng) {
     let game = createGame(players[0], DEFAULT_RULES)
     for (const profile of players.slice(1)) game = reduce(game, { t: 'ADD_PLAYER', profile }, rng).state
     return { game: reduce(game, { t: 'START_GAME' }, rng).state, task: null, mate: null }
   },
 
-  beginVisit(state, order, rng) {
+  beginVisit(state, order, _house, rng) {
     if (state.game.phase !== 'ended') return { state, remaining: order }
     // Vierde koning of lege stapel: nieuw potje, dus ook geen oude regels en maatjes meer.
     const game = reduce({ ...state.game, phase: 'lobby' }, { t: 'START_GAME' }, rng).state
@@ -56,7 +53,7 @@ export const kingsen: Adapter<KingsenState> = {
   actor: (state, remaining) =>
     state.task?.playerId ?? state.game.pending?.playerId ?? remaining[0] ?? null,
 
-  play(state, remaining, playerId, move, rng) {
+  play(state, remaining, playerId, move, house, rng) {
     const { game, task } = state
     const done = (next: Partial<KingsenState>, sips: BaseSips[] = []) => ({
       state: { ...state, task: null, ...next },
@@ -71,7 +68,7 @@ export const kingsen: Adapter<KingsenState> = {
       switch (taskKind(task.rank)) {
         case 'target':
           if (move.t !== 'GIVE' || !isOther(move.targetId)) return 'INVALID_MOVE'
-          return done({}, [{ playerId: move.targetId, amount: TASK_SIPS, byId: playerId }])
+          return done({}, [{ playerId: move.targetId, amount: house.slokken, byId: playerId }])
         case 'mate':
           if (move.t !== 'GIVE' || !isOther(move.targetId)) return 'INVALID_MOVE'
           return done({ mate: { mateId: move.targetId, withId: playerId } })
@@ -80,17 +77,17 @@ export const kingsen: Adapter<KingsenState> = {
           const ids = new Set(move.ids)
           const losers = game.players.filter((p) => ids.has(p.id))
           if (losers.length !== move.ids.length) return 'INVALID_MOVE'
-          return done({}, losers.map((p) => ({ playerId: p.id, amount: TASK_SIPS, byId: null })))
+          return done({}, losers.map((p) => ({ playerId: p.id, amount: house.slokken, byId: null })))
         }
         case 'drink':
-          return move.t === 'DRINK' ? done({}, drinkers(state, playerId)) : 'INVALID_MOVE'
+          return move.t === 'DRINK' ? done({}, drinkers(state, playerId, house.slokken)) : 'INVALID_MOVE'
       }
     }
 
     if (game.pending) {
       let command: Command | null = null
       if (game.pending.kind === 'cup') {
-        if (move.t === 'FILL' && move.amount <= MAX_POUR) command = { t: 'ADD_TO_CUP', playerId, amount: move.amount }
+        if (move.t === 'FILL' && move.amount <= house.schenken) command = { t: 'ADD_TO_CUP', playerId, amount: move.amount }
       } else if (move.t === 'RULE') {
         command = move.text.trim() ? { t: 'SET_RULE', playerId, text: move.text } : { t: 'FORFEIT_TURN' }
       }

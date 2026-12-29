@@ -14,7 +14,35 @@ export interface AnimRequest {
 }
 
 /** Zo lang verklapt de UI de uitslag niet; net korter dan ANIM_DELAY_MS in de engine. */
-export const ANIM_MS = 850
+const ANIM_MS = 850
+
+/** Zo lang ligt de laatste worp of kaart van een kroeg er nog vóór de afrekening verschijnt. */
+const LINGER_MS = 1500
+
+/**
+ * Laat na een animatie de uitslag zien. Een timer en geen animatie-callback: die loopt ook
+ * door in een verborgen tab. Eindigt de kroeg met deze zet, dan is eerst de eindstand op
+ * tafel te zien; anders is de beslissende worp weg op het moment dat hij landt.
+ */
+export function createReveal(
+  latest: () => RunState | null,
+  show: (view: RunState | null, animating: boolean) => void,
+) {
+  let timer: number | undefined
+  const stop = () => window.clearTimeout(timer)
+  return {
+    stop,
+    start() {
+      stop()
+      timer = window.setTimeout(() => {
+        const state = latest()
+        if (state?.phase !== 'settle') return show(state, false)
+        show({ ...state, phase: 'playing' }, true)
+        timer = window.setTimeout(() => show(latest(), false), LINGER_MS)
+      }, ANIM_MS)
+    },
+  }
+}
 
 export type Screen = 'home' | 'setup' | 'host' | 'join' | 'rules'
 
@@ -36,9 +64,12 @@ interface GameStore {
 // Hotseat: dit toestel is de host, dus de crypto-bron en de klok mogen hier draaien.
 const rng = cryptoRunSource()
 let animCounter = 0
-let settleTimer: number | undefined
 
 export const useGameStore = create<GameStore>((set, get) => {
+  const reveal = createReveal(
+    () => get().state,
+    (viewState, animating) => set({ viewState, animating }),
+  )
   const clock = createClock((step) => get().dispatch({ t: 'TIMEOUT', step }))
 
   function open(state: RunState) {
@@ -77,13 +108,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         return
       }
       const event = result.events.at(-1)
-      if (event) {
-        window.clearTimeout(settleTimer)
-        settleTimer = window.setTimeout(
-          () => set({ animating: false, viewState: get().state }),
-          ANIM_MS,
-        )
-      }
+      if (event) reveal.start()
       const animating = event !== undefined || get().animating
       set({
         state: result.state,
@@ -98,7 +123,7 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     reset: () => {
       clock.stop()
-      window.clearTimeout(settleTimer)
+      reveal.stop()
       set({ state: null, viewState: null, screen: 'home', animating: false, anim: null, lastError: null })
     },
   }
