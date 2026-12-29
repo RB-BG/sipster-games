@@ -1,7 +1,7 @@
 # @sipster/hub
 
-De apex-site op `sipster.games`: een statische landingspagina die naar de zes
-spellen linkt (Mexxen, Bussen, Kingsen, Yaniv, Kaputt Machen, Vijveren, Paardenrace, Fuck the Dealer) en de gedeelde `ads.txt` serveert.
+De apex-site op `sipster.games`: een statische landingspagina die naar de negen
+spellen linkt (Mexxen, Bussen, Kingsen, Yaniv, Kaputt Machen, Vijveren, Paardenrace, Fuck the Dealer, Kroegentocht) en de gedeelde `ads.txt` serveert.
 
 Bewust géén build-tooling: alles staat kant-en-klaar in `public/`. Vercel serveert
 die map één-op-één (`outputDirectory: "public"`, geen build, geen SPA-rewrite, want
@@ -10,12 +10,12 @@ een catch-all rewrite zou `/ads.txt` breken).
 ## Bestanden
 - `public/index.html` — zelfstandige landingspagina (inline CSS, geen externe requests).
 - `public/ads.txt` — autoritatief voor de apex én de subdomeinen; crawlers zoeken
-  `ads.txt` op de domeinroot, dus dit dekt ook `mex./bus./king./yaniv./kaputt./vijver./race./dealer.sipster.games`.
+  `ads.txt` op de domeinroot, dus dit dekt ook `mex./bus./king./yaniv./kaputt./vijver./horse./dealer./pubcrawl.sipster.games`.
 - `public/favicon.svg`.
 
 ## Vercel
-Nieuw project, root directory `apps/hub`, domein `sipster.games` (plus `www` redirect
-naar keuze). Framework preset: Other. Build command: leeg. Output directory: `public`.
+Project `sipster-games-bussen` (de naam is historisch, dit is niet het spel Bussen), root
+directory `apps/hub`, domein `www.sipster.games`; `sipster.games` verwijst daarnaartoe door. Framework preset: Other. Build command: leeg. Output directory: `public`.
 
 ## AdSense
 Verificatie kan via alle drie de methoden: de regel in `public/ads.txt` bevat het
