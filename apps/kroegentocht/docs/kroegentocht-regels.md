@@ -7,8 +7,9 @@ Kroegentocht erbij doet of anders instelt.
 ## Tocht
 
 - Elk spel is een kroeg. Elke ronde bezoek je er één: titelkaart, kort bezoek, afrekening.
-- De volgorde komt uit een geschudde zak met alle kroegen. Paardenrace zit er twee keer in, met
-  minstens twee andere kroegen ertussen, omdat een race gemiddeld vier bezoeken duurt. Pas als die leeg is, wordt er opnieuw
+- Vooraf kies je welke kroegen op de route liggen, minstens 2. Wat je kiest, wordt onthouden.
+- De volgorde komt uit een geschudde zak met de gekozen kroegen. Paardenrace zit er twee keer in, met
+  minstens twee andere kroegen ertussen (als de route daar lang genoeg voor is), omdat een race gemiddeld vier bezoeken duurt. Pas als die leeg is, wordt er opnieuw
   geschud, en nooit met dezelfde kroeg twee keer achter elkaar.
 - Vijf rondes vormen een straat (etappe). Het spel is eindeloos; de host stopt vanuit de pauze.
 - 2 tot 8 spelers, op losse telefoons of op één telefoon.
@@ -25,6 +26,27 @@ Kroegentocht erbij doet of anders instelt.
 - Een steen vastzetten in Mexxen start de klok niet opnieuw.
 - Wie geen verbinding heeft, wordt na ongeveer een seconde automatisch gespeeld en krijgt geen
   slokken. Dat gebeurt ook met de klok uit.
+
+## Huisregels per kroeg
+
+Onder "Geavanceerd" stel je per kroeg de regels bij. Grenzen en standaard staan in
+`src/engine/house.ts`; de tabellen hieronder beschrijven steeds de standaard.
+
+| Kroeg | Instelbaar (standaard) |
+| --- | --- |
+| Mexxen | Slokken voor de verliezer 1 tot 5 (2), worpen 1 tot 3 (2), eerste bepaalt het tempo (uit), omgekeerde mex (uit), ridder (aan), dubbele ridder (uit), kamp: hoogste verliest (aan) |
+| Kaputt Machen | Glazen vullen per beurt 1 tot 3 (1), maximaal slokken per glas 2 tot 8 (5) |
+| Vijveren | Punten waarmee je beurt begint 0 tot 2 (1), zelf drinken bij eigen punten (aan) |
+| Fuck the Dealer | Deler drinkt bij eerste gok 1 tot 10 (6) en tweede gok 1 tot 10 (3), missers tot nieuwe deler 1 tot 6 (3) |
+| Kingsen | Slokken per opdracht 1 tot 5 (2), maximaal schenken per koning 2 tot 8 (5) |
+| Paardenrace | Hoogste inzet 1 tot 5 (3), slokken als jouw paard terugvalt 0 tot 3 (1) |
+| Bussen | Alle slokken keer 1 tot 3 (1) |
+
+- Niet instelbaar, omdat het niet in een kort bezoek om de beurt past: afslaan in Mexxen, bluffen en
+  de bus zelf in Bussen.
+- Een dubbele ridder drinkt ook in andere kroegen twee keer het aantal ogen.
+- Zonder Fuck the Dealer op de route is er geen deler, en de nachtwinkel verkoopt geen charms die op
+  de gekozen route niets doen.
 
 ## Bezoeken
 
