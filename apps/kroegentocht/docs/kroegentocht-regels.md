@@ -52,7 +52,7 @@ Onder "Geavanceerd" stel je per kroeg de regels bij. Grenzen en standaard staan 
 
 | Kroeg | Eén bezoek | Blijft bewaard | Anders dan los |
 | --- | --- | --- | --- |
-| Mexxen | Iedereen één beurt, laagste drinkt | De ridder | 2 worpen in plaats van 3, en iedereen maakt ze vol: niet blijven staan en geen stenen vrijwillig vastleggen. Een verse 1 of 2 blijft wel één worp liggen; mex en 32 beëindigen de beurt. Is er nog geen ridder, dan maakt elke dubbel je ridder |
+| Mexxen | Iedereen één beurt, laagste drinkt | De ridder | 2 worpen in plaats van 3, en iedereen maakt ze vol: niet blijven staan en geen stenen vrijwillig vastleggen. Een verse 1 of 2 blijft wel één worp liggen; mex en 32 beëindigen de beurt. Alleen dubbel 1 maakt je ridder, net als in het losse spel |
 | Kaputt Machen | Iedereen vult 1 glas | Slokken per glas | 1 vulling in plaats van 2 |
 | Vijveren | Iedereen één beurt | Waterstelsels | Je begint elke beurt met 1 punt |
 | Fuck the Dealer | Iedereen behalve de deler raadt 1 kaart (met z'n tweeën 2) | Stapel, open kaarten, deler, missers op rij | Deler drinkt 6 of 3 in plaats van 10 of 5. Lege stapel wordt opnieuw geschud |
@@ -76,8 +76,8 @@ Los telt Kingsen geen slokken per speler; hier moet dat wel.
 | Heer 1 tot 3 | Schenk 1 tot 5 slokken in het glas |
 | Heer 4 | Drink het glas leeg. Het bezoek stopt en Kingsen begint de volgende keer opnieuw |
 
-De ridder- en vijverregel zijn soepeler omdat die statussen anders bijna nooit ontstaan in zulke
-korte bezoeken, terwijl het doorsijpelen erop draait.
+De vijverregel is soepeler omdat die status anders bijna nooit ontstaat in zulke korte bezoeken,
+terwijl het doorsijpelen erop draait.
 
 ## Doorsijpelen
 

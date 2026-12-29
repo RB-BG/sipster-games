@@ -143,15 +143,19 @@ describe('verloop', () => {
 })
 
 describe('eigen draai per spel', () => {
-  it('Mexxen: hooguit twee worpen, en zonder ridder maakt elke dubbel je ridder', () => {
-    const rng = testSource(1, [4, 4, 6, 3])
+  it('Mexxen: hooguit twee worpen, en alleen dubbel 1 maakt je ridder', () => {
+    const rng = testSource(1, [4, 4, 6, 3, 1, 1])
     let state = enter(start(2, rng), 'mexxen', rng)
     const first = currentActor(state)!
     state = act(state, { t: 'ROLL' }, rng)
-    expect(state.games!.mexxen.ridderId).toBe(first)
-    expect(state.sips).toEqual([])
+    expect(state.games!.mexxen.ridderId).toBeNull()
     state = act(state, { t: 'ROLL' }, rng)
-    expect(currentActor(state)).not.toBe(first)
+    const second = currentActor(state)!
+    expect(second).not.toBe(first)
+    state = act(state, { t: 'ROLL' }, rng)
+    expect(state.games!.mexxen.ridderId).toBe(second)
+    // Alleen de deler drinkt, van de twee enen.
+    expect(state.sips.map((s) => s.cause.kind)).toEqual(['deler', 'deler'])
   })
 
   it('Mexxen: je maakt je worpen vol, ook als de klok afloopt', () => {

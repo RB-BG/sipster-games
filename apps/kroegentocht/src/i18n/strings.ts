@@ -108,7 +108,7 @@ export const nl = {
   } as Record<GameId, { pub: string; icon: string; command: string; explain: (house: HouseRules) => string }>,
   memory: {
     mexxen: (ridder: string | null, enabled: boolean) =>
-      !enabled ? 'Vandaag zonder ridder.' : ridder ? `${ridder} is nog steeds de ridder.` : 'Nog geen ridder: wie als eerste dubbel gooit, is het.',
+      !enabled ? 'Vandaag zonder ridder.' : ridder ? `${ridder} is nog steeds de ridder.` : 'Nog geen ridder: wie dubbel 1 gooit, is het.',
     kaputt: (n: number, sips: string) =>
       n === 0 ? 'Alle glazen zijn leeg.' : `Er ${n === 1 ? 'staat' : 'staan'} nog ${n} van de 6 vol, samen ${sips}.`,
     vijveren: (names: string[]) =>
@@ -530,7 +530,7 @@ const en: Strings = {
   },
   memory: {
     mexxen: (ridder, enabled) =>
-      !enabled ? 'No knight today.' : ridder ? `${ridder} is still the knight.` : 'No knight yet: the first to roll a double becomes one.',
+      !enabled ? 'No knight today.' : ridder ? `${ridder} is still the knight.` : 'No knight yet: roll double 1 to become one.',
     kaputt: (n, sips) =>
       n === 0 ? 'All glasses are empty.' : `${n} of the 6 ${n === 1 ? 'is' : 'are'} still full, ${sips} in total.`,
     vijveren: (names) =>

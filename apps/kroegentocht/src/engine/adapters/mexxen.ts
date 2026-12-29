@@ -52,7 +52,7 @@ export const mexxen: Adapter<'mexxen'> = {
     return null
   },
 
-  play(state, remaining, playerId, move, house, rng) {
+  play(state, remaining, playerId, move, _house, rng) {
     const command = toCommand(state, playerId, move)
     if (!command || (move.t === 'STAND' && !canStand(state))) return 'INVALID_MOVE'
     const result = reduce(state, command, rng)
@@ -78,11 +78,7 @@ export const mexxen: Adapter<'mexxen'> = {
         })
         anim = { kind: 'dice' as const, dice, seed: event.animSeed }
         for (const value of event.values) facts.push({ t: 'die', value, byId: playerId })
-        if (dice[0].value === dice[1].value) {
-          facts.push({ t: 'double', value: dice[0].value, byId: playerId })
-          // Dubbel 1 is te zeldzaam voor zulke korte bezoeken: zonder ridder telt elke dubbel.
-          if (house.ridder && next.ridderId === null) next = { ...next, ridderId: playerId }
-        }
+        if (dice[0].value === dice[1].value) facts.push({ t: 'double', value: dice[0].value, byId: playerId })
       }
     }
 
