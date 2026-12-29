@@ -34,7 +34,7 @@ export const nl = {
     [
       'raad de kleur van de kaart',
       'hoger of lager dan de vorige kaart (gelijk = fout)',
-      'valt de kaart tussen je vorige twee in?',
+      'valt de kaart tussen je vorige twee in? (gelijk = dubbel drinken)',
       'heb je deze kleursoort al in je hand?',
     ][i] ?? '',
   answerLabel: (choice: string): string =>
@@ -154,7 +154,7 @@ export const nl = {
   rulesExplain: [
     [
       'Vragenrondje',
-      'Elke speler beantwoordt vier vragen: rood of zwart, hoger of lager, binnen of buiten, en heb je de kleur al. Goed geraden: jij deelt slokken uit (1, 2, 3 of 4). Fout: jij drinkt. De vier kaarten blijven je hand voor de piramide.',
+      'Elke speler beantwoordt vier vragen: rood of zwart, hoger of lager, binnen of buiten, en heb je de kleur al. Goed geraden: jij deelt slokken uit (1, 2, 3 of 4). Fout: jij drinkt. Is de kaart bij binnen of buiten gelijk aan een van je twee, dan drink je dubbel. De vier kaarten blijven je hand voor de piramide.',
     ],
     [
       'Piramide',
@@ -234,7 +234,7 @@ const en: Strings = {
     [
       'guess the colour of the card',
       'higher or lower than the last card (tie = wrong)',
-      'does the card fall between your last two?',
+      'does the card fall between your last two? (tie = drink double)',
       'do you already hold this suit?',
     ][i] ?? '',
   answerLabel: (choice) =>
@@ -346,7 +346,7 @@ const en: Strings = {
   rulesExplain: [
     [
       'Question round',
-      'Each player answers four questions: red or black, higher or lower, inside or outside, and do you already hold the suit. Correct: you hand out sips (1, 2, 3 or 4). Wrong: you drink. The four cards stay your hand for the pyramid.',
+      'Each player answers four questions: red or black, higher or lower, inside or outside, and do you already hold the suit. Correct: you hand out sips (1, 2, 3 or 4). Wrong: you drink. If the card ties with one of your two at inside or outside, you drink double. The four cards stay your hand for the pyramid.',
     ],
     [
       'Pyramid',

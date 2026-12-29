@@ -19,12 +19,17 @@ export function isLower(card: Card, than: Card): boolean {
 
 /**
  * Ligt de rank van `card` strikt tussen a en b in? De grenzen tellen niet mee
- * (rand = buiten), en de volgorde van a en b maakt niet uit.
+ * (zie `isOnEdge`), en de volgorde van a en b maakt niet uit.
  */
 export function isInside(card: Card, a: Card, b: Card): boolean {
   const low = Math.min(a.rank, b.rank)
   const high = Math.max(a.rank, b.rank)
   return card.rank > low && card.rank < high
+}
+
+/** Precies gelijk aan een van de grenzen: binnen noch buiten, en dubbel drinken. */
+export function isOnEdge(card: Card, a: Card, b: Card): boolean {
+  return card.rank === a.rank || card.rank === b.rank
 }
 
 /** Komt de suit van `card` voor tussen de opgegeven kaarten? */

@@ -1,6 +1,6 @@
 // Copyright © 2026 Bussen. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
-import { color, isHigher, isInside, sameSuit } from './cards'
+import { color, isHigher, isInside, isOnEdge, sameSuit } from './cards'
 import type { DeckSource } from './deck'
 import { flatFlipOrder, PYRAMID_ROW_SIZES } from './pyramid'
 import { bluffPenalty, busSips, pyramidSips, questionSips } from './sips'
@@ -189,7 +189,9 @@ function applyAnswer(
   }
 
   // Fout: de speler drinkt zelf en de beurt gaat naar de volgende speler.
-  drink(draft, turn.playerId, amount, 'fout')
+  // Gelijk bij binnen/buiten is altijd fout, en dan dubbel.
+  const tie = index === 2 && priorCards.length >= 2 && isOnEdge(card, priorCards[0], priorCards[1])
+  drink(draft, turn.playerId, tie ? amount * 2 : amount, 'fout')
   advanceQuestion(draft, events, rng)
 }
 
@@ -211,6 +213,7 @@ function evaluateAnswer(
       if (card.rank === revealed[0].rank) return false
       return choice === 'hoger' ? isHigher(card, revealed[0]) : !isHigher(card, revealed[0])
     case 2: {
+      if (isOnEdge(card, revealed[0], revealed[1])) return false
       const inside = isInside(card, revealed[0], revealed[1])
       return (choice === 'binnen') === inside
     }
