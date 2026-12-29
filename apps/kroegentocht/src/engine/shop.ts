@@ -142,9 +142,15 @@ function playCharm(draft: RunState, player: PlayerState, charm: CharmId, targetI
     case 'zwaan':
       draft.hexes.push({ kind: charm, fromId: player.id, targetId: target!.id })
       break
-    case 'duw':
-      games.vijveren.players.find((p) => p.id === target!.id)!.level++
+    case 'duw': {
+      const swimmers = games.vijveren.players
+      const pushed = swimmers.find((p) => p.id === target!.id)!
+      // Eén speler per stelsel, net als in Vijveren zelf: wie er zat, gaat naar de kant.
+      const occupant = swimmers.find((p) => p.level === pushed.level + 1)
+      if (occupant) occupant.level = 0
+      pushed.level++
       break
+    }
     case 'barman': {
       const { glasses, rules } = games.kaputt
       games.kaputt.glasses = glasses.map((sips) => Math.min(rules.maxSlokken, sips + 1))
