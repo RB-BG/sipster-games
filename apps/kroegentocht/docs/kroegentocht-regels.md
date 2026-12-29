@@ -35,7 +35,7 @@ Onder "Geavanceerd" stel je per kroeg de regels bij. Grenzen en standaard staan 
 | --- | --- |
 | Mexxen | Slokken voor de verliezer 1 tot 5 (2), worpen 1 tot 3 (2), eerste bepaalt het tempo (uit), omgekeerde mex (uit), ridder (aan), dubbele ridder (uit), kamp: hoogste verliest (aan) |
 | Kaputt Machen | Glazen vullen per beurt 1 tot 3 (1), maximaal slokken per glas 2 tot 8 (5) |
-| Vijveren | Punten waarmee je beurt begint 0 tot 2 (1), zelf drinken bij eigen punten (aan) |
+| Vijveren | Zelf drinken bij eigen punten (aan) |
 | Fuck the Dealer | Deler drinkt bij eerste gok 1 tot 10 (6) en tweede gok 1 tot 10 (3), missers tot nieuwe deler 1 tot 6 (3) |
 | Kingsen | Slokken per opdracht 1 tot 5 (2), maximaal schenken per koning 2 tot 8 (5) |
 | Paardenrace | Hoogste inzet 1 tot 5 (3), slokken als jouw paard terugvalt 0 tot 3 (1) |
@@ -59,7 +59,7 @@ kaarten.
 | --- | --- | --- | --- |
 | Mexxen | Iedereen één beurt, laagste drinkt | De ridder | 2 worpen in plaats van 3, en iedereen maakt ze vol: niet blijven staan en geen stenen vrijwillig vastleggen. Een verse 1 of 2 blijft wel één worp liggen; mex en 32 beëindigen de beurt. De ridder staat standaard aan (los uit); alleen dubbel 1 maakt je ridder. Met omgekeerde mex gaat een 65 op je laatste worp altijd om. Afslaan bestaat niet |
 | Kaputt Machen | Iedereen vult 1 glas | Slokken per glas | 1 vulling in plaats van 2. Het maximum per glas is hooguit 8 in plaats van 10 |
-| Vijveren | Iedereen één beurt | Waterstelsels | Je begint elke beurt met 1 punt in plaats van 0 |
+| Vijveren | Iedereen één beurt | Waterstelsels | Niets |
 | Fuck the Dealer | Iedereen behalve de deler raadt 1 kaart (met z'n tweeën 2) | Stapel, open kaarten, deler, missers op rij | Deler drinkt 6 of 3 in plaats van 10 of 5. Is de stapel op, dan stopt het bezoek en wordt er de volgende keer opnieuw geschud; de deler blijft. Een nieuwe deler hoeft dat bezoek niet meer te raden |
 | Kingsen | Iedereen draait 1 kaart en voert hem uit | Stapel, glas, koningen, regels, duim- en vraagmeester, maatje | Zie hieronder |
 | Paardenrace | Eerst inzetten (1 tot 3), daarna om de beurt een kaart draaien tot er een baankaart omgaat of een paard wint. Wie op het paard van de baankaart inzette, drinkt 1 slok | Paarden, inzetten, verdubbeling | Inzet hooguit 3 in plaats van 5. Los draait de host alle kaarten en kost een baankaart geen slokken. Uitdelen gaat in twee porties. Een bezoek duurt gemiddeld 7 kaarten, een race gemiddeld 4 bezoeken |
@@ -80,11 +80,6 @@ Los telt Kingsen geen slokken per speler; hier moet dat wel.
 | Boer, vrouw | Je wordt duimmeester of vraagmeester |
 | Heer 1 tot 3 | Schenk 1 tot 5 slokken in het glas |
 | Heer 4 | Drink het glas leeg. Het bezoek stopt en Kingsen begint de volgende keer opnieuw, zonder de oude regels, rollen en het maatje |
-
-### Waarom Vijveren met 1 punt begint
-
-Per beurt is de kans om een stelsel verder te komen dan 27%, tegen 16% vanaf 0 punten. Het
-doorsijpelen draait op spelers in het water. Wie het origineel wil, zet de huisregel op 0.
 
 ## Doorsijpelen
 

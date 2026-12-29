@@ -169,9 +169,12 @@ describe('eigen draai per spel', () => {
     expect(currentActor(state)).not.toBe(first)
   })
 
-  it('Vijveren: twee punten is genoeg voor een stelsel, dankzij de voorsprong', () => {
-    const rng = testSource(1, [6, 4])
-    const state = act(enter(start(2, rng), 'vijveren', rng), { t: 'ROLL' }, rng)
+  it('Vijveren: je begint op 0, dus pas bij 3 punten ga je een stelsel verder', () => {
+    const rng = testSource(1, [6, 4, 5, 2])
+    let state = act(enter(start(2, rng), 'vijveren', rng), { t: 'ROLL' }, rng)
+    expect(state.games!.vijveren.turn!.points).toBe(2)
+    expect(state.games!.vijveren.players.map((p) => p.level)).toEqual([0, 0])
+    state = act(state, { t: 'ROLL' }, rng)
     expect(state.games!.vijveren.players.map((p) => p.level).sort()).toEqual([0, 1])
   })
 

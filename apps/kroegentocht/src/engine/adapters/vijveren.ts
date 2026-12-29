@@ -5,8 +5,8 @@ import type { GameState } from '@sipster/vijveren/engine/types'
 import type { Fact } from '../types'
 import { afterTurn, type Adapter } from './types'
 
-function startTurn(state: GameState, playerId: string, points: number): GameState {
-  return { ...state, turn: { playerId, points } }
+function startTurn(state: GameState, playerId: string): GameState {
+  return { ...state, turn: { playerId, points: 0 } }
 }
 
 export const vijveren: Adapter<'vijveren'> = {
@@ -16,14 +16,14 @@ export const vijveren: Adapter<'vijveren'> = {
     return reduce(state, { t: 'START_GAME' }, rng).state
   },
 
-  beginVisit: (state, order, house) => ({
-    state: { ...startTurn(state, order[0], house.voorsprong), lastOutcome: null },
+  beginVisit: (state, order) => ({
+    state: { ...startTurn(state, order[0]), lastOutcome: null },
     remaining: order,
   }),
 
   actor: (state, remaining) => (remaining.length > 0 ? state.turn!.playerId : null),
 
-  play(state, remaining, playerId, move, house, rng) {
+  play(state, remaining, playerId, move, _house, rng) {
     if (move.t !== 'ROLL') return 'INVALID_MOVE'
     const result = reduce(state, { t: 'ROLL', playerId }, rng)
     if (result.error) return 'INVALID_MOVE'
@@ -34,7 +34,7 @@ export const vijveren: Adapter<'vijveren'> = {
     const event = result.events.find((e) => e.t === 'DICE_ROLLED')!
     const left = points === 0 ? afterTurn(remaining, playerId, state.players) : remaining
     return {
-      state: points === 0 && left.length > 0 ? startTurn(result.state, left[0], house.voorsprong) : result.state,
+      state: points === 0 && left.length > 0 ? startTurn(result.state, left[0]) : result.state,
       remaining: left,
       anim: { kind: 'dice', dice: dice.map((value) => ({ value, rolled: true })), seed: event.animSeed },
       facts,

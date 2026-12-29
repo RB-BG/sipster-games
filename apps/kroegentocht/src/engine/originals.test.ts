@@ -92,7 +92,7 @@ describe('Vijveren', () => {
   })
 
   it('eerst drinken, dan verplaatsen: wie er zat gaat naar de kant, en de gooier gaat door', () => {
-    const rng = dice(6, 4)
+    const rng = dice(5, 5)
     const state = rolls(
       enter('vijveren', rng, (s) => {
         s.games!.vijveren.players[0].level = 1
@@ -101,7 +101,7 @@ describe('Vijveren', () => {
       1,
       rng,
     )
-    expect(gameSips(state)).toEqual([['a', 2], ['b', 4]])
+    expect(gameSips(state)).toEqual([['a', 3], ['b', 6]])
     expect(state.games!.vijveren.players.map((p) => p.level)).toEqual([2, 0, 0])
     expect(currentActor(state)).toBe('a')
   })
@@ -145,9 +145,10 @@ describe('Bussen', () => {
   it.each([
     ['gelijk is fout bij hoger', 1, [card(7)], card(7, 'clubs'), 'hoger', 2],
     ['gelijk is fout bij lager', 1, [card(7)], card(7, 'clubs'), 'lager', 2],
-    ['op de rand is niet binnen', 2, [card(4), card(9)], card(9, 'clubs'), 'binnen', 3],
+    ['gelijk bij binnen is dubbel', 2, [card(4), card(9)], card(9, 'clubs'), 'binnen', 6],
+    ['gelijk bij buiten is dubbel', 2, [card(4), card(9)], card(4, 'clubs'), 'buiten', 6],
     ['soort niet in de hand', 3, [card(4), card(9), card(2)], card(5, 'clubs'), 'heb', 4],
-  ] as const)('%s, en kost het vraagnummer', (_, index, hand, next, choice, sips) => {
+  ] as const)('%s', (_, index, hand, next, choice, sips) => {
     const rng = testSource(1)
     expect(gameSips(act(question(rng, index, [...hand], next), { t: 'ANSWER', choice }, rng))).toEqual([['a', sips]])
   })

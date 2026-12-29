@@ -75,8 +75,8 @@ export const nl = {
       pub: 'Vijveren',
       icon: '🌊',
       command: 'Gooi een vijf!',
-      explain: ({ vijveren: h }) =>
-        `Een 5 of samen 5 is 1 punt, 6 en 4 zijn er 2, dubbel 5 zijn er 3. Bij elk punt drinkt wie in het water zit, en je gooit door tot je mist. Je begint met ${h.voorsprong === 1 ? '1 punt' : `${h.voorsprong} punten`}, bij 3 ga je dieper het water in.`,
+      explain: () =>
+        'Een 5 of samen 5 is 1 punt, 6 en 4 zijn er 2, dubbel 5 zijn er 3. Bij elk punt drinkt wie in het water zit, en je gooit door tot je mist. Bij 3 punten ga je dieper het water in.',
     },
     dealer: {
       pub: 'Fuck the Dealer',
@@ -103,7 +103,7 @@ export const nl = {
       icon: '🚌',
       command: 'Goed gokken!',
       explain: ({ bussen: h }) =>
-        `Goed geraden is uitdelen, fout is zelf drinken: ${h.slokken} bij vraag 1 tot ${4 * h.slokken} bij vraag 4. In de piramide deel je uit als jouw kaart omgaat, per rij hoger ${h.slokken} meer.`,
+        `Goed geraden is uitdelen, fout is zelf drinken: ${h.slokken} bij vraag 1 tot ${4 * h.slokken} bij vraag 4. Bij binnen of buiten is gelijk dubbel drinken. In de piramide deel je uit als jouw kaart omgaat, per rij hoger ${h.slokken} meer.`,
     },
   } as Record<GameId, { pub: string; icon: string; command: string; explain: (house: HouseRules) => string }>,
   memory: {
@@ -370,7 +370,7 @@ export const nl = {
       kampHoogste: 'Kamp: hoogste verliest',
     },
     kaputt: { vullingen: 'Glazen vullen per beurt', maxSlokken: 'Maximaal slokken per glas' },
-    vijveren: { voorsprong: 'Punten waarmee je beurt begint', zelfMeedrinken: 'Zelf drinken bij eigen punten' },
+    vijveren: { zelfMeedrinken: 'Zelf drinken bij eigen punten' },
     dealer: {
       eersteGok: 'In één keer goed: deler drinkt',
       tweedeGok: 'In twee keer goed: deler drinkt',
@@ -498,8 +498,8 @@ const en: Strings = {
       pub: 'Vijveren',
       icon: '🌊',
       command: 'Roll a five!',
-      explain: ({ vijveren: h }) =>
-        `A 5 or a total of 5 is 1 point, 6 and 4 is 2, double 5 is 3. Every point makes everyone in the water drink, and you keep rolling until you miss. You start with ${h.voorsprong === 1 ? '1 point' : `${h.voorsprong} points`}, at 3 you go deeper into the water.`,
+      explain: () =>
+        'A 5 or a total of 5 is 1 point, 6 and 4 is 2, double 5 is 3. Every point makes everyone in the water drink, and you keep rolling until you miss. At 3 points you go deeper into the water.',
     },
     dealer: {
       pub: 'Fuck the Dealer',
@@ -526,7 +526,7 @@ const en: Strings = {
       icon: '🚌',
       command: 'Guess right!',
       explain: ({ bussen: h }) =>
-        `Right means handing out, wrong means drinking: ${h.slokken} for question 1 up to ${4 * h.slokken} for question 4. In the pyramid you hand out when your card is flipped, ${h.slokken} more for every row up.`,
+        `Right means handing out, wrong means drinking: ${h.slokken} for question 1 up to ${4 * h.slokken} for question 4. At inside or outside a tie means drinking double. In the pyramid you hand out when your card is flipped, ${h.slokken} more for every row up.`,
     },
   },
   memory: {
@@ -787,7 +787,7 @@ const en: Strings = {
       kampHoogste: 'Tiebreak: highest loses',
     },
     kaputt: { vullingen: 'Glasses to fill per turn', maxSlokken: 'Maximum sips per glass' },
-    vijveren: { voorsprong: 'Points you start your turn with', zelfMeedrinken: 'Drink on your own points' },
+    vijveren: { zelfMeedrinken: 'Drink on your own points' },
     dealer: {
       eersteGok: 'Right first time: dealer drinks',
       tweedeGok: 'Right second time: dealer drinks',
