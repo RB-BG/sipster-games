@@ -62,7 +62,7 @@ export const nl = {
       icon: '🎲',
       command: 'Gooi hoog!',
       explain: ({ mexxen: h }) =>
-        `${h.worpen === 1 ? 'Eén worp' : h.tempo ? `Hooguit ${h.worpen} worpen, de eerste bepaalt het tempo` : `${h.worpen} worpen`}. 21 is het hoogst, de laagste drinkt. Een 1 of 2 blijft één worp liggen.${h.omgekeerdeMex ? ' Een 65 mag je omdraaien naar 21.' : ''}`,
+        `${h.worpen === 1 ? 'Eén worp' : h.tempo ? `Hooguit ${h.worpen} worpen, de eerste bepaalt het tempo` : `${h.worpen} worpen`}. 21 (mex) is het hoogst, de laagste drinkt ${h.slokken} en elke mex verdubbelt dat. Een 1 of 2 blijft één worp liggen. Bij 31 deel je uit en gooi je nog eens, bij 32 is je beurt voorbij.${h.omgekeerdeMex ? ' Een 65 mag je omdraaien naar 21.' : ''}`,
     },
     kaputt: {
       pub: 'Kaputt Machen',
@@ -76,14 +76,14 @@ export const nl = {
       icon: '🌊',
       command: 'Gooi een vijf!',
       explain: ({ vijveren: h }) =>
-        `Een 5 of samen 5 is raak. Je begint met ${h.voorsprong === 1 ? '1 punt' : `${h.voorsprong} punten`}, bij 3 ga je dieper het water in.`,
+        `Een 5 of samen 5 is 1 punt, 6 en 4 zijn er 2, dubbel 5 zijn er 3. Bij elk punt drinkt wie in het water zit, en je gooit door tot je mist. Je begint met ${h.voorsprong === 1 ? '1 punt' : `${h.voorsprong} punten`}, bij 3 ga je dieper het water in.`,
     },
     dealer: {
       pub: 'Fuck the Dealer',
       icon: '🎩',
       command: 'Raad de kaart!',
       explain: ({ dealer: h }) =>
-        `In één keer goed: de deler drinkt ${h.eersteGok}, in twee keer ${h.tweedeGok}. Twee keer mis: jij drinkt het verschil.`,
+        `In één keer goed: de deler drinkt ${h.eersteGok}, in twee keer ${h.tweedeGok}. Twee keer mis: jij drinkt het verschil. Na ${h.missers === 1 ? 'een misser' : `${h.missers} missers op rij`} deelt de volgende.`,
     },
     kingsen: {
       pub: 'Kingsen',
@@ -96,14 +96,14 @@ export const nl = {
       icon: '🏇',
       command: 'Naar de finish!',
       explain: ({ paardenrace: h }) =>
-        `Draai tot er een baankaart omgaat${h.baankaart > 0 ? `: is dat jouw paard, dan drink je ${h.baankaart}` : ''}. Bij de finish deelt de winnaar het dubbele uit en drinkt de rest zijn inzet.`,
+        `Draai tot er een baankaart omgaat${h.baankaart > 0 ? `: is dat jouw paard, dan drink je ${h.baankaart}` : ''}. Halverwege mag je je inzet verdubbelen. Wie op de winnaar wedde, deelt twee keer de inzet uit; de rest drinkt de eigen inzet.`,
     },
     bussen: {
       pub: 'Bussen',
       icon: '🚌',
       command: 'Goed gokken!',
-      explain: () =>
-        'Goed geraden is uitdelen, fout is zelf drinken. In de piramide deel je uit als jouw kaart omgaat.',
+      explain: ({ bussen: h }) =>
+        `Goed geraden is uitdelen, fout is zelf drinken: ${h.slokken} bij vraag 1 tot ${4 * h.slokken} bij vraag 4. In de piramide deel je uit als jouw kaart omgaat, per rij hoger ${h.slokken} meer.`,
     },
   } as Record<GameId, { pub: string; icon: string; command: string; explain: (house: HouseRules) => string }>,
   memory: {
@@ -485,7 +485,7 @@ const en: Strings = {
       icon: '🎲',
       command: 'Roll high!',
       explain: ({ mexxen: h }) =>
-        `${h.worpen === 1 ? 'One throw' : h.tempo ? `At most ${h.worpen} throws, the first player sets the pace` : `${h.worpen} throws`}. 21 is the best, the lowest drinks. A 1 or 2 stays put for one throw.${h.omgekeerdeMex ? ' You may flip a 65 into 21.' : ''}`,
+        `${h.worpen === 1 ? 'One throw' : h.tempo ? `At most ${h.worpen} throws, the first player sets the pace` : `${h.worpen} throws`}. 21 (mex) is the best, the lowest drinks ${h.slokken} and every mex doubles that. A 1 or 2 stays put for one throw. A 31 hands out sips and rolls again, a 32 ends your turn.${h.omgekeerdeMex ? ' You may flip a 65 into 21.' : ''}`,
     },
     kaputt: {
       pub: 'Kaputt Machen',
@@ -499,14 +499,14 @@ const en: Strings = {
       icon: '🌊',
       command: 'Roll a five!',
       explain: ({ vijveren: h }) =>
-        `A 5 or a total of 5 scores. You start with ${h.voorsprong === 1 ? '1 point' : `${h.voorsprong} points`}, at 3 you go deeper into the water.`,
+        `A 5 or a total of 5 is 1 point, 6 and 4 is 2, double 5 is 3. Every point makes everyone in the water drink, and you keep rolling until you miss. You start with ${h.voorsprong === 1 ? '1 point' : `${h.voorsprong} points`}, at 3 you go deeper into the water.`,
     },
     dealer: {
       pub: 'Fuck the Dealer',
       icon: '🎩',
       command: 'Guess the card!',
       explain: ({ dealer: h }) =>
-        `Right first time: the dealer drinks ${h.eersteGok}, second time ${h.tweedeGok}. Wrong twice: you drink the difference.`,
+        `Right first time: the dealer drinks ${h.eersteGok}, second time ${h.tweedeGok}. Wrong twice: you drink the difference. After ${h.missers === 1 ? 'a miss' : `${h.missers} misses in a row`} the next player deals.`,
     },
     kingsen: {
       pub: 'Kingsen',
@@ -519,13 +519,14 @@ const en: Strings = {
       icon: '🏇',
       command: 'To the finish!',
       explain: ({ paardenrace: h }) =>
-        `Flip until a track card turns${h.baankaart > 0 ? `: if it is your horse, you drink ${h.baankaart}` : ''}. At the finish the winner hands out double and the rest drink their bet.`,
+        `Flip until a track card turns${h.baankaart > 0 ? `: if it is your horse, you drink ${h.baankaart}` : ''}. Halfway you may double your bet. Whoever backed the winner hands out twice their bet; the rest drink theirs.`,
     },
     bussen: {
       pub: 'Ride the Bus',
       icon: '🚌',
       command: 'Guess right!',
-      explain: () => 'Right means handing out, wrong means drinking. In the pyramid you hand out when your card is flipped.',
+      explain: ({ bussen: h }) =>
+        `Right means handing out, wrong means drinking: ${h.slokken} for question 1 up to ${4 * h.slokken} for question 4. In the pyramid you hand out when your card is flipped, ${h.slokken} more for every row up.`,
     },
   },
   memory: {
