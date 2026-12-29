@@ -94,7 +94,7 @@ export default function RouteScreen({ rules, disabled, onChange, onClose }: Rout
         })}
       </div>
       <p className="text-sm text-muted-foreground">
-        {atMinimum ? strings.route.minimum(MIN_PUBS) : strings.route.hint}
+        {disabled ? strings.route.hostOnly : atMinimum ? strings.route.minimum(MIN_PUBS) : strings.route.hint}
       </p>
 
       <details className="group/adv">
