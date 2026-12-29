@@ -87,7 +87,7 @@ Eerste set van 16:
 
 ## 5. Techniek
 
-Nieuwe app `apps/kroegentocht` (`@sipster/kroegentocht`, appId `games.sipster.kroegentocht`, domein `kroeg.sipster.games`), schil geforkt van `apps/dealer`, want die stuurt de state al per speler (`viewFor`).
+Nieuwe app `apps/kroegentocht` (`@sipster/kroegentocht`, appId `games.sipster.kroegentocht`, domein `pubcrawl.sipster.games`), schil geforkt van `apps/dealer`, want die stuurt de state al per speler (`viewFor`).
 
 **Engines hergebruiken, niet kopiëren.** Alle engines importeren alleen zichzelf en `@sipster/core`, dus ze zijn direct bruikbaar. Elk betrokken spel krijgt in `package.json` een `exports`-regel (`"./engine/*": "./src/engine/*.ts"`), hetzelfde patroon als core. Regels wijken zo nooit af van het losse spel.
 

@@ -3,7 +3,8 @@
 Alle Sipster-borrelspellen in één avond: van kroeg naar kroeg, in elke kroeg één korte ronde. De
 stand blijft staan en wat je in de ene kroeg oploopt, achtervolgt je in de andere.
 
-Nu te bezoeken: Mexxen, Kaputt Machen, Vijveren en Fuck the Dealer.
+Nu te bezoeken: Mexxen, Kaputt Machen, Vijveren, Fuck the Dealer, Kingsen, Paardenrace en
+Bussen. Live op `pubcrawl.sipster.games`.
 
 - Regels: [docs/kroegentocht-regels.md](docs/kroegentocht-regels.md)
 - Plan: [docs/plan.md](docs/plan.md)
