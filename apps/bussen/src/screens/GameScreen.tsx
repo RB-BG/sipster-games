@@ -1,20 +1,24 @@
 // Copyright © 2026 Bussen. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
 import { Volume2, VolumeX, X } from 'lucide-react'
+import Ambience from '@sipster/core/fx/Ambience'
+import Confetti from '@sipster/core/fx/Confetti'
+import CountUp from '@sipster/core/fx/CountUp'
+import FxLayer from '@sipster/core/fx/FxLayer'
+import Opening from '@sipster/core/fx/Opening'
 import Coaster from '@/components/Coaster'
 import PlayerChip from '@/components/PlayerChip'
 import ScorePop, { type Pop, type PopKind } from '@/components/effects/ScorePop'
-import { DrinkShotLayer, SHOT_MS, type Hit, type Shot } from '@/components/effects/DrinkShots'
 import Card, { StaticCard } from '@/cards/Card'
 import { flatFlipOrder } from '@/engine/pyramid'
 import type { AnswerChoice, Card as CardValue, PlayerState, Rank, Suit } from '@/engine/types'
+import { changeOf } from '@/fx/changeOf'
 import { useGameAdapter } from '@/hooks/useGameAdapter'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { useStrings } from '@/store/localeStore'
-import { hapticDeal, hapticDrink, hapticFanfare, hapticSlap } from '@/lib/haptics'
-import { isMuted, playDeal, playDrink, playFanfare, playSlap, setMuted } from '@/lib/sound'
+import { hapticDeal, hapticFanfare, hapticSlap } from '@/lib/haptics'
+import { isMuted, playDeal, playFanfare, playSlap, setMuted } from '@/lib/sound'
 
 // De vier vragen, elk met hun twee keuzes.
 const QUESTION_CHOICES: AnswerChoice[][] = [
@@ -114,66 +118,17 @@ export default function GameScreen() {
     hapticFanfare()
   }, [ended])
 
-  // --- Drink-shots: elke nieuwe sipsLog-entry vliegt een biertje naar de chip.
-  const mainRef = useRef<HTMLElement | null>(null)
-  const stageRef = useRef<HTMLDivElement | null>(null)
-  const chipEls = useRef(new Map<string, HTMLDivElement>())
-  const [shots, setShots] = useState<Shot[]>([])
-  const [hits, setHits] = useState<Hit[]>([])
+  // Pop op een foute gok of een bus-af (bluf heeft z'n eigen toast/pop).
   const seenSips = useRef<number | null>(null)
   const sipsLogLength = state?.sipsLog.length ?? -1
   useEffect(() => {
     const log = stateRef.current?.sipsLog
-    if (!log) {
-      seenSips.current = null
-      return
-    }
-    if (seenSips.current === null || seenSips.current > log.length) {
-      seenSips.current = log.length
-      return
-    }
-    const fresh = log.slice(seenSips.current)
-    const startIndex = seenSips.current
-    seenSips.current = log.length
-    if (fresh.length === 0) return
-
-    // Pop op een foute gok of een bus-af (bluf heeft z'n eigen toast/pop).
-    const last = fresh[fresh.length - 1]
-    if (last.reason === 'fout') firePop('fout', undefined, 1000)
-    else if (last.reason === 'bus') firePop('bus-af', undefined, 1200)
-
-    const mainRect = mainRef.current?.getBoundingClientRect()
-    const stageRect = stageRef.current?.getBoundingClientRect()
-    if (!mainRect || !stageRect) return
-
-    const arrive = (shot: Shot) => {
-      playDrink()
-      hapticDrink()
-      setHits((prev) => [...prev, { key: shot.key, playerId: shot.playerId, amount: shot.amount, x: shot.x1, y: shot.y1 }])
-      window.setTimeout(() => setHits((prev) => prev.filter((h) => h.key !== shot.key)), 900)
-    }
-
-    fresh.forEach((entry, i) => {
-      const chip = chipEls.current.get(entry.playerId)
-      if (!chip) return
-      const c = chip.getBoundingClientRect()
-      const shot: Shot = {
-        key: `${startIndex + i}-${entry.playerId}`,
-        playerId: entry.playerId,
-        amount: entry.amount,
-        x0: stageRect.left + stageRect.width / 2 - mainRect.left - 16,
-        y0: stageRect.top + stageRect.height / 2 - mainRect.top - 16,
-        x1: c.left + c.width / 2 - mainRect.left - 16,
-        y1: c.top + c.height / 2 - mainRect.top - 16,
-      }
-      window.setTimeout(() => {
-        setShots((prev) => [...prev, shot])
-        window.setTimeout(() => {
-          setShots((prev) => prev.filter((s) => s.key !== shot.key))
-          arrive(shot)
-        }, SHOT_MS)
-      }, i * 260)
-    })
+    const seen = seenSips.current
+    seenSips.current = log ? log.length : null
+    if (!log || seen === null || seen >= log.length) return
+    const { reason } = log[log.length - 1]
+    if (reason === 'fout') firePop('fout', undefined, 1000)
+    else if (reason === 'bus') firePop('bus-af', undefined, 1200)
   }, [sipsLogLength])
 
   const [muted, setMutedState] = useState(isMuted)
@@ -197,11 +152,20 @@ export default function GameScreen() {
     : null
 
   return (
-    <main ref={mainRef} className="relative flex h-dvh flex-col px-safe pt-safe pb-safe">
+    <>
+      {/* Buiten <main>: die schudt, en dan zouden vaste lagen meeverspringen. */}
+      <Ambience />
+      <FxLayer view={state} diff={changeOf} />
+      <ScorePop pop={pop} />
+      <Opening icon="🚌" title={strings.fx.opening} />
+    <main className="relative flex h-dvh flex-col px-safe pt-safe pb-safe">
       <header className="flex items-center justify-between px-4 py-2">
-        <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-ivory">
-          {phaseName(phase, strings)}
-        </span>
+        <div className="min-w-0">
+          <h1 className="neon truncate font-bold">{strings.appName}</h1>
+          <p className="text-xs text-muted-foreground">
+            {phaseName(phase, strings)}
+          </p>
+        </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -224,16 +188,8 @@ export default function GameScreen() {
 
       <div className="flex flex-wrap justify-center gap-2 px-4 pb-2">
         {state.players.map((player) => (
-          <motion.div
-            key={player.id}
-            ref={(el) => {
-              if (el) chipEls.current.set(player.id, el)
-              else chipEls.current.delete(player.id)
-            }}
-            animate={hits.some((h) => h.playerId === player.id) ? { scale: [1, 1.2, 1] } : { scale: 1 }}
-            transition={{ duration: 0.4 }}
-          >
             <button
+              key={player.id}
               type="button"
               onClick={() => setInspectId(player.id)}
               aria-label={strings.handTitle(player.name)}
@@ -246,13 +202,11 @@ export default function GameScreen() {
                 driver={state.bus?.driverIds.includes(player.id) ?? false}
               />
             </button>
-          </motion.div>
         ))}
       </div>
       <p className="pb-1 text-center text-[10px] text-muted-foreground">{strings.scoreLegend}</p>
 
       <div
-        ref={stageRef}
         className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-hidden px-4"
       >
         <Card flip={heroFlip} faceDown={heroFlip === null} size={132} onSettled={onRollSettled} />
@@ -275,7 +229,7 @@ export default function GameScreen() {
               <button
                 type="button"
                 onClick={leave}
-                className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground"
+                className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground btn-3d"
               >
                 {strings.backHome}
               </button>
@@ -322,9 +276,8 @@ export default function GameScreen() {
         onClose={() => setInspectId(null)}
       />
 
-      <DrinkShotLayer shots={shots} hits={hits} />
-      <ScorePop pop={pop} />
     </main>
+    </>
   )
 }
 
@@ -380,7 +333,7 @@ function HandInspector({ player, onClose }: { player: PlayerState | null; onClos
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground active:scale-95"
+            className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground btn-3d"
           >
             {strings.close}
           </button>
@@ -415,7 +368,7 @@ function SkipBar({ state, isHost, dispatch }: { state: State; isHost: boolean; d
     <button
       type="button"
       onClick={() => dispatch({ t: 'FORFEIT_TURN' })}
-      className="self-center rounded-lg bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground active:scale-95"
+      className="self-center rounded-lg bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground btn-3d"
     >
       {strings.skipTurn(stuck.name)}
     </button>
@@ -475,7 +428,7 @@ function QuestionsActions({
             key={choice}
             type="button"
             onClick={() => dispatch({ t: 'ANSWER', playerId: turn.playerId, choice })}
-            className="flex-1 rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground active:scale-95"
+            className="flex-1 rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground btn-3d"
           >
             {strings.answerLabel(choice)}
           </button>
@@ -513,7 +466,7 @@ function GiveBar({
               key={p.id}
               type="button"
               onClick={() => dispatch({ t: 'GIVE_SIPS', playerId: give.playerId, targetPlayerId: p.id })}
-              className="rounded-lg bg-secondary px-4 py-2 text-secondary-foreground active:scale-95"
+              className="rounded-lg bg-secondary px-4 py-2 text-secondary-foreground btn-3d"
             >
               {p.emoji} {p.name}
             </button>
@@ -619,7 +572,7 @@ function PyramidActions({
                 key={p.id}
                 type="button"
                 onClick={() => dispatch({ t: 'PLAY_CARD', playerId: p.id, card: claimCard(p.hand, rank) })}
-                className="rounded-lg bg-accent px-4 py-2 font-semibold text-accent-foreground active:scale-95"
+                className="rounded-lg bg-accent px-4 py-2 font-semibold text-accent-foreground btn-3d"
               >
                 {myPlayerId === null ? `${p.emoji} ` : ''}
                 {strings.claim}
@@ -633,7 +586,7 @@ function PyramidActions({
           <button
             type="button"
             onClick={() => dispatch({ t: 'FLIP_PYRAMID', playerId: state.hostId })}
-            className="rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground active:scale-95"
+            className="rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground btn-3d"
           >
             {strings.flipCard}
           </button>
@@ -641,7 +594,7 @@ function PyramidActions({
           <button
             type="button"
             onClick={() => dispatch({ t: 'NEXT_PHASE' })}
-            className="rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground active:scale-95"
+            className="rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground btn-3d"
           >
             {state.rules.metBus ? strings.startBus : strings.finishGame}
           </button>
@@ -722,14 +675,14 @@ function BusActions({
       <button
         type="button"
         onClick={() => dispatch({ t: 'BUS_GUESS', playerId: actor, choice: 'hoger', position: bus.position })}
-        className="flex-1 rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground active:scale-95"
+        className="flex-1 rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground btn-3d"
       >
         {strings.higher}
       </button>
       <button
         type="button"
         onClick={() => dispatch({ t: 'BUS_GUESS', playerId: actor, choice: 'lager', position: bus.position })}
-        className="flex-1 rounded-lg bg-accent px-4 py-3 text-lg font-semibold text-accent-foreground active:scale-95"
+        className="flex-1 rounded-lg bg-accent px-4 py-3 text-lg font-semibold text-accent-foreground btn-3d"
       >
         {strings.lower}
       </button>
@@ -746,12 +699,14 @@ function EndedOverlay() {
   const ranked = [...state.players].sort((a, b) => b.sipsTotal - a.sipsTotal)
   return (
     <Overlay>
+      <Confetti seed={ranked.length} />
       <Coaster className="flex w-72 flex-col gap-3 text-center">
         <h2 className="text-lg font-bold text-cyan-soft">{strings.finalTitle}</h2>
         <ol className="flex flex-col gap-1">
           {ranked.map((p, i) => (
             <li key={p.id} className={i === 0 ? 'text-xl text-cyan-soft' : 'text-ivory'}>
-              {i === 0 ? '🍺' : `${i + 1}.`} {p.emoji} {p.name}: {p.sipsTotal} {strings.sips}
+              {i === 0 ? '🍺' : `${i + 1}.`} {p.emoji} {p.name}: {' '}
+              <CountUp value={p.sipsTotal} delay={400} format={String} /> {strings.sips}
             </li>
           ))}
         </ol>
@@ -759,7 +714,7 @@ function EndedOverlay() {
         <button
           type="button"
           onClick={leave}
-          className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground active:scale-95"
+          className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground btn-3d"
         >
           {strings.backHome}
         </button>

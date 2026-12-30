@@ -9,6 +9,10 @@
 export const nl = {
   appName: 'Bussen',
   tagline: 'Het kaart-borrelspel, op je telefoon',
+  /** Korte kreten van de effectenlaag. */
+  fx: {
+    opening: 'Goed gokken!',
+  },
   createTable: 'Maak een tafel',
   joinTable: 'Doe mee',
   hotseat: 'Speel op één telefoon',
@@ -212,6 +216,9 @@ export const nl = {
 const en: Strings = {
   appName: 'Bussen',
   tagline: 'The card drinking game, on your phone',
+  fx: {
+    opening: 'Guess right!',
+  },
   createTable: 'Create a table',
   joinTable: 'Join',
   hotseat: 'Play on one phone',

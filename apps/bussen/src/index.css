@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@sipster/core/fx.css";
 
 /* Gedeelde @sipster/core-componenten scannen op Tailwind-classes (buiten node_modules-default). */
 @source "../../../packages/core/src";
@@ -116,6 +117,11 @@
 }
 
 :root {
+  /* Voor de gedeelde effecten uit @sipster/core. */
+  --neon: #7f9bff;
+  --pub-top: var(--night-700);
+  --pub-low: var(--night-950);
+
   /* Nachtbus-neon: diep indigo/middernachtblauw, cyaan + magenta accenten. */
   --night-950: #05060f;
   --night-900: #0e1030;

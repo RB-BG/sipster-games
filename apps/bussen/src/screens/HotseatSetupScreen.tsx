@@ -115,7 +115,7 @@ export default function HotseatSetupScreen() {
       <button
         type="button"
         onClick={start}
-        className="flex items-center justify-center gap-2 rounded-lg bg-primary px-8 py-3 text-lg font-semibold text-primary-foreground shadow-lg active:scale-95"
+        className="flex items-center justify-center gap-2 rounded-lg bg-primary px-8 py-3 text-lg font-semibold text-primary-foreground btn-3d"
       >
         <Spade className="size-5" />
         {strings.startGame}
