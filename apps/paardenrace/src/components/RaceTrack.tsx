@@ -52,7 +52,9 @@ export default function RaceTrack({ state }: { state: GameState }) {
                 style={{ left: percent(state.horses[suit]), width: percent(1) }}
               >
                 {/* De emoji kijkt naar links; de race gaat naar rechts. */}
-                <span className="-scale-x-100 text-2xl leading-none">🏇</span>
+                <span key={state.horses[suit]} className="gallop text-2xl leading-none">
+                  🏇
+                </span>
                 <span
                   className={cn(
                     'absolute right-0 bottom-0.5 flex size-4 items-center justify-center rounded-full bg-card-face text-xs leading-none font-bold',

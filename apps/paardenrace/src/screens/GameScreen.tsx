@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from 'react'
 import { Volume2, VolumeX, X } from 'lucide-react'
+import Ambience from '@sipster/core/fx/Ambience'
+import Confetti from '@sipster/core/fx/Confetti'
+import CountUp from '@sipster/core/fx/CountUp'
+import FxLayer from '@sipster/core/fx/FxLayer'
+import Opening from '@sipster/core/fx/Opening'
 import { suitSymbol } from '@sipster/core/cards/display'
 import Card from '@/cards/Card'
 import Coaster from '@/components/Coaster'
@@ -10,19 +15,20 @@ import RaceTrack from '@/components/RaceTrack'
 import { isWaitingFor, stake } from '@/engine/bets'
 import { SUITS } from '@/engine/deck'
 import type { GameState, PlayerState, Suit } from '@/engine/types'
+import { changeOf } from '@/fx/changeOf'
 import { useGameAdapter, type GameAdapter } from '@/hooks/useGameAdapter'
 import { useWakeLock } from '@/hooks/useWakeLock'
-import { hapticDeal, hapticFanfare } from '@/lib/haptics'
-import { isMuted, playDeal, playFanfare, setMuted } from '@/lib/sound'
+import { hapticDeal } from '@/lib/haptics'
+import { isMuted, playDeal, setMuted } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import { useStrings } from '@/store/localeStore'
 
 type Dispatch = GameAdapter['dispatch']
 
 const PRIMARY =
-  'rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground active:scale-95'
+  'rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground btn-3d'
 const SECONDARY =
-  'rounded-lg bg-secondary px-4 py-3 font-semibold text-secondary-foreground active:scale-95'
+  'rounded-lg bg-secondary px-4 py-3 font-semibold text-secondary-foreground btn-3d'
 
 export default function GameScreen() {
   const strings = useStrings()
@@ -38,14 +44,6 @@ export default function GameScreen() {
     playDeal()
     hapticDeal()
   }, [animId])
-
-  // Een paard over de finish: fanfare.
-  const winner = state?.winner ?? null
-  useEffect(() => {
-    if (!winner) return
-    playFanfare()
-    hapticFanfare()
-  }, [winner])
 
   const [muted, setMutedState] = useState(isMuted)
   function toggleMuted() {
@@ -65,11 +63,19 @@ export default function GameScreen() {
     : null
 
   return (
+    <>
+      {/* Buiten <main>: die schudt, en dan zouden vaste lagen meeverspringen. */}
+      <Ambience />
+      <FxLayer view={state} diff={(before, after) => changeOf(before, after, strings)} />
+      <Opening icon="🏇" title={strings.fx.opening} />
     <main className="relative flex h-dvh flex-col px-safe pt-safe pb-safe">
       <header className="flex items-center justify-between px-4 py-2">
-        <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-ivory">
-          {strings.race(state.race)}
-        </span>
+        <div className="min-w-0">
+          <h1 className="neon truncate font-bold">{strings.appName}</h1>
+          <p className="text-xs text-muted-foreground">
+            {strings.race(state.race)}
+          </p>
+        </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -195,6 +201,7 @@ export default function GameScreen() {
         </Overlay>
       )}
     </main>
+    </>
   )
 }
 
@@ -318,14 +325,14 @@ function GivePanel({ state, player, dispatch }: { state: GameState; player: Play
               <button
                 type="button"
                 onClick={() => give(p.id, 1)}
-                className="rounded-lg bg-primary px-5 py-2 font-semibold text-primary-foreground active:scale-95"
+                className="rounded-lg bg-primary px-5 py-2 font-semibold text-primary-foreground btn-3d"
               >
                 +1
               </button>
               <button
                 type="button"
                 onClick={() => give(p.id, player.toGive)}
-                className="rounded-lg bg-secondary px-3 py-2 text-secondary-foreground active:scale-95"
+                className="rounded-lg bg-secondary px-3 py-2 text-secondary-foreground btn-3d"
               >
                 {strings.giveAll}
               </button>
@@ -341,12 +348,13 @@ function FinalScore({ players, onLeave }: { players: PlayerState[]; onLeave: () 
   const ranked = [...players].sort((a, b) => b.sipsTotal - a.sipsTotal)
   return (
     <Overlay>
+      <Confetti seed={players.length} />
       <Coaster className="flex w-72 flex-col gap-3 text-center">
         <h2 className="text-lg font-bold text-silk-soft">{strings.finalTitle}</h2>
         <ol className="flex flex-col gap-1 text-ivory">
           {ranked.map((p) => (
             <li key={p.id}>
-              {p.emoji} {p.name}: {strings.sips(p.sipsTotal)}
+              {p.emoji} {p.name}: <CountUp value={p.sipsTotal} delay={400} format={strings.sips} />
             </li>
           ))}
         </ol>
