@@ -336,7 +336,10 @@ summary::-webkit-details-marker {
   pointer-events: none;
   background: linear-gradient(90deg, #00000055, transparent 12% 88%, #00000055), var(--pub-top);
   border: 6px solid color-mix(in srgb, var(--neon) 35%, var(--pub-low));
-  animation: 0.42s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+  /* Los uitgeschreven: van een animation zonder naam maakt de build `animation: none`. */
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1);
+  animation-fill-mode: forwards;
 }
 .doors > span:first-child {
   left: 0;
