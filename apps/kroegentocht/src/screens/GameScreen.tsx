@@ -20,6 +20,7 @@ import ClockFx from '@/fx/ClockFx'
 import Confetti from '@/fx/Confetti'
 import CountUp from '@/fx/CountUp'
 import FxLayer from '@/fx/FxLayer'
+import { lightUp } from '@/fx/lighting'
 import { shake } from '@/fx/motion'
 import { LAND_MS } from '@/dice/Dice'
 import { useGameAdapter } from '@/hooks/useGameAdapter'
@@ -84,10 +85,8 @@ export default function GameScreen() {
   // Elke kroeg zijn eigen licht en textuur.
   const current = state?.phase === 'ended' ? null : state?.current
   useEffect(() => {
-    if (current) document.documentElement.dataset.game = current
-    return () => {
-      delete document.documentElement.dataset.game
-    }
+    lightUp(current ?? null)
+    return () => lightUp(null)
   }, [current])
 
   const [muted, setMutedState] = useState(isMuted)

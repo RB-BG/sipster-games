@@ -26,6 +26,15 @@
     "./LocaleSwitch": "./src/components/LocaleSwitch.tsx",
     "./RulesExplainer": "./src/components/RulesExplainer.tsx",
     "./effects/DrinkShots": "./src/components/effects/DrinkShots.tsx",
+    "./fx.css": "./src/fx/fx.css",
+    "./fx/Ambience": "./src/fx/Ambience.tsx",
+    "./fx/changes": "./src/fx/changes.ts",
+    "./fx/Confetti": "./src/fx/Confetti.tsx",
+    "./fx/CountUp": "./src/fx/CountUp.tsx",
+    "./fx/FxLayer": "./src/fx/FxLayer.tsx",
+    "./fx/MomentSign": "./src/fx/MomentSign.tsx",
+    "./fx/motion": "./src/fx/motion.ts",
+    "./fx/Opening": "./src/fx/Opening.tsx",
     "./localeStore": "./src/store/localeStore.ts"
   },
   "dependencies": {
