@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@sipster/core/fx.css";
 
 /* Gedeelde @sipster/core-componenten scannen op Tailwind-classes (buiten node_modules-default). */
 @source "../../../packages/core/src";
@@ -113,6 +114,11 @@
 }
 
 :root {
+  /* Voor de gedeelde effecten uit @sipster/core. */
+  --neon: #b9d3ea;
+  --pub-top: var(--coal-700);
+  --pub-low: var(--coal-950);
+
   /* Zwarte zaak: antraciet met ivoor en kaartrood. */
   --coal-950: #0b0d0f;
   --coal-900: #161a1d;
