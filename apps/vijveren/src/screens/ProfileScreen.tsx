@@ -111,7 +111,7 @@ export default function ProfileScreen({ mode, initialCode }: ProfileScreenProps)
         type="button"
         onClick={submit}
         disabled={!canSubmit}
-        className="flex items-center justify-center gap-2 rounded-lg bg-primary px-8 py-3 text-lg font-semibold text-primary-foreground shadow-lg active:scale-95 disabled:opacity-50"
+        className="flex items-center justify-center gap-2 rounded-lg bg-primary px-8 py-3 text-lg font-semibold text-primary-foreground btn-3d disabled:opacity-50"
       >
         {busy && <Loader2 className="size-5 animate-spin" />}
         {busy ? strings.connecting : mode === 'host' ? strings.makeTable : strings.joinNow}

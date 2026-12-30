@@ -2,15 +2,21 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Droplet, Volume2, VolumeX, X } from 'lucide-react'
+import Ambience from '@sipster/core/fx/Ambience'
+import Confetti from '@sipster/core/fx/Confetti'
+import CountUp from '@sipster/core/fx/CountUp'
+import FxLayer from '@sipster/core/fx/FxLayer'
+import Opening from '@sipster/core/fx/Opening'
 import Coaster from '@/components/Coaster'
 import WaterLadder from '@/components/WaterLadder'
 import Dice from '@/dice/Dice'
 import { POINTS_PER_LEVEL, type RollOutcome } from '@/engine/types'
+import { changeOf } from '@/fx/changeOf'
 import { useGameAdapter } from '@/hooks/useGameAdapter'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { useStrings } from '@/store/localeStore'
-import { hapticDrink, hapticFanfare, hapticRoll } from '@/lib/haptics'
-import { isMuted, playDrink, playFanfare, playMove, playRoll, setMuted } from '@/lib/sound'
+import { hapticFanfare, hapticRoll } from '@/lib/haptics'
+import { isMuted, playFanfare, playMove, playRoll, setMuted } from '@/lib/sound'
 
 type State = NonNullable<ReturnType<typeof useGameAdapter>['state']>
 
@@ -45,11 +51,19 @@ export default function GameScreen() {
   const mine = myPlayerId === null || myPlayerId === actor?.id
 
   return (
+    <>
+      {/* Buiten <main>: die schudt, en dan zouden vaste lagen meeverspringen. */}
+      <Ambience />
+      <FxLayer view={state} diff={(before, after) => changeOf(before, after, strings)} />
+      <Opening icon="🌊" title={strings.fx.opening} />
     <main className="relative flex h-dvh flex-col px-safe pt-safe pb-safe">
       <header className="flex items-center justify-between px-4 py-2">
-        <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-ivory">
-          {strings.round(state.round)}
-        </span>
+        <div className="min-w-0">
+          <h1 className="neon truncate font-bold">{strings.appName}</h1>
+          <p className="text-xs text-muted-foreground">
+            {strings.round(state.round)}
+          </p>
+        </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -99,7 +113,7 @@ export default function GameScreen() {
               type="button"
               disabled={animating}
               onClick={() => dispatch({ t: 'ROLL', playerId: actor.id })}
-              className="rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground active:scale-95 disabled:opacity-50"
+              className="rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground btn-3d disabled:opacity-50"
             >
               {strings.roll}
             </button>
@@ -146,6 +160,7 @@ export default function GameScreen() {
         </Overlay>
       )}
     </main>
+    </>
   )
 }
 
@@ -202,16 +217,6 @@ function useGameSounds(state: State | null, animId: number) {
     hapticRoll()
   }, [animId])
 
-  const sips = state?.players.reduce((sum, p) => sum + p.sipsTotal, 0) ?? 0
-  const prevSips = useRef(sips)
-  useEffect(() => {
-    if (sips > prevSips.current) {
-      playDrink()
-      hapticDrink()
-    }
-    prevSips.current = sips
-  }, [sips])
-
   const positions = state?.players.map((p) => p.level).join() ?? ''
   const prevPositions = useRef(positions)
   useEffect(() => {
@@ -233,7 +238,7 @@ function HomeButton({ leave }: { leave: () => void }) {
     <button
       type="button"
       onClick={leave}
-      className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground active:scale-95"
+      className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground btn-3d"
     >
       {strings.backHome}
     </button>
@@ -252,6 +257,7 @@ function EndedOverlay({ state, leave }: { state: State; leave: () => void }) {
   const ranking = [...state.players].sort((a, b) => b.sipsTotal - a.sipsTotal)
   return (
     <Overlay>
+      <Confetti seed={state.round} />
       <Coaster className="flex max-h-full w-80 flex-col gap-3 overflow-y-auto">
         <h2 className="text-center text-lg font-bold text-reed-soft">{strings.finalTitle}</h2>
         <ol className="flex flex-col gap-1.5 text-sm text-ivory">
@@ -262,7 +268,9 @@ function EndedOverlay({ state, leave }: { state: State; leave: () => void }) {
               <span className="text-xs text-muted-foreground">
                 {player.laps > 0 ? strings.laps(player.laps) : strings.levels[player.level]}
               </span>
-              <span className="font-bold">{strings.sips(player.sipsTotal)}</span>
+              <span className="font-bold">
+                <CountUp value={player.sipsTotal} delay={400} format={strings.sips} />
+              </span>
             </li>
           ))}
         </ol>
