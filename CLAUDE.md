@@ -53,6 +53,14 @@ In core: `utils` (`cn`), `seededRng` (`mulberry32`), `sound` (WebAudio-synth via
 `useWakeLock`, `Coaster`, `effects/DrinkShots`, `localeStore` (`createLocaleStore`-factory),
 en de geparameteriseerde componenten `QrShare` (QR-kleuren/kader via props), `LocaleSwitch`
 (actieve-tab-accent via prop) en `RulesExplainer` ([titel, tekst]-paren via props).
+Verder `fx/*`: de effectenlaag van alle spellen (vliegende slokken, neonborden, confetti,
+klapdeuren, deeltjes) met `fx.css` voor de neonstijl en `.btn-3d`. Een app vult in `index.css`
+`--neon`, `--pub-top` en `--pub-low` in, kiest eventueel deeltjes met `data-motes` op `<html>`, en
+geeft `FxLayer` een pure `changeOf(before, after)` (`src/fx/changeOf.ts`) die uit twee weergaven
+afleidt wie er drinkt en welk moment een klapper verdient. Spelerchips hebben `data-chip={id}`.
+`FxLayer` speelt zelf geluid en trillen bij slokken en momenten; doe dat niet nog eens in de app.
+Schrijf een CSS-`animation` altijd met naam: zonder naam maakt de build er `animation: none` van.
+Controleer animaties daarom ook in `vite build` + `preview`, niet alleen in de dev-server.
 Daarnaast `cards/*` (types, rng, deck, display, dealAnim, `Card`): de spel-agnostische
 kaartlaag die alle kaartspellen delen; elke app heeft dunne re-export-adapters in
 `engine/` en `cards/`. In `cards/assets/faces/` staan de 52 kaartillustraties (rang +

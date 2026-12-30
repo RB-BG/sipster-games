@@ -9,6 +9,11 @@
 export const nl = {
   appName: 'Yaniv',
   tagline: 'Het kaart-borrelspel, op je telefoon',
+  /** Korte kreten van de effectenlaag. */
+  fx: {
+    opening: 'Hou het laag!',
+    bak: (name: string) => `${name} trekt een bak!`,
+  },
   createTable: 'Maak een tafel',
   joinTable: 'Doe mee',
   hotseat: 'Speel op één telefoon',
@@ -140,6 +145,10 @@ export const nl = {
 const en: Strings = {
   appName: 'Yaniv',
   tagline: 'The card drinking game, on your phone',
+  fx: {
+    opening: 'Keep it low!',
+    bak: (name) => `${name} downs a beer!`,
+  },
   createTable: 'Create a table',
   joinTable: 'Join',
   hotseat: 'Play on one phone',

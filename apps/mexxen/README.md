@@ -22,7 +22,8 @@ src/
   net/        Transport-interface, PeerJS-implementatie, host-loop (validate -> reduce -> broadcast)
   store/      zustand: gameStore (hotseat) + netStore (P2P); viewState loopt één animatie achter
   dice/       2.5D CSS-3D-dobbelstenen + juice (tuimel, screenshake, mex-burst)
-  components/ UI-bouwstenen + effects/ (score-pops, drink-shots)
+  components/ UI-bouwstenen + effects/ (score-pops)
+  fx/         welke gebeurtenis welk effect geeft (laag zelf: @sipster/core/fx)
   screens/    Home, setup, lobby, game; /?debug en /?dice zijn dev-speeltuinen
 ```
 

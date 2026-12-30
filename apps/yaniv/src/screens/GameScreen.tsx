@@ -2,14 +2,19 @@
 
 import { type ReactNode, useState } from 'react'
 import { Eye, Trophy, Volume2, VolumeX, X } from 'lucide-react'
+import Ambience from '@sipster/core/fx/Ambience'
+import Confetti from '@sipster/core/fx/Confetti'
+import FxLayer from '@sipster/core/fx/FxLayer'
+import Opening from '@sipster/core/fx/Opening'
 import { StaticCard } from '@/cards/Card'
 import PlayerChip from '@/components/PlayerChip'
 import type { Command, GameState, HandCard } from '@/engine/types'
 import { handValue, isValidGroup, sameCard } from '@/engine/values'
+import { changeOf } from '@/fx/changeOf'
 import { useGameAdapter } from '@/hooks/useGameAdapter'
 import { useWakeLock } from '@/hooks/useWakeLock'
-import { hapticDeal, hapticDrink, hapticFanfare } from '@/lib/haptics'
-import { isMuted, playDeal, playDrink, playFanfare, setMuted } from '@/lib/sound'
+import { hapticDeal } from '@/lib/haptics'
+import { isMuted, playDeal, setMuted } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import { useStrings } from '@/store/localeStore'
 
@@ -88,7 +93,7 @@ function TopBar({
   const [muted, setMutedState] = useState(isMuted())
   return (
     <header className="flex items-center justify-between gap-2">
-      <h1 className="min-w-0 truncate text-lg font-bold text-ivory">{title}</h1>
+      <h1 className="neon min-w-0 truncate text-lg font-bold">{title}</h1>
       <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"
@@ -179,7 +184,7 @@ function PassGate({ name, onShow, strings }: { name: string; onShow: () => void;
       <button
         type="button"
         onClick={onShow}
-        className="flex items-center gap-2 rounded-xl bg-primary px-8 py-4 text-lg font-semibold text-primary-foreground shadow-lg active:scale-95"
+        className="flex items-center gap-2 rounded-xl bg-primary px-8 py-4 text-lg font-semibold text-primary-foreground btn-3d"
       >
         <Eye className="size-5" />
         {strings.yousef.showHand}
@@ -221,7 +226,7 @@ function ActionBar({
           type="button"
           disabled={!canDiscard}
           onClick={() => onPlay('deck')}
-          className="flex-1 rounded-lg bg-secondary px-3 py-3 text-sm font-semibold text-secondary-foreground active:scale-95 disabled:opacity-40"
+          className="flex-1 rounded-lg bg-secondary px-3 py-3 text-sm font-semibold text-secondary-foreground btn-3d disabled:opacity-40"
         >
           {strings.yousef.drawDeck}
         </button>
@@ -229,7 +234,7 @@ function ActionBar({
           type="button"
           disabled={!canDiscard || !hasTop}
           onClick={() => onPlay('discard')}
-          className="flex-1 rounded-lg bg-secondary px-3 py-3 text-sm font-semibold text-secondary-foreground active:scale-95 disabled:opacity-40"
+          className="flex-1 rounded-lg bg-secondary px-3 py-3 text-sm font-semibold text-secondary-foreground btn-3d disabled:opacity-40"
         >
           {strings.yousef.drawDiscard}
         </button>
@@ -239,7 +244,7 @@ function ActionBar({
           type="button"
           disabled={!canYousef}
           onClick={onYousef}
-          className="rounded-lg bg-primary px-3 py-3 text-lg font-bold text-primary-foreground shadow-lg active:scale-95 disabled:opacity-40"
+          className="rounded-lg bg-primary px-3 py-3 text-lg font-bold text-primary-foreground btn-3d disabled:opacity-40"
         >
           {hv <= state.rules.yousefMax
             ? strings.yousef.callYousef
@@ -295,7 +300,7 @@ function HotseatView({
             setReview(null)
             setStage('gate')
           }}
-          className="mt-auto rounded-xl bg-primary px-8 py-4 text-lg font-semibold text-primary-foreground shadow-lg active:scale-95"
+          className="mt-auto rounded-xl bg-primary px-8 py-4 text-lg font-semibold text-primary-foreground btn-3d"
         >
           {strings.yousef.passButton(active?.name ?? '')}
         </button>
@@ -330,8 +335,6 @@ function HotseatView({
     if (!active) return
     setSelected([])
     setStage('gate')
-    playFanfare()
-    hapticFanfare()
     dispatch({ t: 'CALL_YOUSEF', playerId: active.id })
   }
 
@@ -404,8 +407,6 @@ function NetView({
           hv={hv}
           onPlay={play}
           onYousef={() => {
-            playFanfare()
-            hapticFanfare()
             dispatch({ t: 'CALL_YOUSEF', playerId: viewerId })
           }}
           strings={strings}
@@ -463,7 +464,11 @@ function RoundEndView({
           const bakDue = player.score >= state.rules.bakThreshold
           const mayResolve = hotseat || player.id === viewerId
           return (
-            <div key={entry.playerId} className="flex flex-col gap-2 rounded-xl bg-card p-3">
+            <div
+              key={entry.playerId}
+              data-chip={player.id}
+              className="flex flex-col gap-2 rounded-xl bg-card p-3"
+            >
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-ivory">
                   {player.emoji} {player.name}
@@ -478,12 +483,10 @@ function RoundEndView({
                 <button
                   type="button"
                   onClick={() => {
-                    playDrink()
-                    hapticDrink()
                     dispatch(bakDue ? { t: 'DRAW_BAK', playerId: player.id } : { t: 'BUY_OFF', playerId: player.id })
                   }}
                   className={cn(
-                    'self-start rounded-lg px-3 py-1.5 text-sm font-semibold active:scale-95',
+                    'self-start rounded-lg px-3 py-1.5 text-sm font-semibold btn-3d',
                     bakDue ? 'bg-destructive text-destructive-foreground' : 'bg-secondary text-secondary-foreground',
                   )}
                 >
@@ -501,7 +504,7 @@ function RoundEndView({
             type="button"
             disabled={anyBakDue}
             onClick={() => dispatch({ t: 'NEXT_ROUND' })}
-            className="rounded-lg bg-primary px-3 py-3 text-lg font-semibold text-primary-foreground shadow-lg active:scale-95 disabled:opacity-40"
+            className="rounded-lg bg-primary px-3 py-3 text-lg font-semibold text-primary-foreground btn-3d disabled:opacity-40"
           >
             {strings.yousef.nextRound}
           </button>
@@ -517,6 +520,7 @@ function EndView({ state, leave, strings }: { state: GameState; leave: () => voi
   const ranked = [...state.players].sort((a, b) => a.score - b.score)
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 p-4">
+      <Confetti seed={state.round} />
       <TopBar title={strings.finalTitle} onLeave={leave} label={strings.backHome} strings={strings} />
       <h2 className="flex items-center gap-2 text-lg font-bold text-ivory">
         <Trophy className="size-5 text-amber-400" />
@@ -535,7 +539,7 @@ function EndView({ state, leave, strings }: { state: GameState; leave: () => voi
       <button
         type="button"
         onClick={leave}
-        className="mt-auto rounded-lg bg-primary px-8 py-3 text-lg font-semibold text-primary-foreground active:scale-95"
+        className="mt-auto rounded-lg bg-primary px-8 py-3 text-lg font-semibold text-primary-foreground btn-3d"
       >
         {strings.backHome}
       </button>
@@ -574,9 +578,13 @@ export default function GameScreen() {
 
   return (
     <>
+      {/* Buiten <main>: die schudt, en dan zouden vaste lagen meeverspringen. */}
+      <Ambience />
+      <FxLayer view={state} diff={(before, after) => changeOf(before, after, strings)} />
+      <Opening icon="🃏" title={strings.fx.opening} />
       {view}
       {lastError && (
-        <p className="fixed inset-x-0 bottom-4 mx-auto w-fit rounded-lg bg-destructive px-4 py-2 text-sm text-destructive-foreground shadow-lg">
+        <p className="fixed inset-x-0 bottom-4 mx-auto w-fit rounded-lg bg-destructive px-4 py-2 text-sm text-destructive-foreground">
           {strings.errors[lastError] ?? lastError}
         </p>
       )}

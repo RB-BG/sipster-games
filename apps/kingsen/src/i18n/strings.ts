@@ -59,6 +59,13 @@ function roleBadgeFor(rank: Rank): string {
 export const nl = {
   appName: 'Kingsen',
   tagline: 'Het kaart-borrelspel, op je telefoon',
+  /** Korte kreten van de effectenlaag. */
+  fx: {
+    opening: 'Doe wat de kaart zegt!',
+    king: (n: number) => `Koning ${n} van 4`,
+    lastKing: 'De laatste koning!',
+    role: (name: string, role: string) => `${name}: ${role}`,
+  },
   createTable: 'Maak een tafel',
   joinTable: 'Doe mee',
   hotseat: 'Speel op één telefoon',
@@ -185,6 +192,12 @@ export const nl = {
 const en: Strings = {
   appName: 'Kingsen',
   tagline: 'The card drinking game, on your phone',
+  fx: {
+    opening: 'Do what the card says!',
+    king: (n) => `King ${n} of 4`,
+    lastKing: 'The last king!',
+    role: (name, role) => `${name}: ${role}`,
+  },
   createTable: 'Create a table',
   joinTable: 'Join',
   hotseat: 'Play on one phone',

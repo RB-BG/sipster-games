@@ -87,7 +87,7 @@ export default function LobbyScreen() {
             type="button"
             disabled={(netState?.players.length ?? 0) < 2}
             onClick={() => sendIntent({ t: 'START_GAME' })}
-            className="rounded-lg bg-primary px-8 py-3 text-lg font-semibold text-primary-foreground active:scale-95 disabled:opacity-50"
+            className="rounded-lg bg-primary px-8 py-3 text-lg font-semibold text-primary-foreground btn-3d disabled:opacity-50"
           >
             {strings.startGame}
           </button>

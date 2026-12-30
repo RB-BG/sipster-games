@@ -9,6 +9,10 @@
 export const nl = {
   appName: 'Mexxen',
   tagline: 'Het dobbel-borrelspel, op je telefoon',
+  /** Korte kreten van de effectenlaag. */
+  fx: {
+    opening: 'Gooi hoog!',
+  },
   createTable: 'Maak een tafel',
   joinTable: 'Doe mee',
   comingSoon: 'Binnenkort speelbaar',
@@ -64,8 +68,6 @@ export const nl = {
   pop31Sub: 'deel slokken uit!',
   ridderPop: (name: string) => `${name} is geslagen tot ridder!`,
   ridderDubbelPop: (name: string) => `${name} is nu dubbele ridder!`,
-  ridderPopSub: 'drinkt bij elk honderdtal het aantal ogen',
-  ridderDubbelPopSub: 'drinkt voortaan dubbel bij elk honderdtal',
   rulesExplainTitle: 'Hoe werken de regels?',
   rulesExplain: [
     ['Basis', 'Gooi 21 (mex) in max 3 worpen. Hoogste steen is het tiental, dubbel is een honderdtal. Een 1 of 2 blijft verplicht liggen. Gooi je 32, dan is je beurt direct voorbij. Laagste score drinkt de standaard slokken, en elke mex die ronde verdubbelt dat (2, dan 4, dan 8).'],
@@ -186,6 +188,9 @@ export const nl = {
 const en: Strings = {
   appName: 'Mexxen',
   tagline: 'The dice drinking game, on your phone',
+  fx: {
+    opening: 'Roll high!',
+  },
   createTable: 'Create a table',
   joinTable: 'Join',
   comingSoon: 'Playable soon',
@@ -241,8 +246,6 @@ const en: Strings = {
   pop31Sub: 'hand out sips!',
   ridderPop: (name) => `${name} has been knighted!`,
   ridderDubbelPop: (name) => `${name} is now a double knight!`,
-  ridderPopSub: 'drinks the pip count on every hundred',
-  ridderDubbelPopSub: 'now drinks double on every hundred',
   rulesExplainTitle: 'How do the rules work?',
   rulesExplain: [
     ['Basics', 'Roll 21 (mex) in max 3 throws. The higher die is the tens, a double is a hundred. A 1 or 2 must stay down. Roll 32 and your turn ends at once. The lowest score drinks the base sips, and every mex that round doubles it (2, then 4, then 8).'],

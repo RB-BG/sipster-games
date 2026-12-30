@@ -10,6 +10,7 @@ import { hapticDeal, hapticSlap } from '@/lib/haptics'
 import { playBluff, playCoin, playDeal } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import { PRIMARY, SECONDARY } from '@/pubs/types'
+import { lightUp } from '@/fx/lighting'
 import { useStrings } from '@/store/localeStore'
 
 interface ShopProps {
@@ -48,11 +49,8 @@ export default function Shop({ state, myPlayerId, onAction, onBack, onDone, done
   // De winkel heeft zijn eigen neonlicht.
   const { current } = state
   useEffect(() => {
-    const { dataset } = document.documentElement
-    dataset.game = 'winkel'
-    return () => {
-      dataset.game = current ?? ''
-    }
+    lightUp('winkel')
+    return () => lightUp(current)
   }, [current])
   const full = player.charms.length >= CHARM_SLOTS
   const reroll = rerollPrice(player)

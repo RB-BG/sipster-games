@@ -15,6 +15,12 @@ const RANK_EN: Partial<Record<Rank, string>> = { 11: 'jack', 12: 'queen', 13: 'k
 export const nl = {
   appName: 'Fuck the Dealer',
   tagline: 'Het kaart-borrelspel, op je telefoon',
+  /** Korte kreten van de effectenlaag. */
+  fx: {
+    opening: 'Raad de kaart!',
+    heavy: (name: string, sips: string) => `${name}: ${sips}!`,
+    deler: (name: string) => `${name} is nu de deler`,
+  },
   createTable: 'Maak een tafel',
   joinTable: 'Doe mee',
   hotseat: 'Speel op één telefoon',
@@ -137,6 +143,11 @@ export const nl = {
 const en: Strings = {
   appName: 'Fuck the Dealer',
   tagline: 'The card drinking game, on your phone',
+  fx: {
+    opening: 'Guess the card!',
+    heavy: (name, sips) => `${name}: ${sips}!`,
+    deler: (name) => `${name} is the dealer now`,
+  },
   createTable: 'Create a table',
   joinTable: 'Join',
   hotseat: 'Play on one phone',

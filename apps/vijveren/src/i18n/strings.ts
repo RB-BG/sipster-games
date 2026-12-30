@@ -9,6 +9,12 @@
 export const nl = {
   appName: 'Vijveren',
   tagline: 'Van de vijver naar de oceaan',
+  /** Korte kreten van de effectenlaag. */
+  fx: {
+    opening: 'Gooi een vijf!',
+    heavy: (name: string, sips: string) => `${name}: ${sips}!`,
+    water: (name: string, level: string) => `Plons! ${name}: ${level}`,
+  },
   createTable: 'Maak een tafel',
   joinTable: 'Doe mee',
   hotseat: 'Speel op één telefoon',
@@ -118,6 +124,11 @@ export const nl = {
 const en: Strings = {
   appName: 'Vijveren',
   tagline: 'From the pond to the ocean',
+  fx: {
+    opening: 'Roll a five!',
+    heavy: (name, sips) => `${name}: ${sips}!`,
+    water: (name, level) => `Splash! ${name}: ${level}`,
+  },
   createTable: 'Create a table',
   joinTable: 'Join',
   hotseat: 'Play on one phone',

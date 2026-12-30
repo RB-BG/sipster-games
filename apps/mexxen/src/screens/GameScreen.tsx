@@ -1,22 +1,26 @@
 // Copyright © 2026 Mexxen. PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
 import { useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
 import { Hand, Volume2, VolumeX, X } from 'lucide-react'
+import Ambience from '@sipster/core/fx/Ambience'
+import Confetti from '@sipster/core/fx/Confetti'
+import CountUp from '@sipster/core/fx/CountUp'
+import FxLayer from '@sipster/core/fx/FxLayer'
+import Opening from '@sipster/core/fx/Opening'
 import Coaster from '@/components/Coaster'
 import PlayerChip from '@/components/PlayerChip'
 import ScorePop, { type Pop, type PopKind } from '@/components/effects/ScorePop'
-import { DrinkShotLayer, SHOT_MS, type Hit, type Shot } from '@/components/effects/DrinkShots'
 import { rankLabel, scoreLabel, scoreRank } from '@/engine/score'
 import type { Command, DieId } from '@/engine/types'
 import { validateCommand } from '@/engine/validate'
 import Dice from '@/dice/Dice'
+import { changeOf } from '@/fx/changeOf'
 import { useGameAdapter } from '@/hooks/useGameAdapter'
 import { useShakeToRoll } from '@/hooks/useShakeToRoll'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { useStrings } from '@/store/localeStore'
-import { hapticDrink, hapticMex, hapticRidder, hapticRoll, hapticSlap } from '@/lib/haptics'
-import { isMuted, playDrink, playMex, playRidder, playRoll, playSlap, setMuted } from '@/lib/sound'
+import { hapticMex, hapticRidder, hapticRoll, hapticSlap } from '@/lib/haptics'
+import { isMuted, playMex, playRidder, playRoll, playSlap, setMuted } from '@/lib/sound'
 import AdInterstitial from '@/components/AdInterstitial'
 import { adsEnabled, interstitialSlot } from '@/lib/ads'
 import { useAdPolicy } from '@/ads/adPolicy'
@@ -55,7 +59,6 @@ export default function GameScreen() {
   useEffect(() => {
     stateRef.current = state
   })
-  const reduced = useReducedMotion() ?? false
 
   // Fullscreen score-pops (mex, 32, 31) getriggerd door de landende worp.
   const [pop, setPop] = useState<Pop | null>(null)
@@ -98,70 +101,6 @@ export default function GameScreen() {
       popTimer.current = window.setTimeout(() => setPop(null), 1700)
     }, 0)
   }, [ridderKey])
-
-  // Drink-shots: elke nieuwe sipsLog-entry schiet een 🍺 in een boog naar de
-  // chip van de drinker. viewState loopt achter op de animatie, dus dit vuurt
-  // precies op het moment dat de speler de uitslag ziet.
-  const mainRef = useRef<HTMLElement | null>(null)
-  const stageRef = useRef<HTMLDivElement | null>(null)
-  const chipEls = useRef(new Map<string, HTMLDivElement>())
-  const [shots, setShots] = useState<Shot[]>([])
-  const [hits, setHits] = useState<Hit[]>([])
-  const seenSips = useRef<number | null>(null)
-  const sipsLogLength = state?.sipsLog.length ?? -1
-  useEffect(() => {
-    const log = stateRef.current?.sipsLog
-    if (!log) {
-      seenSips.current = null
-      return
-    }
-    // Eerste keer (of nieuw potje): historie niet naschieten.
-    if (seenSips.current === null || seenSips.current > log.length) {
-      seenSips.current = log.length
-      return
-    }
-    const fresh = log.slice(seenSips.current)
-    seenSips.current = log.length
-    if (fresh.length === 0) return
-
-    const mainRect = mainRef.current?.getBoundingClientRect()
-    const stageRect = stageRef.current?.getBoundingClientRect()
-    if (!mainRect || !stageRect) return
-
-    const arrive = (shot: Shot) => {
-      playDrink()
-      hapticDrink()
-      setHits((prev) => [...prev, { key: shot.key, playerId: shot.playerId, amount: shot.amount, x: shot.x1, y: shot.y1 }])
-      window.setTimeout(() => setHits((prev) => prev.filter((h) => h.key !== shot.key)), 900)
-    }
-
-    fresh.forEach((entry, i) => {
-      const chip = chipEls.current.get(entry.playerId)
-      if (!chip) return
-      const c = chip.getBoundingClientRect()
-      const shot: Shot = {
-        key: `${entry.round}-${log.indexOf(entry)}-${entry.playerId}-${i}`,
-        playerId: entry.playerId,
-        amount: entry.amount,
-        x0: stageRect.left + stageRect.width / 2 - mainRect.left - 16,
-        y0: stageRect.top + stageRect.height / 2 - mainRect.top - 16,
-        x1: c.left + c.width / 2 - mainRect.left - 16,
-        y1: c.top + c.height / 2 - mainRect.top - 16,
-      }
-      window.setTimeout(() => {
-        if (reduced) {
-          arrive(shot)
-          return
-        }
-        setShots((prev) => [...prev, shot])
-        window.setTimeout(() => {
-          setShots((prev) => prev.filter((s) => s.key !== shot.key))
-          arrive(shot)
-        }, SHOT_MS)
-      }, i * 280)
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sipsLogLength])
 
   const [muted, setMutedState] = useState(isMuted)
   function toggleMuted() {
@@ -304,12 +243,21 @@ export default function GameScreen() {
     afslaanToast && state.players.find((p) => p.id === afslaanToast.byPlayerId)
 
   return (
-    <main ref={mainRef} className="game-shell relative flex h-dvh flex-col px-safe pt-safe pb-safe">
+    <>
+      {/* Buiten <main>: die schudt, en dan zouden vaste lagen meeverspringen. */}
+      <Ambience />
+      <FxLayer view={state} diff={changeOf} />
+      <ScorePop pop={pop} />
+      <Opening icon="🎲" title={strings.fx.opening} />
+    <main className="relative flex h-dvh flex-col px-safe pt-safe pb-safe">
       <header className="flex items-center justify-between px-4 py-2">
-        <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-ivory">
-          {strings.round(state.round.number)}
-          {state.round.mexCount > 0 && ` · ${strings.mexCount(state.round.mexCount)}`}
-        </span>
+        <div className="min-w-0">
+          <h1 className="neon truncate font-bold">{strings.appName}</h1>
+          <p className="text-xs text-muted-foreground">
+            {strings.round(state.round.number)}
+            {state.round.mexCount > 0 && ` · ${strings.mexCount(state.round.mexCount)}`}
+          </p>
+        </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -331,33 +279,19 @@ export default function GameScreen() {
       </header>
 
       <div className="flex flex-wrap justify-center gap-2 px-4 pb-1">
-        {state.players.map((player) => {
-          const hitKey = hits.find((h) => h.playerId === player.id)?.key
-          return (
-            <motion.div
-              key={player.id}
-              ref={(el) => {
-                if (el) chipEls.current.set(player.id, el)
-                else chipEls.current.delete(player.id)
-              }}
-              animate={hitKey ? { scale: [1, 1.25, 1] } : { scale: 1 }}
-              transition={{ duration: 0.4 }}
-            >
-              <PlayerChip
-                player={player}
-                active={player.id === turn?.playerId}
-                roundSips={roundSips(player.id)}
-                ridder={
-                  state.ridderId === player.id ? (state.ridderDubbel ? 'dubbel' : 'ridder') : null
-                }
-              />
-            </motion.div>
-          )
-        })}
+        {state.players.map((player) => (
+          <PlayerChip
+            key={player.id}
+            player={player}
+            active={player.id === turn?.playerId}
+            roundSips={roundSips(player.id)}
+            ridder={state.ridderId === player.id ? (state.ridderDubbel ? 'dubbel' : 'ridder') : null}
+          />
+        ))}
       </div>
       <p className="pb-2 text-center text-[10px] text-muted-foreground">{strings.scoreLegend}</p>
 
-      <div ref={stageRef} className="relative min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1">
         <Dice
           roll={rollAnim}
           flip={flipAnim}
@@ -381,7 +315,7 @@ export default function GameScreen() {
               <button
                 type="button"
                 onClick={leave}
-                className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground"
+                className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground btn-3d"
               >
                 {strings.backHome}
               </button>
@@ -427,7 +361,7 @@ export default function GameScreen() {
                             targetPlayerId: p.id,
                           })
                         }
-                        className="rounded-lg bg-secondary px-4 py-2 text-secondary-foreground active:scale-95"
+                        className="rounded-lg bg-secondary px-4 py-2 text-secondary-foreground btn-3d"
                       >
                         {p.emoji} {p.name}
                       </button>
@@ -467,7 +401,7 @@ export default function GameScreen() {
                   <button
                     type="button"
                     onClick={() => dispatch({ t: 'TIEBREAK_ROLL', playerId: nextTiebreakPlayerId })}
-                    className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground active:scale-95"
+                    className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground btn-3d"
                   >
                     {strings.tiebreakRollFor(nextTiebreakPlayer?.name ?? '')}
                   </button>
@@ -482,7 +416,7 @@ export default function GameScreen() {
                   onClick={() =>
                     dispatch({ t: 'FORFEIT_TURN', playerId: nextTiebreakPlayer.id })
                   }
-                  className="rounded-lg bg-destructive/80 px-4 py-2 font-semibold text-ivory active:scale-95"
+                  className="rounded-lg bg-destructive/80 px-4 py-2 font-semibold text-ivory btn-3d"
                 >
                   {strings.skipTurn}
                 </button>
@@ -534,7 +468,7 @@ export default function GameScreen() {
                   <button
                     type="button"
                     onClick={() => dispatch({ t: 'NEXT_ROUND' })}
-                    className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground active:scale-95"
+                    className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground btn-3d"
                   >
                     {strings.nextRound}
                   </button>
@@ -555,6 +489,7 @@ export default function GameScreen() {
 
         {phase === 'ended' && (
           <Overlay>
+            <Confetti seed={state.round.number} />
             <Coaster className="flex w-72 flex-col gap-3 text-center">
               <h2 className="text-lg font-bold text-amber-soft">{strings.finalTitle}</h2>
               <p className="text-sm text-muted-foreground">
@@ -565,7 +500,8 @@ export default function GameScreen() {
                   .sort((a, b) => b.sipsTotal - a.sipsTotal)
                   .map((p, i) => (
                     <li key={p.id} className={i === 0 ? 'text-xl text-amber-soft' : 'text-ivory'}>
-                      {i === 0 ? '🍺' : `${i + 1}.`} {p.emoji} {p.name}: {p.sipsTotal}{' '}
+                      {i === 0 ? '🍺' : `${i + 1}.`} {p.emoji} {p.name}:{' '}
+                      <CountUp value={p.sipsTotal} delay={400} format={String} />{' '}
                       {strings.sips}
                     </li>
                   ))}
@@ -580,7 +516,7 @@ export default function GameScreen() {
               <button
                 type="button"
                 onClick={leave}
-                className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground active:scale-95"
+                className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground btn-3d"
               >
                 {strings.backHome}
               </button>
@@ -628,7 +564,7 @@ export default function GameScreen() {
             <button
               type="button"
               onClick={() => dispatch({ t: 'FORFEIT_TURN', playerId: turn.playerId })}
-              className="rounded-lg bg-destructive/80 px-4 py-2 font-semibold text-ivory active:scale-95"
+              className="rounded-lg bg-destructive/80 px-4 py-2 font-semibold text-ivory btn-3d"
             >
               {strings.skipTurn}
             </button>
@@ -638,7 +574,7 @@ export default function GameScreen() {
             <button
               type="button"
               onClick={() => dispatch({ t: 'FLIP_65', playerId: turn.playerId })}
-              className="rounded-lg bg-amber-soft px-4 py-2 font-bold text-wood-950 active:scale-95"
+              className="rounded-lg bg-amber-soft px-4 py-2 font-bold text-wood-950 btn-3d"
             >
               {strings.flipToMex}
             </button>
@@ -653,7 +589,7 @@ export default function GameScreen() {
                 dispatch({ t: 'ROLL', playerId: turn.playerId })
               }}
               disabled={disabled({ t: 'ROLL', playerId: turn.playerId })}
-              className="flex-1 rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground active:scale-95 disabled:opacity-50"
+              className="flex-1 rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground btn-3d disabled:opacity-50"
             >
               {strings.roll}
             </button>
@@ -661,7 +597,7 @@ export default function GameScreen() {
               type="button"
               onClick={() => dispatch({ t: 'END_TURN', playerId: turn.playerId })}
               disabled={disabled({ t: 'END_TURN', playerId: turn.playerId })}
-              className="flex-1 rounded-lg bg-secondary px-4 py-3 text-lg font-semibold text-secondary-foreground active:scale-95 disabled:opacity-50"
+              className="flex-1 rounded-lg bg-secondary px-4 py-3 text-lg font-semibold text-secondary-foreground btn-3d disabled:opacity-50"
             >
               {strings.stay}
             </button>
@@ -672,8 +608,6 @@ export default function GameScreen() {
         </section>
       )}
 
-      <DrinkShotLayer shots={shots} hits={hits} />
-      <ScorePop pop={pop} />
 
       {showAd && (
         <AdInterstitial
@@ -687,6 +621,7 @@ export default function GameScreen() {
         />
       )}
     </main>
+    </>
   )
 }
 

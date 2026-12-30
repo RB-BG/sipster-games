@@ -18,7 +18,7 @@ export default function HomeScreen() {
         <span className="text-6xl leading-none" aria-hidden>
           🎩
         </span>
-        <h1 className="font-heading text-5xl font-bold tracking-tight text-ivory">
+        <h1 className="font-heading neon text-5xl font-bold tracking-tight">
           {strings.appName}
         </h1>
         <p className="text-lg text-muted-foreground">{strings.tagline}</p>
@@ -28,7 +28,7 @@ export default function HomeScreen() {
         <button
           type="button"
           onClick={() => setScreen('host')}
-          className="flex items-center justify-center gap-2 rounded-lg bg-primary px-8 py-3 text-lg font-semibold text-primary-foreground shadow-lg transition-transform active:scale-95"
+          className="flex items-center justify-center gap-2 rounded-lg bg-primary px-8 py-3 text-lg font-semibold text-primary-foreground btn-3d"
         >
           <Users className="size-5" />
           {strings.createTable}
@@ -36,14 +36,14 @@ export default function HomeScreen() {
         <button
           type="button"
           onClick={() => setScreen('join')}
-          className="rounded-lg bg-secondary px-8 py-3 text-lg font-semibold text-secondary-foreground shadow-lg transition-transform active:scale-95"
+          className="rounded-lg bg-secondary px-8 py-3 text-lg font-semibold text-secondary-foreground btn-3d"
         >
           {strings.joinTable}
         </button>
         <button
           type="button"
           onClick={() => setScreen('setup')}
-          className="flex items-center justify-center gap-2 rounded-lg bg-secondary px-8 py-3 text-lg font-semibold text-secondary-foreground shadow-lg transition-transform active:scale-95"
+          className="flex items-center justify-center gap-2 rounded-lg bg-secondary px-8 py-3 text-lg font-semibold text-secondary-foreground btn-3d"
         >
           <Smartphone className="size-5" />
           {strings.hotseat}

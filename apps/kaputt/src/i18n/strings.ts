@@ -9,6 +9,12 @@
 export const nl = {
   appName: 'Kaputt Machen',
   tagline: 'Zes glazen, één dobbelsteen, op je telefoon',
+  /** Korte kreten van de effectenlaag. */
+  fx: {
+    opening: 'Ontwijk de volle!',
+    heavy: (name: string, sips: string) => `${name}: ${sips}!`,
+    empty: 'Glas leeg!',
+  },
   createTable: 'Maak een tafel',
   joinTable: 'Doe mee',
   hotseat: 'Speel op één telefoon',
@@ -129,6 +135,11 @@ export const nl = {
 const en: Strings = {
   appName: 'Kaputt Machen',
   tagline: 'Six glasses, one die, on your phone',
+  fx: {
+    opening: 'Dodge the full ones!',
+    heavy: (name, sips) => `${name}: ${sips}!`,
+    empty: 'Glass empty!',
+  },
   createTable: 'Create a table',
   joinTable: 'Join',
   hotseat: 'Play on one phone',

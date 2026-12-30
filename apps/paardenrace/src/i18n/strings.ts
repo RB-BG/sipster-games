@@ -14,6 +14,12 @@ const SUIT_EN: Record<Suit, string> = { hearts: 'Hearts', diamonds: 'Diamonds', 
 export const nl = {
   appName: 'Paardenrace',
   tagline: 'Het kaart-borrelspel, op je telefoon',
+  /** Korte kreten van de effectenlaag. */
+  fx: {
+    opening: 'Naar de finish!',
+    heavy: (name: string, sips: string) => `${name}: ${sips}!`,
+    winner: (horse: string) => `${horse} wint!`,
+  },
   createTable: 'Maak een tafel',
   joinTable: 'Doe mee',
   hotseat: 'Speel op één telefoon',
@@ -147,6 +153,11 @@ export const nl = {
 const en: Strings = {
   appName: 'Paardenrace',
   tagline: 'The card drinking game, on your phone',
+  fx: {
+    opening: 'To the finish!',
+    heavy: (name, sips) => `${name}: ${sips}!`,
+    winner: (horse) => `${horse} wins!`,
+  },
   createTable: 'Create a table',
   joinTable: 'Join',
   hotseat: 'Play on one phone',

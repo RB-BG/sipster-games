@@ -62,10 +62,11 @@ function Swimmer({ player, active }: { player: PlayerState; active: boolean }) {
     >
       {wet && <span className="splash" />}
       <span
+        data-chip={player.id}
         className={cn(
           'flex max-w-40 items-center gap-1.5 rounded-full py-0.5 pr-2.5 text-xs shadow-md',
           wet ? 'bob pl-0.5' : 'pl-2',
-          active ? 'bg-primary text-primary-foreground' : 'bg-moss-950/75 text-ivory',
+          active ? 'chip-active bg-primary text-primary-foreground' : 'bg-moss-950/75 text-ivory',
           !player.connected && 'opacity-40 grayscale',
         )}
         style={{ animationDelay: `${-player.level * 0.7}s` }}

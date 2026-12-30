@@ -2,16 +2,21 @@
 
 import { useEffect, useState } from 'react'
 import { Volume2, VolumeX, X } from 'lucide-react'
+import Ambience from '@sipster/core/fx/Ambience'
+import Confetti from '@sipster/core/fx/Confetti'
+import FxLayer from '@sipster/core/fx/FxLayer'
+import Opening from '@sipster/core/fx/Opening'
 import Coaster from '@/components/Coaster'
 import CupMeter from '@/components/CupMeter'
 import PlayerChip from '@/components/PlayerChip'
 import Card from '@/cards/Card'
 import { MAX_CUP_AMOUNT } from '@/engine/validate'
+import { changeOf } from '@/fx/changeOf'
 import { useGameAdapter } from '@/hooks/useGameAdapter'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { useStrings } from '@/store/localeStore'
-import { hapticDeal, hapticFanfare } from '@/lib/haptics'
-import { isMuted, playDeal, playFanfare, setMuted } from '@/lib/sound'
+import { hapticDeal } from '@/lib/haptics'
+import { isMuted, playDeal, setMuted } from '@/lib/sound'
 
 type State = NonNullable<ReturnType<typeof useGameAdapter>['state']>
 type Strings = ReturnType<typeof useStrings>
@@ -32,14 +37,6 @@ export default function GameScreen() {
     hapticDeal()
   }, [animId])
 
-  // Einde van het potje: fanfare.
-  const ended = state?.phase === 'ended'
-  useEffect(() => {
-    if (!ended) return
-    playFanfare()
-    hapticFanfare()
-  }, [ended])
-
   const [muted, setMutedState] = useState(isMuted)
   function toggleMuted() {
     setMuted(!muted)
@@ -50,6 +47,7 @@ export default function GameScreen() {
   const [correctMode, setCorrectMode] = useState(false)
 
   if (!state) return null
+  const ended = state.phase === 'ended'
   const canAct = (playerId: string) => myPlayerId === null || myPlayerId === playerId
   const actorId = state.pending?.playerId ?? state.turn?.playerId ?? null
 
@@ -71,11 +69,19 @@ export default function GameScreen() {
       .join('')
 
   return (
+    <>
+      {/* Buiten <main>: die schudt, en dan zouden vaste lagen meeverspringen. */}
+      <Ambience />
+      <FxLayer view={state} diff={(before, after) => changeOf(before, after, strings)} />
+      <Opening icon="👑" title={strings.fx.opening} />
     <main className="relative flex h-dvh flex-col px-safe pt-safe pb-safe">
       <header className="flex items-center justify-between px-4 py-2">
-        <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-ivory">
-          {strings.round(state.round)}
-        </span>
+        <div className="min-w-0">
+          <h1 className="neon truncate font-bold">{strings.appName}</h1>
+          <p className="text-xs text-muted-foreground">
+            {strings.round(state.round)}
+          </p>
+        </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -168,7 +174,7 @@ export default function GameScreen() {
               <button
                 type="button"
                 onClick={leave}
-                className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground"
+                className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground btn-3d"
               >
                 {strings.backHome}
               </button>
@@ -210,6 +216,7 @@ export default function GameScreen() {
         </section>
       )}
     </main>
+    </>
   )
 }
 
@@ -275,7 +282,7 @@ function FlipBar({
         <button
           type="button"
           onClick={() => dispatch({ t: 'FLIP_CARD', playerId: actorId })}
-          className="rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground active:scale-95"
+          className="rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground btn-3d"
         >
           {strings.flipCard}
         </button>
@@ -367,7 +374,7 @@ function CupPour({
       <button
         type="button"
         onClick={() => dispatch({ t: 'ADD_TO_CUP', playerId: actorId, amount })}
-        className="rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground active:scale-95"
+        className="rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground btn-3d"
       >
         {strings.pour}
       </button>
@@ -416,7 +423,7 @@ function RuleInput({
         type="button"
         disabled={text.trim().length === 0}
         onClick={() => dispatch({ t: 'SET_RULE', playerId: actorId, text })}
-        className="rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground active:scale-95 disabled:opacity-50"
+        className="rounded-lg bg-primary px-4 py-3 text-lg font-semibold text-primary-foreground btn-3d disabled:opacity-50"
       >
         {strings.saveRule}
       </button>
@@ -431,6 +438,7 @@ function EndedOverlay() {
   if (!state) return null
   return (
     <Overlay>
+      <Confetti seed={state.cup} />
       <Coaster className="flex w-72 flex-col items-center gap-3 text-center">
         <h2 className="text-lg font-bold text-cyan-soft">{strings.finalTitle}</h2>
         <div className="text-5xl">👑🍺</div>
@@ -438,7 +446,7 @@ function EndedOverlay() {
         <button
           type="button"
           onClick={leave}
-          className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground active:scale-95"
+          className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground btn-3d"
         >
           {strings.backHome}
         </button>

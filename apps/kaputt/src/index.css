@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@sipster/core/fx.css";
 
 /* Gedeelde @sipster/core-componenten scannen op Tailwind-classes (buiten node_modules-default). */
 @source "../../../packages/core/src";
@@ -113,6 +114,11 @@
 }
 
 :root {
+  /* Voor de gedeelde effecten uit @sipster/core. */
+  --neon: #ff6b5e;
+  --pub-top: var(--brick-700);
+  --pub-low: var(--brick-950);
+
   /* Baksteenrood: bordeaux, met biergeel en signaalrood als accenten. */
   --brick-950: #140506;
   --brick-900: #260a0b;

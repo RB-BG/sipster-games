@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@sipster/core/fx.css";
 
 /* Gedeelde @sipster/core-componenten scannen op Tailwind-classes (buiten node_modules-default). */
 @source "../../../packages/core/src";
@@ -118,6 +119,11 @@
 }
 
 :root {
+  /* Voor de gedeelde effecten uit @sipster/core. */
+  --neon: #c08bff;
+  --pub-top: var(--night-700);
+  --pub-low: var(--night-950);
+
   /* Koningspaars: diep violet/indigo, goud + karmijnrood accenten. */
   --night-950: #0d0618;
   --night-900: #1a0b2e;
