@@ -265,6 +265,15 @@ describe('charms: sabotage', () => {
     expect(player(next, 'a').charms).toEqual([])
   })
 
+  it('duw naar een bezet stelsel: wie er zat, gaat naar de kant', () => {
+    const { state, rng } = settled({ a: ['duw'] })
+    const levels = state.games!.vijveren.players
+    levels.find((p) => p.id === 'b')!.level = 2
+    levels.find((p) => p.id === 'c')!.level = 1
+    const next = ok(state, shopCmd(state, 'a', { t: 'USE', charm: 'duw', targetId: 'c' }), rng)
+    expect(next.games!.vijveren.players.map((p) => p.level)).toEqual([0, 0, 2])
+  })
+
   it('een passieve charm kun je niet gebruiken', () => {
     const { state, rng } = settled({ a: ['fooi'] })
     expect(reduce(state, shopCmd(state, 'a', { t: 'USE', charm: 'fooi', targetId: 'b' }), rng).error).toBe('INVALID_MOVE')

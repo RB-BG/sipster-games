@@ -29,9 +29,6 @@ export const HOUSE_RULES = {
     maxSlokken: { min: 2, max: 8, default: 5 },
   },
   vijveren: {
-    // Met één beurt per bezoek komt zonder voorsprong bijna niemand in het water, en
-    // juist die status moet door de andere kroegen sijpelen.
-    voorsprong: { min: 0, max: 2, default: 1 },
     zelfMeedrinken: true,
   },
   dealer: {

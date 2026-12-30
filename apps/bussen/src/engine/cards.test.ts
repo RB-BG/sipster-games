@@ -35,7 +35,7 @@ describe('hoger / lager', () => {
 })
 
 describe('binnen / buiten', () => {
-  it('is strikt tussen de grenzen (rand telt als buiten)', () => {
+  it('is strikt tussen de grenzen (de rand valt er niet in)', () => {
     expect(isInside(card(6, 'hearts'), card(4, 'clubs'), card(9, 'spades'))).toBe(true)
     expect(isInside(card(6, 'hearts'), card(9, 'clubs'), card(4, 'spades'))).toBe(true)
     expect(isInside(card(4, 'hearts'), card(4, 'clubs'), card(9, 'spades'))).toBe(false)

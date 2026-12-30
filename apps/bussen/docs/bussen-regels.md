@@ -14,7 +14,7 @@ Bij een goede gok mag de speler N slokken **uitdelen** aan een zelfgekozen medes
 
 1. **Rood of zwart?** (1 slok) — de speler gokt de kleur van de eerste kaart.
 2. **Hoger of lager?** (2 slokken) — hoger of lager dan de eerste kaart. Gelijk = fout (drinken).
-3. **Binnen of buiten?** (3 slokken) — valt de derde kaart qua rank strikt tussen kaart 1 en kaart 2 in? Gelijk aan een van de grenzen (rand) = buiten telt als fout (drinken).
+3. **Binnen of buiten?** (3 slokken) — valt de derde kaart qua rank strikt tussen kaart 1 en kaart 2 in? Gelijk aan een van die twee is altijd fout, wat je ook koos, en dan drink je dubbel (6 slokken).
 4. **Heb je of heb je niet?** (4 slokken) — heeft de speler de kleursoort (suit) van de vierde kaart al in de hand (bij de eerste drie kaarten)? "Heb je" = ja.
 
 Als de laatste speler zijn vierde vraag heeft beantwoord, gaat het spel naar de piramide.

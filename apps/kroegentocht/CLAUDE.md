@@ -9,7 +9,8 @@ Vervolgstappen: `docs/plan.md`.
   `exports` in hun `package.json`). Een wijziging in zo'n engine raakt dus ook deze app: draai dan
   ook `npm run test -w @sipster/kroegentocht`.
 - `src/engine/adapters/`: per spel één adapter die de originele `reduce` draait en alleen tussen
-  beurten de sub-state bijstelt. Nooit spelregels nabouwen in een adapter.
+  beurten de sub-state bijstelt. Nooit spelregels nabouwen in een adapter. `src/engine/originals.test.ts` legt de regels
+  van de losse spellen vast; elke bewuste afwijking staat in `docs/kroegentocht-regels.md`.
 - `src/engine/house.ts`: de huisregels per kroeg. Eén tabel (`HOUSE_RULES`) levert types, grenzen, controle
   én het scherm (`screens/RouteScreen.tsx`); een regel toevoegen is daar een regel plus een label in
   `strings.house`, en hem gebruiken in de adapter. Adapters krijgen hun eigen huisregels als `house` mee.

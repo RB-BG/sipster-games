@@ -35,7 +35,7 @@ Onder "Geavanceerd" stel je per kroeg de regels bij. Grenzen en standaard staan 
 | --- | --- |
 | Mexxen | Slokken voor de verliezer 1 tot 5 (2), worpen 1 tot 3 (2), eerste bepaalt het tempo (uit), omgekeerde mex (uit), ridder (aan), dubbele ridder (uit), kamp: hoogste verliest (aan) |
 | Kaputt Machen | Glazen vullen per beurt 1 tot 3 (1), maximaal slokken per glas 2 tot 8 (5) |
-| Vijveren | Punten waarmee je beurt begint 0 tot 2 (1), zelf drinken bij eigen punten (aan) |
+| Vijveren | Zelf drinken bij eigen punten (aan) |
 | Fuck the Dealer | Deler drinkt bij eerste gok 1 tot 10 (6) en tweede gok 1 tot 10 (3), missers tot nieuwe deler 1 tot 6 (3) |
 | Kingsen | Slokken per opdracht 1 tot 5 (2), maximaal schenken per koning 2 tot 8 (5) |
 | Paardenrace | Hoogste inzet 1 tot 5 (3), slokken als jouw paard terugvalt 0 tot 3 (1) |
@@ -50,15 +50,20 @@ Onder "Geavanceerd" stel je per kroeg de regels bij. Grenzen en standaard staan 
 
 ## Bezoeken
 
+Elke kroeg draait de engine van het losse spel; wat hier niet als verschil staat, werkt dus precies
+zoals in de `docs/` van dat spel. Wie begint, schuift elke kroeg een plek op. Bij Mexxen begint de
+verliezer van het vorige bezoek, en bij Paardenrace geldt de volgorde alleen voor het draaien van de
+kaarten.
+
 | Kroeg | Eén bezoek | Blijft bewaard | Anders dan los |
 | --- | --- | --- | --- |
-| Mexxen | Iedereen één beurt, laagste drinkt | De ridder | 2 worpen in plaats van 3, en iedereen maakt ze vol: niet blijven staan en geen stenen vrijwillig vastleggen. Een verse 1 of 2 blijft wel één worp liggen; mex en 32 beëindigen de beurt. Alleen dubbel 1 maakt je ridder, net als in het losse spel |
-| Kaputt Machen | Iedereen vult 1 glas | Slokken per glas | 1 vulling in plaats van 2 |
-| Vijveren | Iedereen één beurt | Waterstelsels | Je begint elke beurt met 1 punt |
-| Fuck the Dealer | Iedereen behalve de deler raadt 1 kaart (met z'n tweeën 2) | Stapel, open kaarten, deler, missers op rij | Deler drinkt 6 of 3 in plaats van 10 of 5. Lege stapel wordt opnieuw geschud |
+| Mexxen | Iedereen één beurt, laagste drinkt | De ridder | 2 worpen in plaats van 3, en iedereen maakt ze vol: niet blijven staan en geen stenen vrijwillig vastleggen. Een verse 1 of 2 blijft wel één worp liggen; mex en 32 beëindigen de beurt. De ridder staat standaard aan (los uit); alleen dubbel 1 maakt je ridder. Met omgekeerde mex gaat een 65 op je laatste worp altijd om. Afslaan bestaat niet |
+| Kaputt Machen | Iedereen vult 1 glas | Slokken per glas | 1 vulling in plaats van 2. Het maximum per glas is hooguit 8 in plaats van 10 |
+| Vijveren | Iedereen één beurt | Waterstelsels | Niets |
+| Fuck the Dealer | Iedereen behalve de deler raadt 1 kaart (met z'n tweeën 2) | Stapel, open kaarten, deler, missers op rij | Deler drinkt 6 of 3 in plaats van 10 of 5. Is de stapel op, dan stopt het bezoek en wordt er de volgende keer opnieuw geschud; de deler blijft. Een nieuwe deler hoeft dat bezoek niet meer te raden |
 | Kingsen | Iedereen draait 1 kaart en voert hem uit | Stapel, glas, koningen, regels, duim- en vraagmeester, maatje | Zie hieronder |
-| Paardenrace | Eerst inzetten (1 tot 3), daarna om de beurt een kaart draaien tot er een baankaart omgaat of een paard wint. Wie op het paard van de baankaart inzette, drinkt 1 slok | Paarden, inzetten, verdubbeling | Uitdelen gaat in twee porties. Een bezoek duurt gemiddeld 7 kaarten, een race gemiddeld 4 bezoeken |
-| Bussen | Bezoek 1: rood/zwart en hoger/lager. Bezoek 2: binnen/buiten en heb je de kleur. Bezoek 3: onderste twee rijen van de piramide. Bezoek 4: de rest | Handkaarten, piramide | Alleen het voorspel, zonder bluffen. Wie de omgedraaide kaart heeft, legt hem af en deelt uit |
+| Paardenrace | Eerst inzetten (1 tot 3), daarna om de beurt een kaart draaien tot er een baankaart omgaat of een paard wint. Wie op het paard van de baankaart inzette, drinkt 1 slok | Paarden, inzetten, verdubbeling | Inzet hooguit 3 in plaats van 5. Los draait de host alle kaarten en kost een baankaart geen slokken. Uitdelen gaat in twee porties. Een bezoek duurt gemiddeld 7 kaarten, een race gemiddeld 4 bezoeken |
+| Bussen | Bezoek 1: rood/zwart en hoger/lager. Bezoek 2: binnen/buiten en heb je de kleur. Bezoek 3: onderste twee rijen van de piramide. Bezoek 4: de rest | Handkaarten, piramide | Alleen het voorspel, zonder bluffen. Wie de omgedraaide kaart heeft, legt hem altijd af en deelt uit (los mag je hem houden) |
 
 ### Kingsen in slokken
 
@@ -74,17 +79,14 @@ Los telt Kingsen geen slokken per speler; hier moet dat wel.
 | 8, maatje | Kies een maatje; dat drinkt overal 1 slok mee als jij drinkt, tot de volgende 8 |
 | Boer, vrouw | Je wordt duimmeester of vraagmeester |
 | Heer 1 tot 3 | Schenk 1 tot 5 slokken in het glas |
-| Heer 4 | Drink het glas leeg. Het bezoek stopt en Kingsen begint de volgende keer opnieuw |
-
-De vijverregel is soepeler omdat die status anders bijna nooit ontstaat in zulke korte bezoeken,
-terwijl het doorsijpelen erop draait.
+| Heer 4 | Drink het glas leeg. Het bezoek stopt en Kingsen begint de volgende keer opnieuw, zonder de oude regels, rollen en het maatje |
 
 ## Doorsijpelen
 
 | Status | Uit | Geldt in alle andere kroegen |
 | --- | --- | --- |
 | In het water | Vijveren | Elke 5 (steen of kaart): slokken gelijk aan je stelselnummer |
-| Ridder | Mexxen | Elke dubbel: slokken gelijk aan het aantal ogen |
+| Ridder | Mexxen | Elke dubbel: slokken gelijk aan het aantal ogen. Buiten Mexxen gooi je alleen in Vijveren met twee stenen |
 | Deler | Fuck the Dealer | Elke 1 (steen) of aas: 1 slok |
 | Maatje | Kingsen | Drinkt degene die je koos, dan drink jij 1 slok mee (per zet, ook in Kingsen) |
 | Regels, duim- en vraagmeester | Kingsen | Bij elke afrekening kan de host iedereen die een regel brak, te laat was met de duim of antwoord gaf 1 slok geven (hooguit 1 per persoon per kroeg, nogmaals tikken haalt hem weg) |
@@ -121,8 +123,8 @@ Slokken die een charm tegenhoudt, tellen niet mee voor het plafond.
 | ☂️ Paraplu | 3 | Houdt één streek tegen, daarna op |
 | 🍻 Rondje! | 5 | Eenmalig: iemand drinkt de volgende kroeg jouw slokken van het spel zelf (niet die van het doorsijpelen) |
 | 🦢 Zwaan-kleef-aan | 4 | Eenmalig: iemand drinkt de volgende kroeg elke slok met je mee |
-| 👋 Duw | 4 | Eenmalig: iemand gaat één waterstelsel dieper |
-| 🫗 Gulle barman | 3 | Eenmalig: 1 slok erbij in alle glazen van Kaputt Machen |
+| 👋 Duw | 4 | Eenmalig: iemand gaat één waterstelsel dieper; wie daar al zat, gaat naar de kant |
+| 🫗 Gulle barman | 3 | Eenmalig: 1 slok erbij in alle glazen van Kaputt Machen, tot het maximum per glas |
 | ♻️ Statiegeld | 4 | 2 munten als iemand een glas leegdrinkt bij Kaputt Machen |
 | 🫙 Fooienpot | 5 | 1 munt extra na elke kroeg |
 | 🚗 De Bob | 4 | 2 munten als je een kroeg droog blijft |

@@ -75,6 +75,17 @@ describe('questions: goed vs fout', () => {
     s = step(s, { t: 'ANSWER', playerId: 'a', choice: 'hoger' }, r)
     expect(s.players[0].sipsTotal).toBe(2)
   })
+
+  it.each(['binnen', 'buiten'] as const)('binnen/buiten: gelijk aan een grens is dubbel drinken, ook bij %s', (choice) => {
+    const r = scriptedDeck(orderedDeck())
+    const s = startedGame(r)
+    s.turn = { playerId: 'a', questionIndex: 2 }
+    s.players[0].hand = [card(4, 'hearts'), card(9, 'clubs')]
+    s.deck[s.drawIndex] = card(9, 'spades')
+    const next = step(s, { t: 'ANSWER', playerId: 'a', choice }, r)
+    expect(next.players[0].sipsTotal).toBe(6)
+    expect(next.pendingGive).toBeNull()
+  })
 })
 
 describe('questions -> pyramid transitie', () => {
