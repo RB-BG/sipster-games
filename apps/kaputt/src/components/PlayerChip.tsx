@@ -7,9 +7,10 @@ import { cn } from '@/lib/utils'
 export default function PlayerChip({ player, active }: { player: PlayerState; active: boolean }) {
   return (
     <div
+      data-chip={player.id}
       className={cn(
         'flex shrink-0 flex-col items-center gap-0.5 rounded-xl px-3 py-2 text-xs',
-        active ? 'bg-primary text-primary-foreground' : 'bg-card text-card-foreground',
+        active ? 'chip-active bg-primary text-primary-foreground' : 'bg-card text-card-foreground',
         !player.connected && 'opacity-40 grayscale',
       )}
     >

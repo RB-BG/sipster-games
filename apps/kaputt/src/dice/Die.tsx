@@ -15,6 +15,7 @@ export interface RollRequest {
 
 const DIE_SIZE = 84
 const ROLL_MS = 800
+const LANDINGS = [0, 0.35, 0.7, 0.85, 1]
 
 /**
  * Eén 2.5D-dobbelsteen (CSS-3D-kubus). De tuimeling is cosmetisch en landt altijd
@@ -32,6 +33,8 @@ export default function Die({
 }) {
   const reduced = useReducedMotion() ?? false
   const cube = useAnimationControls()
+  const hop = useAnimationControls()
+  const shadow = useAnimationControls()
   const [startX, startY] = [restingRotation(initialValue).x, restingRotation(initialValue).y]
   const rot = useRef({ x: startX, y: startY })
 
@@ -43,6 +46,12 @@ export default function Die({
       rotateY: rot.current.y,
       transition: reduced ? { duration: 0 } : { duration: ROLL_MS / 1000, ease: [0.15, 0.85, 0.25, 1] },
     })
+    if (!reduced) {
+      // Opgegooid, stuitert één keer na; de schaduw krimpt mee.
+      const arc = { duration: ROLL_MS / 1000, times: LANDINGS, ease: 'easeInOut' as const }
+      void hop.start({ y: [0, -DIE_SIZE * 0.8, 0, -DIE_SIZE * 0.16, 0], transition: arc })
+      void shadow.start({ scale: [1, 0.5, 1, 0.9, 1], opacity: [0.5, 0.2, 0.5, 0.4, 0.5], transition: arc })
+    }
     // Bewust een timer en geen animatie-callback: het spel loopt zo ook door in
     // een verborgen tab, waar requestAnimationFrame stilvalt.
     const timer = window.setTimeout(onSettled, reduced ? 0 : ROLL_MS)
@@ -51,24 +60,27 @@ export default function Die({
   }, [roll?.id])
 
   return (
-    <div className="die-wrap">
-      <motion.div
-        className="dice-cube"
-        style={{ width: DIE_SIZE, height: DIE_SIZE }}
-        initial={{ rotateX: startX, rotateY: startY }}
-        animate={cube}
-      >
-        {FACE_TRANSFORMS.map((face) => (
-          <span
-            key={face.value}
-            className="dice-face"
-            style={{ transform: `${face.transform} translateZ(${DIE_SIZE / 2}px)` }}
-          >
-            {PIP_LAYOUT[face.value].map(([x, y], i) => (
-              <span key={i} className="dice-pip" style={{ left: `${x}%`, top: `${y}%` }} />
-            ))}
-          </span>
-        ))}
+    <div className="relative">
+      <motion.div className="dice-shadow" animate={shadow} initial={{ opacity: 0.5 }} />
+      <motion.div className="die-wrap relative" animate={hop}>
+        <motion.div
+          className="dice-cube"
+          style={{ width: DIE_SIZE, height: DIE_SIZE }}
+          initial={{ rotateX: startX, rotateY: startY }}
+          animate={cube}
+        >
+          {FACE_TRANSFORMS.map((face) => (
+            <span
+              key={face.value}
+              className="dice-face"
+              style={{ transform: `${face.transform} translateZ(${DIE_SIZE / 2}px)` }}
+            >
+              {PIP_LAYOUT[face.value].map(([x, y], i) => (
+                <span key={i} className="dice-pip" style={{ left: `${x}%`, top: `${y}%` }} />
+              ))}
+            </span>
+          ))}
+        </motion.div>
       </motion.div>
     </div>
   )
